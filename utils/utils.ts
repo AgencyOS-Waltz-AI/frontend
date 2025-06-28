@@ -345,6 +345,19 @@ export const handleApiError = (
     typeof error.response.data.message === 'string'
   ) {
     throw new Error(error.response.data.message)
+  }  else if (
+    typeof error === 'object' &&
+    error !== null &&
+    'response' in error &&
+    error.response &&
+    typeof error.response === 'object' &&
+    'data' in error.response &&
+    error.response.data &&
+    typeof error.response.data === 'object' &&
+    'detail' in error.response.data &&
+    typeof error.response.data.detail === 'string'
+  ) {  
+    throw new Error(error.response.data.detail)
   } else if (error instanceof Error) {
     throw new Error(error.message)
   } else {

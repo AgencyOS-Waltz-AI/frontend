@@ -39,7 +39,7 @@ export default function SettingsModal({
   onClose
 }: SettingsModalProps) {
   return (
-    <div className='mb-2 rounded-lg border border-gray-500 bg-gray-800 p-4'>
+    <div className='mb-2 rounded-[20px] border border-gray-500 bg-gray-800 p-4'>
       <div className='mb-4 flex items-center justify-between'>
         <h2 className=' font-semibold text-gray-40'>
           Generations Setting

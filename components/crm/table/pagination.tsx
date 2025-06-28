@@ -9,6 +9,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import React, { useEffect } from 'react'
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 
 interface PaginationProps {
   pageSize?: number
@@ -47,7 +48,8 @@ export const Pagination = ({
   visibleCount
 }: PaginationProps) => {
   const isMobile = useIsMobile()
-
+  const { total } = useLeads()
+  console.log('---------------total', total)
   const handlePageSizeChange = (value: string) => {
     const newPageSize = parseInt(value)
     setPageSize?.(newPageSize)
@@ -78,7 +80,7 @@ export const Pagination = ({
     <div className='mt-4 flex flex-col gap-2'>
       {/* Results count for mobile */}
       <div className='text-sm text-[#5C6167] md:hidden'>
-        {visibleCount} Results
+        {total} Results
       </div>
 
       <div
@@ -89,7 +91,7 @@ export const Pagination = ({
         {/* Left side: Results count and page size selector */}
         <div className='flex items-center gap-4'>
           <div className='hidden text-sm text-[#5C6167] md:block'>
-            {visibleCount} Results
+            {total} Results
           </div>
           <div className='flex items-center'>
             <span className='mr-2 text-sm font-semibold'>Show:</span>

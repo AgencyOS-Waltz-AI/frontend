@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState , useRef } from 'react'
 import { Search, ChevronDown, X, Check, Minus } from 'lucide-react'
+import { ICustomField } from '@/hooks/business-logic-hooks/useCustomFields'
 
 interface Tag {
   id: string
@@ -17,7 +18,7 @@ export function TagSelector({
   selectedTags,
   onTagSelect,
   tagsList = [],
-  isLoading = false
+  isLoading = false,
 }: TagSelectorProps) {
   const [isOpen, setIsOpen] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')

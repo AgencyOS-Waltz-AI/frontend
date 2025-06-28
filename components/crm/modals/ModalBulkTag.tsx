@@ -36,6 +36,7 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
   const [emailInput, setEmailInput] = useState('')
   const [tagOptions, setTagOptions] = useState<{ value: string; text: string }[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showAllEmails, setShowAllEmails] = useState(false);
 
   const [isLeadsModalOpen, setIsLeadsModalOpen] = useState(false)
 
@@ -186,30 +187,48 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
               <p className="text-[#363636] text-sm font-semibold leading-normal">
                 Paste your contacts&apos; email addresses
               </p>
-              <div className="relative w-full min-h-[48px] px-4 bg-white rounded-lg border outline-1 outline-offset-[-1px] outline-[#ededed] flex items-center flex-wrap gap-2 py-2">
-                {selectedLeads.map((lead, idx) => (
-                  <span
-                    key={idx}
-                    className="inline-flex items-center rounded-full bg-[#FFCFC0] px-3 py-1 text-xs font-semibold text-[#FE6434]"
-                  >
-                    {lead.email}
-                    <X
-                      className="ml-2 h-3 w-3 text-[#FE6434] cursor-pointer"
-                      onClick={() => removeLead(lead.email)}
-                    />
-                  </span>
-                ))}
-                <input
-                  type="text"
-                  value={emailInput}
-                  onChange={e => setEmailInput(e.target.value)}
-                  onKeyDown={handleEmailKeyDown}
-                  onPaste={handleEmailPaste}
-                  placeholder="denis@waltz-ai"
-                  className="flex-grow bg-white outline-none p-1 min-w-[100px] text-sm"
-                  disabled={isSubmitting}
-                />
-              </div>
+             
+
+<div className="relative w-full min-h-[48px] px-4 bg-white rounded-lg border outline-1 outline-offset-[-1px] outline-[#ededed] flex items-center flex-wrap gap-2 py-2">
+  {(showAllEmails ? selectedLeads : selectedLeads.slice(0, 3)).map((lead, idx) => (
+    <span
+      key={idx}
+      className="inline-flex items-center rounded-full bg-[#FFCFC0] px-3 py-1 text-xs font-semibold text-[#FE6434]"
+    >
+      {lead.email}
+      <X
+        className="ml-2 h-3 w-3 text-[#FE6434] cursor-pointer"
+        onClick={() => removeLead(lead.email)}
+      />
+    </span>
+  ))}
+  {!showAllEmails && selectedLeads.length > 3 && (
+    <span 
+      className="inline-flex items-center rounded-full bg-[#FFCFC0] px-3 py-1 text-xs font-semibold text-[#FE6434] cursor-pointer hover:bg-[#FE6434] hover:text-white transition-colors"
+      onClick={() => setShowAllEmails(true)}
+    >
+      +{selectedLeads.length - 3} more
+    </span>
+  )}
+  {showAllEmails && selectedLeads.length > 3 && (
+    <span 
+      className="inline-flex items-center rounded-full bg-[#FFCFC0] px-3 py-1 text-xs font-semibold text-[#FE6434] cursor-pointer hover:bg-[#FE6434] hover:text-white transition-colors"
+      onClick={() => setShowAllEmails(false)}
+    >
+      Show less
+    </span>
+  )}
+  <input
+    type="text"
+    value={emailInput}
+    onChange={e => setEmailInput(e.target.value)}
+    onKeyDown={handleEmailKeyDown}
+    onPaste={handleEmailPaste}
+    placeholder="denis@waltz-ai"
+    className="flex-grow bg-white outline-none p-1 min-w-[100px] text-sm"
+    disabled={isSubmitting}
+  />
+</div>
               <Button
                 variant="cta"
                 size="cta"

@@ -23,6 +23,13 @@ import { WhoopGoBlockManager } from '@/app/(main)/subaccount/[subaccountId]/land
 import { CalendarButtonPlugin } from '../blocks/calander'
 import SectionEditPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/SectionEditPlugin'
 import AIEditPlugin from '@/lib/ai-edit-plugin'
+import buttonsPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/ButtonsPlugin'
+import HeadingPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/HeaderPlugin'
+import PasteSanitizerPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/PasteSanitizerPlugin'
+import videoPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/VideoPlugin'
+import rulersPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/RulersPlugin'
+import StyleBgPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/StyleBgPlugin'
+import ListItemPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/ListItemPlugin'
 
 /**
  * Update section positions and ensure all sections have required attributes
@@ -94,16 +101,12 @@ export async function initializeEditor(
   const plugin = (await import('grapesjs-tailwind')).default
   const parserPostCSS = (await import('grapesjs-parser-postcss')).default
   const grapesjs = (await import('grapesjs')).default
-
-  /** load plugins AFTER GrapesJS */
-  await Promise.all([
-    import('grapesjs-preset-webpage'),
-    import('grapesjs-preset-newsletter'),
-    import('grapesjs-plugin-forms'),
-    import('grapesjs-parser-postcss'),
-    import('grapesjs-tailwind'),
-    import('grapesjs-mjml')
-  ])
+  // const gjsPresetWebpage = (await import('grapesjs-preset-webpage')).default;
+  // const gjsPresetNewsletter = (await import('grapesjs-preset-newsletter')).default;
+  // const gjsPluginForms = (await import('grapesjs-plugin-forms')).default;
+  // const grapesjsParserPostcss = (await import('grapesjs-parser-postcss')).default;
+  // const grapesjsTailwind = (await import('grapesjs-tailwind')).default;
+  // const grapesjsMjml = (await import('grapesjs-mjml')).default;
 
   /* create the studio */
   const editor = grapesjs.init({
@@ -111,12 +114,12 @@ export async function initializeEditor(
     height: '100vh',
     fromElement: false,
     plugins: [
-      'gjs-preset-webpage',
-      'gjs-preset-newsletter',
-      'gjs-plugin-forms',
-      'grapesjs-parser-postcss',
-      'grapesjs-tailwind',
-      'grapesjs-mjml',
+      // gjsPluginForms,
+      // gjsPresetWebpage,
+      // gjsPresetNewsletter,
+      // grapesjsParserPostcss,
+      // grapesjsTailwind,
+      // grapesjsMjml,
       editor => getPresetNewsLetter(editor),
       editor =>
         customFormPlugin(
@@ -187,7 +190,14 @@ export async function initializeEditor(
       },
       parserPostCSS,
       SectionEditPlugin,
-      AIEditPlugin
+      AIEditPlugin,
+      buttonsPlugin,
+      HeadingPlugin,
+      PasteSanitizerPlugin,
+      videoPlugin,
+      rulersPlugin,
+      StyleBgPlugin,
+      ListItemPlugin
     ],
     pluginsOpts: {
       [FLEXBOX_PLUGIN_ID]: {
@@ -236,12 +246,6 @@ export async function initializeEditor(
     });
   }
 
-  
-  setupAnimationHandlers(editor, content);
-  
-  setupAnimationCommands(editor);
-  
-  // patchEditorSetComponents(editor);
   // Add section observer
   editor.on('component:add component:remove component:move', () => {
     updateSectionPositions(editor)

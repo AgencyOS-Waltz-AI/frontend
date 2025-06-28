@@ -141,24 +141,32 @@ export default function CampaignsPage() {
       enableSorting: true
     },
     {
-      accessorKey: 'numberOfEmailsOpened',
+      accessorKey: 'event_logs',
       header: 'Delivered',
       enableSorting: true,
-      cell: ({ row }: { row: Row<EmailCampaignData> }) => (
-        <span key={row.original?.numberOfEmailsOpened} className='text-xs'>
-          {row.original?.numberOfEmailsOpened || 'N/A'}
-        </span>
-      )
+      cell: ({ row }: { row: Row<EmailCampaignData> }) => {
+        /* eslint-disable @typescript-eslint/no-explicit-any */
+        const deliveredCount = Array.isArray(row.original.event_logs) ? row.original.event_logs.filter((log: any) => log.eventType === 'delivered').length : 0;
+        return (
+          <span key={row.original?.event_logs} className='text-xs'>
+            { deliveredCount || 'N/A'}
+          </span> 
+        )
+      }
     },
     {
-      accessorKey: 'numberOfEmailsOpened',
+      accessorKey: 'event_logs',
       header: 'Unique Opened',
       enableSorting: true,
-      cell: ({ row }: { row: Row<EmailCampaignData> }) => (
-        <span key={row.original.numberOfEmailsOpened} className='text-xs'>
-          {row.original?.numberOfEmailsOpened || 'N/A'}
-        </span>
-      )
+      cell: ({ row }: { row: Row<EmailCampaignData> }) => {
+        /* eslint-disable @typescript-eslint/no-explicit-any */
+        const uniqueOpenCount = Array.isArray(row.original.event_logs) ? row.original.event_logs.filter((log: any) => log.eventType === 'open').length : 0;
+        return (
+          <span key={row.original?.event_logs} className='text-xs'>
+            { uniqueOpenCount || 'N/A'}
+          </span> 
+        )
+      }
     },
     {
       accessorKey: 'actions',

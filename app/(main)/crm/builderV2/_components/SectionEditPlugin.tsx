@@ -1,4 +1,8 @@
 import {
+  CREDIT_COSTS,
+  Feature
+} from '@/app/(main)/ai-design-center/lib/constants'
+import {
   editSection,
   getSectionContext
 } from '@/components/shared/chatbox/utils/api'
@@ -582,7 +586,7 @@ export default (editor: any) => {
                                     alt="credits" 
                                     className="w-[16px] h-[16px]"
                                   />
-                  <span class="text-xs text-white font-medium leading-none">30</span>
+                  <span class="text-xs text-white font-medium leading-none">${CREDIT_COSTS[Feature.WEB_PAGE_EDITING]}</span>
              
               </div>
             `,

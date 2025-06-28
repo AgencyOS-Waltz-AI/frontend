@@ -344,8 +344,8 @@ export const roleOptions = [
 ]
 
 export const dataStorageLocationOptions = [
-  { text: 'United States', value: 'us-west-1' }
-  // { text: 'Europe', value: 'eu-west-1' }
+  { text: 'United States', value: 'us-west-1' },
+  { text: 'Europe', value: 'eu-west-1' }
 ]
 
 export const pricingCards = [
@@ -1143,9 +1143,8 @@ export const customFieldCreatedMethodOptions = [
   { text: 'System', value: 'System' }
 ]
 
-
 export const proModalConfig = {
-  'Journeys': {
+  Journeys: {
     title: 'Build your own journeys',
     imageSrc: '/images/proplan/JourneyProModalImage.png'
   },
@@ -1153,4 +1152,4 @@ export const proModalConfig = {
     title: 'Create and manage custom fields',
     imageSrc: '/images/proplan/CustomProPlanModalImage.png'
   }
-};
+}

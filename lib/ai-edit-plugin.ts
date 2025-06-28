@@ -1,3 +1,8 @@
+import {
+  CREDIT_COSTS,
+  Feature
+} from '@/app/(main)/ai-design-center/lib/constants'
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface AIEditOptions {
   apiEndpoint: string;
@@ -80,7 +85,7 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
                       alt="credits" 
                       className="w-[16px] h-[16px]"
                     />
-                  <span class="text-xs text-white font-medium leading-none opacity-90">30</span>
+                  <span class="text-xs text-white font-medium leading-none opacity-90">${CREDIT_COSTS[Feature.WEB_PAGE_EDITING]}</span>
                 </div>
           `,
           tooltip: 'AI Credits Left',
@@ -126,7 +131,7 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
         <div id="ai-edit-status" style="margin-bottom:15px;color:#673AB7;display:none;"></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;">
           <button id="ai-edit-cancel" style="padding:8px 12px;border:1px solid #ddd;background:#f5f5f5;border-radius:3px;cursor:pointer;">Cancel</button>
-          <button id="ai-edit-submit" style="padding:8px 12px;border:none;background:#673AB7;color:white;border-radius:3px;cursor:pointer;">Update For 30 Credits</button>
+          <button id="ai-edit-submit" style="padding:8px 12px;border:none;background:#673AB7;color:white;border-radius:3px;cursor:pointer;">Update For ${CREDIT_COSTS[Feature.WEB_PAGE_EDITING]} Credits</button>
         </div>
       </div>
     `;

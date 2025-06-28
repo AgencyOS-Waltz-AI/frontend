@@ -27,7 +27,7 @@ export default function Signup() {
     const fromPricing = sessionStorage.getItem('fromPricing')
     const urlParams = new URLSearchParams(window.location.search)
     const fromPricingURL = urlParams.get('from') === 'pricing'
-    
+
     if (fromPricing === 'true' || fromPricingURL) {
       setStep(4)
       setIsActiveFlow(true)
@@ -182,8 +182,8 @@ export default function Signup() {
             // console.log(`Navigating back to pricing: /agency/${agencyId}/pricing`)
             router.push(`/agency/${agencyId}/pricing`)
           } else {
-                          // console.error('No agencyId found when redirecting back to pricing')
-              // console.error('Available user data:', JSON.stringify(user, null, 2))
+            // console.error('No agencyId found when redirecting back to pricing')
+            // console.error('Available user data:', JSON.stringify(user, null, 2))
             // Try to extract from current URL as fallback
             const currentPath = window.location.pathname
             const agencyMatch = currentPath.match(/\/agency\/([^\/]+)/)
@@ -193,17 +193,17 @@ export default function Signup() {
               router.push(`/agency/${fallbackAgencyId}/pricing`)
             } else {
               // Last resort - show error message and reset button state
-                              // console.error('Could not determine agencyId for pricing redirect')
+              // console.error('Could not determine agencyId for pricing redirect')
               alert('Error: Could not redirect to pricing. Please try again.')
               // We need to somehow communicate back to the form to reset the button state
               window.location.reload()
             }
           }
         } else {
-          let agencyId = null
-          if (data.agencyId) {
-            agencyId = data.agencyId || user.userInfo.user?.agencyId
-          }
+          let agencyId = data.agencyId || 
+          user.userInfo?.user?.agencyId || 
+          user.agencyUser?.agencyId ||
+          user.agencyId
           
           // Check if this is an OAuth user completing company info
           if (firstStepData?.isOAuthUser && user.agencyUser?.agencyId) {
@@ -255,7 +255,7 @@ export default function Signup() {
           if (delayedUserData) {
             handleThirdStepSubmit(data)
           } else {
-                          // console.error('Still no user data found - redirecting to step 1')
+            // console.error('Still no user data found - redirecting to step 1')
             setStep(1)
           }
         }, 1000)

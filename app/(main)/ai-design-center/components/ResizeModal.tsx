@@ -37,7 +37,7 @@ export default function ResizeModal({
   onCancelCrop
 }: SettingsModalProps) {
   return (
-    <div className='mb-2 rounded-lg border border-gray-500 bg-gray-800 p-4'>
+    <div className='mb-2 rounded-[20px] border border-gray-500 bg-gray-800 p-4'>
       <div className='mb-4 flex items-center justify-between'>
         <h2 className='text-gray-40 font-semibold'>Resize Image</h2>
         <button onClick={onClose} className='text-gray-400 hover:text-white'>

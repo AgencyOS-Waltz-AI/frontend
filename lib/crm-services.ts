@@ -1279,8 +1279,9 @@ export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
   const cacheKey = JSON.stringify({ ...payload, agencyUserId: agencyUser })
   if (filterCache.has(cacheKey)) {
     const cachedData = filterCache.get(cacheKey)
-    return cachedData?.data
+        return cachedData?.data
   }
+
 
   try {
     const response = await makeApiRequest(

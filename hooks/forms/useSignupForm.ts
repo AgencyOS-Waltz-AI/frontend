@@ -72,10 +72,7 @@ export const signupFormSchemaThirdStep = z.object({
   aiUsageIntent: z
     .array(z.string())
     .min(1, { message: 'Please select at least one option' }),
-  businessRole: z.string().min(1, { message: 'Please select your role' }),
-  dataStorageLocation: z.enum(dataStorageLocationValues, {
-    errorMap: () => ({ message: 'Please select a data storage location' })
-  })
+  businessRole: z.string().min(1, { message: 'Please select your role' })
 })
 
 export type SignupFormThirdStepValues = z.infer<
@@ -107,7 +104,8 @@ export const useSignupFormFirstStep = () => {
     setError,
     watch,
     setValue,
-    clearErrors
+    clearErrors,
+    control
   } = useForm({
     resolver: zodResolver(signupFormSchemaFirstStep)
   })
@@ -177,7 +175,8 @@ export const useSignupFormFirstStep = () => {
     setError,
     handleSubmit,
     setValue,
-    clearErrors
+    clearErrors,
+    control
   }
 }
 
@@ -199,8 +198,7 @@ export const useSignupFormThirdStep = () => {
       industry: '',
       employees: '',
       aiUsageIntent: [],
-      businessRole: '',
-      dataStorageLocation: ''
+      businessRole: ''
     }
   })
 
@@ -225,8 +223,7 @@ export const useSignupFormThirdStep = () => {
           industry: inputData.industry,
           numOfEmployees: inputData.employees,
           aiUsageIntent: inputData.aiUsageIntent,
-          businessRole: inputData.businessRole,
-          dataStorageLocation: inputData.dataStorageLocation
+          businessRole: inputData.businessRole
         })
 
         setIsLoading(false)
@@ -242,8 +239,7 @@ export const useSignupFormThirdStep = () => {
                 industry: inputData.industry,
                 numOfEmployees: inputData.employees,
                 aiUsageIntent: inputData.aiUsageIntent,
-                businessRole: inputData.businessRole,
-                dataStorageLocation: inputData.dataStorageLocation
+                businessRole: inputData.businessRole
               }
               localStorage.setItem('user', JSON.stringify(user))
             }
@@ -272,11 +268,19 @@ export const useSignupFormThirdStep = () => {
         
         setIsLoading(false)
         if (response?.success && response?.agencyId) {
-          // console.log('🔧 useSignupForm: Success with agencyId:', response.agencyId)
           try {
             // Check if response includes full user data (like sign_in_user does)
             if (response.userInfo) {
-              // console.log('🔧 useSignupForm: Response has full userInfo, updating localStorage')
+              // Set Supabase session for email signup users
+              if (response.userInfo.session) {
+                const { createClient } = await import('@/utils/supabase/client')
+                const supabase = createClient()
+                await supabase.auth.setSession({
+                  access_token: response.userInfo.session.access_token,
+                  refresh_token: response.userInfo.session.refresh_token
+                })
+              }
+              
               // Response includes full user session data
               const updatedUserData = {
                 userInfo: response.userInfo,
@@ -285,7 +289,6 @@ export const useSignupFormThirdStep = () => {
                 landingId: response.landingId
               }
               localStorage.setItem('user', JSON.stringify(updatedUserData))
-              // console.log('🔧 useSignupForm: Updated localStorage with full data')
             } else {
               // console.log('🔧 useSignupForm: Fallback - updating existing user data')
               const userData = localStorage.getItem('user')
