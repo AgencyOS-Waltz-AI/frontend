@@ -1,9 +1,9 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
-import { Clock, MapPin, Globe, User } from 'lucide-react'
+import { Clock, MapPin, Globe, User, CalendarIcon } from 'lucide-react'
 import BookingDetails from '@/components/calcom/bookings/BookingDetails'
 import CalendarView from '@/components/calcom/bookings/CalendarView'
 import TimeSlots from '@/components/calcom/bookings/TimeSlots'
@@ -28,7 +28,7 @@ import {
   SelectItem
 } from '@/components/ui/select'
 import { getLocationText } from '../utils/commonUtils'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -46,9 +46,13 @@ export default function EventTypeBooking({
     isLoadingEvent,
     timezones,
     fetchTimezones,
-    cancelBooking
+    cancelBooking,
+    rescheduleBooking,
+    fetchBookingByUid
   } = useCal()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const bookingId = searchParams.get('bookingId')
   const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs>(
     dayjs().tz(TIMEZONE)
   )
@@ -204,11 +208,57 @@ export default function EventTypeBooking({
     }
   }, [singleEvent])
 
+  useEffect(() => {
+    if (bookingId) {
+      fetchBookingByUid(bookingId)
+    }
+  }, [bookingId])
+
   // Update booking details when singleEvent or selectedTimezone changes
   useEffect(() => {
     const loadUserData = (): void => {
       try {
-        if (singleEvent) {
+        if (rescheduleBooking) {
+          // Prefill booking from rescheduleBooking
+          setBooking({
+            id: String(rescheduleBooking.id),
+            user: rescheduleBooking.hosts?.[0]?.name || '',
+            initials: (rescheduleBooking.hosts?.[0]?.name || '').slice(0, 2),
+            title: rescheduleBooking.title,
+            details: [
+              {
+                label: 'Former time',
+                icon: <CalendarIcon className='h-4 w-4 text-gray-400' />,
+                text: (
+                  <span className='line-through'>
+                    {dayjs(rescheduleBooking.start).format(
+                      'dddd, MMMM D, YYYY'
+                    )}{' '}
+                    {dayjs(rescheduleBooking.start).format('HH:mm')} –{' '}
+                    {dayjs(rescheduleBooking.end).format('HH:mm')}
+                  </span>
+                )
+              },
+              {
+                icon: <User className='h-4 w-4 text-gray-400' />,
+                text: rescheduleBooking.hosts?.[0]?.name || ''
+              },
+              {
+                icon: <Clock className='h-4 w-4 text-gray-400' />,
+                text: `${rescheduleBooking.duration || 45}m`
+              },
+              {
+                icon: <MapPin className='h-4 w-4 text-gray-400' />,
+                text: rescheduleBooking.location || ''
+              },
+              {
+                icon: <Globe className='h-4 w-4 text-gray-400' />,
+                text: rescheduleBooking.hosts?.[0]?.timeZone || ''
+              }
+            ],
+            singleEvent: singleEvent as IEventType
+          })
+        } else if (singleEvent) {
           const userBooking: IBooking = {
             id: String(singleEvent.id),
             user: `${singleEvent.users[0].name}`,
@@ -265,7 +315,47 @@ export default function EventTypeBooking({
     }
 
     loadUserData()
-  }, [singleEvent, selectedTimezone, timezones])
+  }, [singleEvent, selectedTimezone, timezones, rescheduleBooking])
+
+  // Add this handler before the render logic
+  const handleReschedule = useCallback(
+    (newBookingUid: string) => {
+      // Update the URL
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('bookingId', newBookingUid)
+      const newUrl = `${window.location.pathname}?${params.toString()}`
+      router.push(newUrl)
+
+      // Reset UI state to show calendar view
+      setShowScheduledConfirmation(false)
+      setShowConfirmationForm(false)
+      setSelectedSlot(null)
+      setScheduledData(null)
+      setLocalCancelSuccess(false)
+      setCancelReason('')
+      setSelectedDate(dayjs().tz(selectedTimezone || TIMEZONE))
+
+      // Immediately fetch booking and slots for the new UID
+      fetchBookingByUid(newBookingUid)
+      if (singleEvent?.id && selectedTimezone) {
+        fetchAvailableSlots(dayjs().tz(selectedTimezone))
+      }
+      fetchTimezones()
+    },
+    [
+      searchParams,
+      router,
+      selectedTimezone,
+      singleEvent?.id,
+      setShowScheduledConfirmation,
+      setShowConfirmationForm,
+      setSelectedSlot,
+      setScheduledData,
+      setLocalCancelSuccess,
+      setCancelReason,
+      setSelectedDate
+    ]
+  )
 
   if (isLoadingEvent || isLoadingSlots) {
     return <BookingCalendarSkeleton />
@@ -277,7 +367,6 @@ export default function EventTypeBooking({
       <div className='fixed inset-0 z-[100] bg-white'>
         <MeetingScheduledConfirmation
           booking={scheduledData}
-          scheduledTime={dayjs(scheduledData.start)}
           onBackToBookings={() => {
             setLocalCancelSuccess(false)
             setCancelReason('')
@@ -289,6 +378,8 @@ export default function EventTypeBooking({
           onCancelEvent={handleCancellationConfirm}
           mode={localCancelSuccess ? 'canceled' : 'confirmed'}
           cancelReason={cancelReason}
+          rescheduleBooking={rescheduleBooking}
+          onReschedule={handleReschedule}
         />
       </div>
     )
@@ -307,6 +398,8 @@ export default function EventTypeBooking({
           }}
           onSubmit={handleConfirmationSubmit}
           selectedTimezone={selectedTimezone}
+          rescheduleBooking={rescheduleBooking}
+          disableAllFields={!!rescheduleBooking}
         />
       </div>
     )

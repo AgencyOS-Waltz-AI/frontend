@@ -107,9 +107,13 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
       }
 
       const user = getUserData()
+      // console.log('💳 Payment Checkout: getUserData returned:', user)
       if (!user) {
         throw new Error('User not found')
       }
+      // console.log('💳 Payment Checkout: User userId:', user.userId)
+      // console.log('💳 Payment Checkout: User email:', user.email)
+      // console.log('💳 Payment Checkout: User agencyId:', user.agencyId)
 
       let actualPlanNameToSend: string
 
@@ -291,9 +295,16 @@ export default function PaymentCheckout() {
         setPlanDetails(plan)
         // Get user data
         const user = getUserData()
+        // console.log('💳 PaymentCheckout init: getUserData returned:', user)
         if (!user) {
           throw new Error('User not authenticated')
         }
+        // console.log('💳 PaymentCheckout init: User details:', {
+        //   userId: user.userId,
+        //   email: user.email,
+        //   agencyId: user.agencyId,
+        //   hasAgencyId: !!user.agencyId
+        // })
 
         // Determine if we need to create payment intent
         const shouldShowStripeCheckout =
@@ -301,6 +312,13 @@ export default function PaymentCheckout() {
           (fromSettings && subId === 'null' && subStatus === 'null')
 
         if (shouldShowStripeCheckout) {
+          // console.log('💳 PaymentCheckout init: Creating payment intent with:', {
+          //   planName,
+          //   userId: user.userId,
+          //   agencyId: agency,
+          //   isComingFromGrapes
+          // })
+          
           const paymentIntentResult = await createPaymentIntent({
             planName,
             userId: user.userId,
@@ -342,7 +360,7 @@ export default function PaymentCheckout() {
 
   const handleUpdatePlan = async () => {
     if (!localUser) {
-      console.error('User not loaded yet.')
+      // console.error('User not loaded yet.')
       return
     }
 
@@ -368,7 +386,7 @@ export default function PaymentCheckout() {
         router.push('/settings/workspace?tab=plans_and_billings')
       }
     } catch (error) {
-      console.error('Error updating payment plan:', error)
+      // console.error('Error updating payment plan:', error)
       toast({
         title: 'Error',
         description: 'Failed to update plan. Please try again.',

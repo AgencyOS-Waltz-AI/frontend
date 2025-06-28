@@ -18,13 +18,29 @@ export default function BookingDetails({
         {booking.title}
       </div>
       <div className='flex w-full flex-col gap-2 lg:gap-3'>
-        {booking.details.map((d, i) => (
+        {booking.details.map((detail, index) => (
           <div
-            key={i}
-            className='flex items-center gap-2 text-xs text-gray-700 lg:text-sm'
+            key={index}
+            className='flex flex-col gap-1 text-xs text-gray-700 lg:text-sm'
           >
-            {d.icon}
-            <span>{d.text}</span>
+            {detail.label ? (
+              <>
+                <div className='flex items-center gap-2'>
+                  {detail.icon}
+                  <span className='text-xs font-medium text-gray-700'>
+                    {detail.label}
+                  </span>
+                </div>
+                <div className='pl-6'>
+                  <span>{detail.text}</span>
+                </div>
+              </>
+            ) : (
+              <div className='flex items-center gap-2'>
+                {detail.icon}
+                <span>{detail.text}</span>
+              </div>
+            )}
           </div>
         ))}
       </div>

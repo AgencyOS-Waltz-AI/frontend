@@ -1,8 +1,12 @@
 'use client'
 
 import { getUserFromLocalStorage } from '@/utils/storage'
-import { Agency, AgencyUser, CreditWallet, User } from '@prisma/client'
+import { Agency, AgencyUser, CreditWallet, User, RoleName } from '@prisma/client'
 import axios, { AxiosInstance } from 'axios'
+import { createClient } from '@/utils/supabase/client'
+
+// Re-export RoleName type from Prisma for backward compatibility
+export type { RoleName }
 
 interface IgetAgencyUserResponse {
   success: boolean
@@ -13,6 +17,7 @@ interface IgetAgencyUserResponse {
   }
   error: string
 }
+
 export interface InviteUserData {
   subaccountId: string
   landingId: string
@@ -31,6 +36,36 @@ export const getUserAccessToken = () => {
   }
 
   return userObject.userInfo.session.access_token
+}
+
+// New function to get the real Supabase access token
+export const getSupabaseAccessToken = async () => {
+  try {
+    const supabase = createClient()
+    const { data: { session }, error } = await supabase.auth.getSession()
+    
+    if (error) {
+      console.error('Error getting Supabase session:', error)
+      return null
+    }
+    
+    return session?.access_token || null
+  } catch (error) {
+    console.error('Error accessing Supabase session:', error)
+    return null
+  }
+}
+
+// Updated function that tries Supabase first, then falls back to localStorage
+export const getCurrentAccessToken = async () => {
+  // First try to get the real Supabase token
+  const supabaseToken = await getSupabaseAccessToken()
+  if (supabaseToken) {
+    return supabaseToken
+  }
+  
+  // Fallback to localStorage token
+  return getUserAccessToken()
 }
 
 export const setUserAccessToken = (
@@ -87,9 +122,9 @@ export const getAgencyUser = (): IgetAgencyUserResponse | null => {
   return {
     success: true,
     agencyUserId: {
-      id: agencyUser?.id ? agencyUser?.id : '',
-      userId: user?.userId ? user?.userId : '',
-      agencyId: agencyUser?.agencyId ? agencyUser?.agencyId : ''
+      id: agencyUser?.id || '',
+      userId: user?.userId || '',
+      agencyId: agencyUser?.agencyId || ''
     },
     error: ''
   }

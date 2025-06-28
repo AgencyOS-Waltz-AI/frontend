@@ -2,7 +2,7 @@
 
 import {
   getAgencyUser,
-  getUserAccessToken,
+  getCurrentAccessToken,
   getUserData
 } from '@/app/(main)/agency/(auth)/helper'
 import { ColumnMapping, TemplateType } from '@/context/crm-context/types'
@@ -23,8 +23,9 @@ const api = axios.create({
 
 api.interceptors.request.use(async config => {
   try {
-    if (getUserAccessToken()) {
-      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
+    const token = await getCurrentAccessToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
     }
   } catch (error) {
     console.error('Error setting Matomo API token:', error)
@@ -103,7 +104,7 @@ const makeApiRequest = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
-    showToast(error?.response?.data?.detail || error.message, false)
+    showToast(error?.response?.data?.detail?.message ? error?.response?.data?.detail?.message : error?.response?.data?.detail || error.message, false)
     return null
   }
 }
@@ -1278,8 +1279,9 @@ export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
   const cacheKey = JSON.stringify({ ...payload, agencyUserId: agencyUser })
   if (filterCache.has(cacheKey)) {
     const cachedData = filterCache.get(cacheKey)
-    return cachedData?.data
+        return cachedData?.data
   }
+
 
   try {
     const response = await makeApiRequest(

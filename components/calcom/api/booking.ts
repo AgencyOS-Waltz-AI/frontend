@@ -1,4 +1,4 @@
-import { IPaginatedBookingsResponse } from '../types/booking'
+import { IApiBookingResponse, IPaginatedBookingsResponse } from '../types/booking'
 import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
@@ -57,6 +57,21 @@ export const bookingApi = {
     } catch (error: unknown) {
       console.error('Error cancelling booking:', error)
       throw new Error('Failed to cancel booking')
+    }
+  },
+  getBookingByUid: async (uid: string): Promise<IApiResponse<IApiBookingResponse>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.get(`/calcom/bookings/${uid}`, {
+        headers: calcomHeaders
+      })
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error getting booking by UID:', error)
+      throw new Error('Failed to fetch booking by UID')
     }
   }
 }

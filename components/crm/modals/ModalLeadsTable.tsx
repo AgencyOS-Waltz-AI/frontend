@@ -15,10 +15,15 @@ interface ModalLeadsTableProps {
   initialSelectedLeads?: SelectedLead[]
 }
 
-export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads = [] }: ModalLeadsTableProps) {
+export default function ModalLeadsTable({
+  onClose,
+  onApply,
+  initialSelectedLeads = []
+}: ModalLeadsTableProps) {
   const {
     leads,
     isLoading,
+    fetchLeads,
     currentPage,
     setCurrentPage,
     pageSize,
@@ -30,6 +35,22 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
   const isMobile = useIsMobile()
 
   const [selectedEmails, setSelectedEmails] = useState<string[]>([])
+  const [loadingAll, setLoadingAll] = useState(false)
+  const [allLeads, setAllLeads] = useState<typeof leads>([])
+  const [fetchAllLeads, setFetchAllLeads] = useState<boolean>(true)
+  // const fetchAllLeads = true
+
+  useEffect(() => {
+    if (fetchAllLeads) {
+      setLoadingAll(true)
+
+      fetchLeads(false, false, { pageSize: 100000 }).then(() => {
+        setAllLeads([...leads])
+        setLoadingAll(false)
+        setFetchAllLeads(false)
+      })
+    }
+  }, [fetchAllLeads, leads])
 
   useEffect(() => {
     const initialEmails = initialSelectedLeads.map(lead => lead.email)
@@ -43,17 +64,17 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
   const handleApply = () => {
     const computedSelectedLeads = leads
       .filter(lead => selectedEmails.includes(lead.userEmail))
-      .map(lead => ({ id: lead.leadsId, email: lead.userEmail }))
+      .map(lead => ({ id: lead.LeadsId ?? lead.userEmail, email: lead.userEmail }))
     onApply(computedSelectedLeads)
     onClose()
   }
 
   return (
     <Modal
-      title="Select your Leads"
+      title='Select your Leads'
       onClose={onClose}
       headerClassName='mb-4'
-      className={`${isMobile ? 'max-w-full h-full px-0 py-0' : 'max-w-[1100px]'} px-6 py-4`}
+      className={`${isMobile ? 'h-full max-w-full px-0 py-0' : 'max-w-[1100px]'} px-6 py-4`}
       hideHeaderMargin={true}
     >
       <div className='flex flex-col rounded-2xl bg-white'>
@@ -61,14 +82,15 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
           You can select leads from the table below.
         </p>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-4">
-            <Loader className="animate-spin h-5 w-5 text-gray-500" />
-            <span className="ml-2 text-gray-500">Loading leads...</span>
+        {isLoading || loadingAll ? (
+          <div className='flex items-center justify-center py-4'>
+            <Loader className='h-5 w-5 animate-spin text-gray-500' />
+            <span className='ml-2 text-gray-500'>Loading leads...</span>
           </div>
         ) : (
           <LeadsTableCore
-            leads={leads}
+            leads={fetchAllLeads ? allLeads : leads}
+            hidePagination={fetchAllLeads}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             pageSize={pageSize}
@@ -77,8 +99,8 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
             sortOrder={sortOrder}
             setSortOrder={setSortOrder}
             onSelectionChange={handleSelectionChange}
-            className="mt-2"
-            tableClassName="mt-0"
+            className='mt-2'
+            tableClassName='mt-0'
             initialSelectedEmails={initialSelectedLeads.map(lead => lead.email)}
           />
         )}
@@ -86,11 +108,13 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
         <Button
           variant='cta'
           size='cta'
-          className='ml-auto mt-4 bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-ui-blue hover:bg-[#FE6434]/90'
+          className='ml-auto mt-4 bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:bg-ui-blue'
           onClick={handleApply}
           disabled={selectedEmails.length === 0}
         >
-          {selectedEmails.length === 0 ? 'Apply' : `Apply (${selectedEmails.length})`}
+          {selectedEmails.length === 0
+            ? 'Apply'
+            : `Apply (${selectedEmails.length})`}
         </Button>
       </div>
     </Modal>

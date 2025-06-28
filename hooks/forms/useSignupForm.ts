@@ -72,10 +72,7 @@ export const signupFormSchemaThirdStep = z.object({
   aiUsageIntent: z
     .array(z.string())
     .min(1, { message: 'Please select at least one option' }),
-  businessRole: z.string().min(1, { message: 'Please select your role' }),
-  dataStorageLocation: z.enum(dataStorageLocationValues, {
-    errorMap: () => ({ message: 'Please select a data storage location' })
-  })
+  businessRole: z.string().min(1, { message: 'Please select your role' })
 })
 
 export type SignupFormThirdStepValues = z.infer<
@@ -107,7 +104,8 @@ export const useSignupFormFirstStep = () => {
     setError,
     watch,
     setValue,
-    clearErrors
+    clearErrors,
+    control
   } = useForm({
     resolver: zodResolver(signupFormSchemaFirstStep)
   })
@@ -177,7 +175,8 @@ export const useSignupFormFirstStep = () => {
     setError,
     handleSubmit,
     setValue,
-    clearErrors
+    clearErrors,
+    control
   }
 }
 
@@ -199,8 +198,7 @@ export const useSignupFormThirdStep = () => {
       industry: '',
       employees: '',
       aiUsageIntent: [],
-      businessRole: '',
-      dataStorageLocation: ''
+      businessRole: ''
     }
   })
 
@@ -215,15 +213,17 @@ export const useSignupFormThirdStep = () => {
       const urlParams = new URLSearchParams(window.location.search)
       const fromPricing = urlParams.get('from') === 'pricing'
       const isUpdating = fromPricing
+      
+      // Check if this is an OAuth user completing company info
+      const isOAuthUser = firstStepData?.isOAuthUser || false
 
-      if (isUpdating) {
+      if (isUpdating || isOAuthUser) {
         const response = await updateUserInfo({
           companyName: inputData.companyName,
           industry: inputData.industry,
           numOfEmployees: inputData.employees,
           aiUsageIntent: inputData.aiUsageIntent,
-          businessRole: inputData.businessRole,
-          dataStorageLocation: inputData.dataStorageLocation
+          businessRole: inputData.businessRole
         })
 
         setIsLoading(false)
@@ -239,8 +239,7 @@ export const useSignupFormThirdStep = () => {
                 industry: inputData.industry,
                 numOfEmployees: inputData.employees,
                 aiUsageIntent: inputData.aiUsageIntent,
-                businessRole: inputData.businessRole,
-                dataStorageLocation: inputData.dataStorageLocation
+                businessRole: inputData.businessRole
               }
               localStorage.setItem('user', JSON.stringify(user))
             }
@@ -263,33 +262,59 @@ export const useSignupFormThirdStep = () => {
             inputData.lastName || sessionStorage.getItem('lastName') || ''
         }
         const formData = convertToFormData(combinedData)
+        // console.log('🔧 useSignupForm: Calling completeSignup with formData keys:', Object.keys(combinedData))
         const response = await completeSignup(formData)
+        // console.log('🔧 useSignupForm: completeSignup response:', response)
+        
         setIsLoading(false)
         if (response?.success && response?.agencyId) {
           try {
-            const userData = localStorage.getItem('user')
-            if (userData) {
-              const user = JSON.parse(userData)
-
-              if (response.user) {
-                user.userInfo.user = response.user
-                user.agencyUser = response.agencyUser
-                localStorage.setItem('user', JSON.stringify(user))
-              } else {
-                console.warn('No user object in response')
+            // Check if response includes full user data (like sign_in_user does)
+            if (response.userInfo) {
+              // Set Supabase session for email signup users
+              if (response.userInfo.session) {
+                const { createClient } = await import('@/utils/supabase/client')
+                const supabase = createClient()
+                await supabase.auth.setSession({
+                  access_token: response.userInfo.session.access_token,
+                  refresh_token: response.userInfo.session.refresh_token
+                })
               }
+              
+              // Response includes full user session data
+              const updatedUserData = {
+                userInfo: response.userInfo,
+                agencyIds: response.agencyIds || [],
+                agencyUser: response.agencyUser,
+                landingId: response.landingId
+              }
+              localStorage.setItem('user', JSON.stringify(updatedUserData))
             } else {
-              console.warn(
-                'No user data found in localStorage during signup completion'
-              )
+              // console.log('🔧 useSignupForm: Fallback - updating existing user data')
+              const userData = localStorage.getItem('user')
+              if (userData) {
+                const user = JSON.parse(userData)
+
+                if (response.user) {
+                  user.userInfo.user = response.user
+                  user.agencyUser = response.agencyUser
+                  localStorage.setItem('user', JSON.stringify(user))
+                } else {
+                  // console.warn('No user object in response')
+                }
+              } else {
+                // console.warn(
+                //   'No user data found in localStorage during signup completion'
+                // )
+              }
             }
           } catch (error) {
-            console.error('Error updating localStorage:', error)
+            // console.error('Error updating localStorage:', error)
           }
 
           return response
         } else if (response?.success && !response?.agencyId) {
-          console.warn('Signup successful but no agencyId in response')
+          // console.warn('Signup successful but no agencyId in response')
           const userData = localStorage.getItem('user')
           let fallbackAgencyId = null
 
@@ -301,7 +326,7 @@ export const useSignupFormThirdStep = () => {
                 user.userInfo?.user?.agencyId ||
                 user.agencyId
             } catch (error) {
-              console.error('Error parsing user data from localStorage:', error)
+              // console.error('Error parsing user data from localStorage:', error)
             }
           }
 
@@ -310,7 +335,7 @@ export const useSignupFormThirdStep = () => {
             agencyId: fallbackAgencyId
           }
         } else {
-          console.error('Signup failed:', response)
+          // console.error('Signup failed:', response)
           const userData = localStorage.getItem('user')
           if (userData) {
             try {
@@ -318,17 +343,17 @@ export const useSignupFormThirdStep = () => {
               const existingAgencyId =
                 user.agencyUser?.agencyId ||
                 user.userInfo?.user?.agencyId ||
-                user.agencyId
-
-              if (existingAgencyId) {
-                return {
-                  success: true,
-                  agencyId: existingAgencyId,
-                  message: 'Signup completed successfully'
+                                  user.agencyId
+  
+                if (existingAgencyId) {
+                  return {
+                    success: true,
+                    agencyId: existingAgencyId,
+                    message: 'Signup completed successfully'
+                  }
                 }
-              }
-            } catch (error) {
-              console.error('Error parsing user data from localStorage:', error)
+              } catch (error) {
+                // console.error('Error parsing user data from localStorage:', error)
             }
           }
 
@@ -338,7 +363,7 @@ export const useSignupFormThirdStep = () => {
     } catch (error: any) {
       setIsLoading(false)
 
-      console.error('Error in onSubmit:', error)
+      // console.error('Error in onSubmit:', error)
       let errorMessage = 'Sign-up failed'
 
       if (error instanceof Error) {
@@ -371,10 +396,10 @@ export const useSignupFormThirdStep = () => {
             }
           }
         } catch (parseError) {
-          console.error(
-            'Error parsing user data from localStorage:',
-            parseError
-          )
+                      // console.error(
+            //   'Error parsing user data from localStorage:',
+            //   parseError
+            // )
         }
       }
 

@@ -46,7 +46,7 @@ interface DataTableProps<T extends BaseRecord> {
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>
   }
   // setFormattedDateRange?: (dateRange: string) => void,
-  onShowMore?: (callback?: () => void) => void;
+  onShowMore?: (callback?: () => void) => void
   total?: number
   isLoading?: boolean
   searchLoading?: boolean
@@ -72,6 +72,7 @@ interface DataTableProps<T extends BaseRecord> {
   tableType?: 'leads' | 'tags' | 'campaigns' | 'customFields'
   setIsSearchingInPopover?: (field: boolean) => void
   setSearchLeadsResult?: (field: []) => void
+  showPagination?: boolean
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -121,6 +122,7 @@ export default function DataTable<T extends BaseRecord>({
   loadMorePopover,
   tableType = 'leads',
   setIsSearchingInPopover,
+  showPagination = true,
   setSearchLeadsResult
 }: DataTableProps<T>) {
   return (
@@ -144,9 +146,9 @@ export default function DataTable<T extends BaseRecord>({
           tableType={tableType}
         />
       )}
-      <div className='mt-0 rounded-xl border border-[#E3E5E8] overflow-hidden'>
-        <div className="w-full overflow-x-auto">
-          <div className="min-w-[768px]">
+      <div className='mt-0 overflow-hidden rounded-xl border border-[#E3E5E8]'>
+        <div className='w-full overflow-x-auto'>
+          <div className='min-w-[768px]'>
             <Tbody
               visibleColumns={visibleColumns}
               filteredSearchUsers={filteredSearchUsers}
@@ -182,20 +184,22 @@ export default function DataTable<T extends BaseRecord>({
           </div>
         </div>
       </div>
-      <Pagination
-        pageSize={pagination?.pageSize}
-        setPageSize={pagination?.setPageSize}
-        totalPages={pagination?.totalPages || 1}
-        currentPage={pagination?.currentPage || 1}
-        setCurrentPage={pagination?.setCurrentPage}
-        setIsPaginationClicked={setIsPaginationClicked}
-        setVisibleCount={setVisibleCount}
-        setPaginationLoading={setPaginationLoading}
-        setIsSearchingInPopover={setIsSearchingInPopover}
-        setSearchLeadsResult={setSearchLeadsResult}
-        setSearchTerm={setSearchTerm}
-        visibleCount={visibleCount}
-      />
+      {showPagination && (
+        <Pagination
+          pageSize={pagination?.pageSize}
+          setPageSize={pagination?.setPageSize}
+          totalPages={pagination?.totalPages || 1}
+          currentPage={pagination?.currentPage || 1}
+          setCurrentPage={pagination?.setCurrentPage}
+          setIsPaginationClicked={setIsPaginationClicked}
+          setVisibleCount={setVisibleCount}
+          setPaginationLoading={setPaginationLoading}
+          setIsSearchingInPopover={setIsSearchingInPopover}
+          setSearchLeadsResult={setSearchLeadsResult}
+          setSearchTerm={setSearchTerm}
+          visibleCount={visibleCount}
+        />
+      )}
     </div>
   )
 }

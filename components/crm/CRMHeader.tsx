@@ -6,7 +6,7 @@ import { Plus, Send, ChevronDown, ChevronUp } from 'lucide-react'
 import Title from '@/components/ui/Title'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import Image from 'next/image'
-import { useRouter } from "next/navigation"
+import { useRouter } from 'next/navigation'
 import { useIsMobile } from '@/hooks/use-mobile'
 interface CRMHeaderProps {
   onAddContact: () => void
@@ -36,18 +36,17 @@ export function CRMHeader({
     }, 100)
   }
 
-  const router = useRouter();
+  const router = useRouter()
 
   return (
-    <div className='flex flex-col md:flex-row md:items-center justify-between border-b border-gray-200 pb-5'>
+    <div className='flex flex-col justify-between border-b border-gray-200 pb-5 md:flex-row md:items-center'>
       <div>
         <Title tag='h2' text='CRM' className='text-2xl leading-[56px]' />
-        <h3 className='mt-1 text-sm text-ui-plainGrey mb-4 md:mb-0'>
+        <h3 className='mb-4 mt-1 text-sm text-ui-plainGrey md:mb-0'>
           Capture, manage, and engage leads with AI-powered email creation.
         </h3>
       </div>
-      <div className='flex items-center gap-3 mt-3 md:mt-0'>
-
+      <div className='mt-3 flex items-center gap-3 md:mt-0'>
         {/* <Button
           onClick={onAddContact}
           className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[999px] border border-solid border-neutral-100 bg-white px-4 py-3'
@@ -80,20 +79,19 @@ export function CRMHeader({
           {isDropdownVisible && (
             <div className='absolute left-0 z-10 mt-2 w-44 rounded-md border border-neutral-100 bg-[#FFFFFF] shadow-lg'>
               <ul className='py-2'>
-
                 <li
                   className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm text-[#646363] hover:bg-gray-100'
-                  onClick={() => router.push("./import-contacts")}
+                  onClick={() => router.push('./import-contacts')}
                 >
-                <Image
-                src="/images/document-upload.svg"
-                alt="Import"
-                width={20}
-                height={20}
-              />
+                  <Image
+                    src='/images/document-upload.svg'
+                    alt='Import'
+                    width={20}
+                    height={20}
+                  />
                   Import Contacts
                 </li>
-              
+
                 <li
                   className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm text-[#646363] hover:bg-gray-100'
                   onClick={onAddContact}
@@ -112,7 +110,7 @@ export function CRMHeader({
           className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[48px] bg-[#FE6434] px-4 py-3 text-white hover:bg-[#FE6434]/90'
         >
           <Send className='h-4 w-4' />
-          Send Email
+          Create Campaign
         </Button>
       </div>
     </div>

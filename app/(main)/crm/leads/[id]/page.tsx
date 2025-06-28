@@ -4,7 +4,8 @@ import { useParams } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { getSingleLead } from '@/lib/crm-services'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { Lead } from '@/hooks/business-logic-hooks/useLeads'
+import { Lead, useLeads } from '@/hooks/business-logic-hooks/useLeads'
+import { MainLoader } from '@/components/ui/loading_'
 
 const ContactProfile = () => {
   const params = useParams()
@@ -12,6 +13,8 @@ const ContactProfile = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [leadData, setLeadData] = useState<Lead | null>(null)
   const id = Array.isArray(params.id) ? params.id[0] : params.id
+  const { isLoading: leadLoading } = useLeads()
+  const [isInitialLoading, setIsInitialLoading] = useState(true)
 
   useEffect(() => {
     const fetchLeadData = async () => {
@@ -40,6 +43,20 @@ const ContactProfile = () => {
 
     fetchLeadData()
   }, [id, crmDispatch])
+
+  useEffect(() => {
+    if (!leadLoading) {
+      setIsInitialLoading(false)
+    }
+  }, [leadLoading])
+
+  if (isInitialLoading) {
+    return (
+      <div className='flex h-screen items-center justify-center'>
+        <MainLoader />
+      </div>
+    )
+  }
 
   if (isLoading) return <div className='flex h-full min-h-screen max-h-screen items-center justify-center'>
   <div className='h-10 w-10 animate-spin rounded-full border-b-2 border-blue-500'></div>

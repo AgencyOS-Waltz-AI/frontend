@@ -13,6 +13,23 @@ interface CustomFieldOption {
   label: string
 }
 
+const getNameTrait = (customFields: CustomFieldOption[]) => {
+  if (customFields.length > 0) {
+    return {
+      type: 'select',
+      name: 'name_label',
+      label: 'Name',
+      options: customFields
+    }
+  } else {
+    return {
+      type: 'text',
+      name: 'name_label',
+      label: 'Name'
+    }
+  }
+}
+
 const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
   const wrappedGJSForms = (editor: Editor) => {
     const category = 'Forms'
@@ -222,12 +239,7 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
             type: 'text' // Keep this default type
           },
           traits: [
-            {
-              type: 'select',
-              name: 'name_label',
-              label: 'Name',
-              options: customFields
-            },
+            getNameTrait(customFields),
             'placeholder',
             {
               type: 'select',
@@ -331,12 +343,7 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
             rows: 4
           },
           traits: [
-            {
-              type: 'select',
-              name: 'name_label',
-              label: 'Name',
-              options: customFields
-            },
+            getNameTrait(customFields),
             'placeholder',
             {
               type: 'checkbox',
@@ -451,12 +458,7 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
             createOption('opt3', 'Option 3')
           ],
           traits: [
-            {
-              type: 'select',
-              name: 'name',
-              label: 'Name',
-              options: customFields
-            },
+            getNameTrait(customFields),
             {
               name: 'options',
               type: 'select-options'

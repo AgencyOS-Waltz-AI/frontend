@@ -7,12 +7,12 @@ import { Elements } from '@stripe/react-stripe-js'
 import { useToast } from '@/hooks/use-toast'
 import { useEffect, useState } from 'react'
 import AlertBanner from '@/components/shared/AlertBanner'
-// import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { useSettingsWebSocket } from '@/hooks/useSettingsWebSocket'
-// import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
-// import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
+import { getAgencyUserData } from '../../app/(main)/agency/(auth)/helper'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 import GetMoreCredits from '@/components/settings/GetMoreCredits'
 import { useSearchParams } from 'next/navigation'
+import WorkspaceSettingsTabsWrapper from './WorkspaceSettingsTabsWrapper'
 
 export default function SettingsClient() {
   const {
@@ -53,20 +53,20 @@ export default function SettingsClient() {
     userInvoicesAreFetching ||
     userProvidersAreFetching
 
-  //   useEffect(() => {
-  //     const checkDomain = async () => {
-  //     //   const agencyUser = getAgencyUserData()
-  //       if (agencyUser && agencyUser?.agencyId) {
-  //         const response = await getAuthenticatedDomainsByAgencyId(
-  //           agencyUser?.agencyId
-  //         )
-  //         if (response) {
-  //           setHasDomain(response.success && !!response.data)
-  //         }
-  //       }
-  //     }
-  //     checkDomain()
-  //   }, [])
+  useEffect(() => {
+    const checkDomain = async () => {
+      const agencyUser = getAgencyUserData()
+      if (agencyUser && agencyUser?.agencyId) {
+        const response = await getAuthenticatedDomainsByAgencyId(
+          agencyUser?.agencyId
+        )
+        if (response) {
+          setHasDomain(response.success && !!response.data)
+        }
+      }
+    }
+    checkDomain()
+  }, [])
 
   useEffect(() => {
     if (error) {
@@ -141,6 +141,7 @@ export default function SettingsClient() {
             variant='warning'
           />
         )}
+        <WorkspaceSettingsTabsWrapper domainStatus={domainStatus} />
       </div>
     </Elements>
   )

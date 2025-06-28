@@ -1143,9 +1143,8 @@ export const customFieldCreatedMethodOptions = [
   { text: 'System', value: 'System' }
 ]
 
-
 export const proModalConfig = {
-  'Journeys': {
+  Journeys: {
     title: 'Build your own journeys',
     imageSrc: '/images/proplan/JourneyProModalImage.png'
   },
@@ -1153,4 +1152,4 @@ export const proModalConfig = {
     title: 'Create and manage custom fields',
     imageSrc: '/images/proplan/CustomProPlanModalImage.png'
   }
-};
+}

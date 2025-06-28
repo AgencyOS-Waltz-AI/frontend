@@ -1,18 +1,23 @@
-import { Eye, Mail } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import FormInput from '@/components/ui/Forms/FormInput'
+import { Eye, Mail } from 'lucide-react'
 import { FieldValues } from 'react-hook-form'
 // import FormCheckbox from '@/components/ui/Forms/FormCheckbox'
-import { useSignupFormFirstStep } from '@/hooks/forms/useSignupForm'
-import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
-import Link from 'next/link'
-import { PasswordValidation } from '@/components/shared/PasswordValidation/PasswordValidation'
-import React, { useEffect, useState } from 'react'
-import { convertToFormData } from '@/utils/formDataConverter'
-import { decryptEmailParams } from '@/utils/encryption'
-import { useSearchParams } from 'next/navigation'
-import { checkEmailStatus, initialSignup } from '@/lib/auth-service'
 import { IconWarning } from '@/components/icons'
+import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
+import { PasswordValidation } from '@/components/shared/PasswordValidation/PasswordValidation'
+import { useSignupFormFirstStep } from '@/hooks/forms/useSignupForm'
+import {
+  checkEmailStatus,
+  initialSignup,
+  setUserRegionOnLocalStorage
+} from '@/lib/auth-service'
+import { decryptEmailParams } from '@/utils/encryption'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import React, { useEffect, useState } from 'react'
+import FormSelect from '@/components/ui/Forms/FormSelect'
+import { dataStorageLocationOptions } from '@/utils/constants'
 
 interface ISignupFormFirstProps {
   moveToSecondStep: (data: FieldValues) => void
@@ -46,12 +51,14 @@ export default function SignupFormFirst({
     setError,
     setValue,
     handleSubmit,
-    clearErrors
+    clearErrors,
+    control
   } = useSignupFormFirstStep()
 
   const password = watch('password')
   const confirmPassword = watch('confirmPassword')
   const email = watch('email')
+  const dataStorageLocation = watch('dataStorageLocation')
 
   // Password validation criteria
   const passwordValidations = {
@@ -192,7 +199,7 @@ export default function SignupFormFirst({
           message: 'Failed to validate email. Please try again.'
         })
       }
-    }, 2000) 
+    }, 2000)
 
     return () => clearTimeout(timeoutId)
   }, [email, setError, clearErrors, emailValidationCache])
@@ -221,7 +228,6 @@ export default function SignupFormFirst({
     try {
       // If email validation is still in progress or failed, check it now
       if (emailValidationStatus.isChecking || !emailValidationStatus.isValid) {
-
         // Check cache first
         let emailStatus = emailValidationCache.get(data.email)
 
@@ -311,7 +317,8 @@ export default function SignupFormFirst({
         const response = await initialSignup({
           email: data.email,
           password: data.password,
-          agencyId: emailStatus.data.agencyId
+          agencyId: emailStatus.data.agencyId,
+          dataStorageLocation
         })
 
         if (response?.success) {
@@ -319,6 +326,8 @@ export default function SignupFormFirst({
           sessionStorage.removeItem('companyData')
           sessionStorage.removeItem('signupStep')
           sessionStorage.removeItem('signupData')
+
+          setUserRegionOnLocalStorage(dataStorageLocation)
 
           // Also clear localStorage if it belongs to a different user
           const userData = localStorage.getItem('user')
@@ -351,7 +360,8 @@ export default function SignupFormFirst({
       if (emailStatus.type === 'available') {
         const response = await initialSignup({
           email: data.email,
-          password: data.password
+          password: data.password,
+          dataStorageLocation
         })
 
         if (response?.success) {
@@ -458,6 +468,33 @@ export default function SignupFormFirst({
           disabled={isLoading}
         />
 
+        <FormSelect
+          id='signup-form-data-storage'
+          options={dataStorageLocationOptions}
+          label='Data storage Location'
+          control={control}
+          {...register('dataStorageLocation')}
+          wrapperClassName='mt-6'
+          labelClassName='text-ui-black'
+          disabled={isLoading}
+          placeholder='Select a Location'
+          isMulti={false}
+          selectionStyle='radio'
+        />
+        <div className='mt-1'>
+          <p className='text-error-caption text-gray-500'>
+            Choose where to store your company&apos;s data. Please note, you
+            won&apos;t be able to change locations once your company has been
+            created.
+          </p>
+        </div>
+
+        {errors.dataStorageLocation?.message && (
+          <div className='mt-3 text-sm text-red-600'>
+            {errors.dataStorageLocation?.message as string}
+          </div>
+        )}
+
         <div className='mt-2'>
           {password && (
             <PasswordValidation
@@ -510,11 +547,11 @@ export default function SignupFormFirst({
       <div className='mt-6 flex flex-col items-start gap-3'>
         <p className='text-sm text-gray-500'>
           By continuing, you agree with{' '}
-          <Link href='#' className='text-[#FE6434] font-medium underline'>
+          <Link href='#' className='font-medium text-[#FE6434] underline'>
             Terms of Use
           </Link>{' '}
           &{' '}
-          <Link href='#' className='text-[#FE6434] font-medium underline'>
+          <Link href='#' className='font-medium text-[#FE6434] underline'>
             Privacy Policy
           </Link>
         </p>

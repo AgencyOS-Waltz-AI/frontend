@@ -782,7 +782,7 @@ const AiDesignCenterPage = () => {
                   setAssetFileCurrentPage(assetFileCurrentPage + 1)
                 }
                 disabled={
-                  assetFileCurrentPage >= assetFileCurrentPage ||
+                  assetFileCurrentPage >= assetFileTotalPages ||
                   isAssetFilesLoading
                 }
               >

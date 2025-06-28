@@ -151,7 +151,6 @@ export const useChatbot = (
   const handleRepoIgnore = async () => {
     setSelectedRepoId('')
 
-
     let result: any
     try {
       if (chatFlow.handleRepoSelection) {
@@ -342,7 +341,6 @@ export const useChatbot = (
       )
 
       setCurrentState(result.newState)
-
 
       if (result.variants) {
         setHeroVariants(result.variants)

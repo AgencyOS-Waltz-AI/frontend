@@ -52,9 +52,15 @@ export const useEmailCampaigns = (fetchAll: boolean = false) => {
 
       const response = await getEmailCampaigns(payload)
       setIsCampaignLoaded(false)
+      if(response?.event_logs && response?.campaigns){
+        response?.campaigns.forEach((campaign: EmailCampaignData) => {
+          /* eslint-disable @typescript-eslint/no-explicit-any */
+          campaign.event_logs = response?.event_logs.filter((event: any) => event.campaignId === campaign.id)
+        })
+      }
       setEmailCampaigns(response?.campaigns)
       setTotalPages(
-        Math.ceil(response?.totalCount / response?.campaigns?.length)
+        Math.ceil(response?.totalCount / pageSize)
       )
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {

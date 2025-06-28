@@ -31,7 +31,6 @@ export function SocialHandlesSection() {
 
   const handleAddSocialMedia = async (
     newSocialMedia: SocialMedia,
-    icon: File | null
   ) => {
     try {
       setAddLoading(true)
@@ -43,7 +42,6 @@ export function SocialHandlesSection() {
           }
         },
         undefined,
-        icon
       )
 
       if (response?.styleAssets?.social_handles) {
@@ -71,7 +69,8 @@ export function SocialHandlesSection() {
 
   const handleDeleteSocialMedia = async (id: string) => {
     try {
-      const newSocialMedias = socialMedias.filter(social => social.url !== id)
+      setLoadingItem(id)
+      const newSocialMedias = socialMedias.filter(social => social.platform.toLowerCase() !== id)
       const response = await updateBrandRepository(brandKitId ?? '', {
         social_handles: newSocialMedias
       })
@@ -111,7 +110,7 @@ export function SocialHandlesSection() {
               key={id}
               socialMedia={social}
               onDelete={handleDeleteSocialMedia}
-              isLoading={loadingItem === social.url}
+              isLoading={loadingItem === social.platform.toLowerCase()}
               setLoadingItem={setLoadingItem}
             />
           ))}
@@ -140,8 +139,8 @@ export function SocialHandlesSection() {
         open={isAddDialogOpen}
         setOpen={setIsAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
-        onAdd={async (socialMedia, icon) => {
-          await handleAddSocialMedia(socialMedia, icon);
+        onAdd={async (socialMedia) => {
+          await handleAddSocialMedia(socialMedia);
           return true;
         }}
         loading={addLoading}

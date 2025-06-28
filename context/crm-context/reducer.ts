@@ -1,4 +1,4 @@
-import { type CRMState, type CRMAction, type KeywordFilter, type Tag, TemplateBuildType, FilterItem, type PaginationMeta } from "./types"
+import { type CRMState, type CRMAction, type KeywordFilter, type Tag, TemplateBuildType, FilterItem, type PaginationMeta, CustomField } from "./types"
 import type { Lead } from "@/hooks/business-logic-hooks/useLeads"
 
 // Helper function to format time for date picker
@@ -34,6 +34,7 @@ export const initialCRMState: CRMState = {
   isImportDataModal: false,
   fieldToEdit: null,
   isAddingTagModal: false,
+  isAddingCustomFieldModal: false,
   datePicker: {
     dateRange: [
       {
@@ -59,6 +60,7 @@ export const initialCRMState: CRMState = {
   campaignExcludedTags: [] as Tag[],
   createCampaignTemplateType: TemplateBuildType.SCRATCH,
   tags_list: [] as Tag[],
+  custom_fields: [] as CustomField[],
   isShowingCampaignDeleteModal: false,
   isShowingCampaignRenameModal: false,
   isShowingTemplateDeleteModal: false,
@@ -240,6 +242,11 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
         ...state,
         isAddingTagModal: action.payload,
       }
+    case "SET_IS_ADDING_CUSTOM_FIELD_MODAL":
+      return {
+        ...state,
+        isAddingCustomFieldModal: action.payload,
+      }
     case "TEMP_CRM_FILTERS":
       return {
         ...state,
@@ -371,6 +378,12 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
       return {
         ...state,
         tags_list: action.payload.tags_list || [],
+      }
+    }
+    case "SET_CUSTOM_FIELDS": {
+      return {
+        ...state,
+        custom_fields: action.payload.custom_fields || [],
       }
     }
     case "SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL":
