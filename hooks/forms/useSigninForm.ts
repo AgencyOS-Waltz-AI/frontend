@@ -49,6 +49,24 @@ export const useSigninForm = () => {
       if (response) {
         localStorage.setItem('user', JSON.stringify(response))
         localStorage.removeItem('logout_event')
+        
+        // Set Supabase session for proper authentication
+        if (response.userInfo?.session) {
+          const { createClient } = await import('@/utils/supabase/client')
+          const supabase = createClient()
+          const session = response.userInfo.session
+          
+          // Handle both object and dict session formats
+          const accessToken = session.access_token || session.accessToken
+          const refreshToken = session.refresh_token || session.refreshToken
+          
+          if (accessToken && refreshToken) {
+            await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken
+            })
+          }
+        }
 
         const plansParam = searchParams.get('plans')
         if (plansParam === 'purchase') {

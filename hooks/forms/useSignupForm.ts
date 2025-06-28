@@ -1,11 +1,7 @@
 import { signUp, completeSignup } from '@/lib/auth-service'
 import { getUserByEmail } from '@/lib/user-service'
 import { updateUserInfo } from '@/lib/user-service'
-import {
-  employeesOptions,
-  industriesOptions,
-  dataStorageLocationOptions
-} from '@/utils/constants'
+import { employeesOptions, industriesOptions, dataStorageLocationOptions } from '@/utils/constants'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
@@ -32,19 +28,11 @@ export const passwordSchema = z
     message: 'Password must contain at least one special character'
   })
 
-export const dataStorageLocationValues = dataStorageLocationOptions.map(
-  option => option.value
-) as [string, ...string[]]
-
 export const signupFormSchemaFirstStep = z
   .object({
     email: z.string().email({ message: 'Enter a valid email' }),
     password: passwordSchema,
-    confirmPassword: z.string(),
-
-    dataStorageLocation: z.enum(dataStorageLocationValues, {
-      errorMap: () => ({ message: 'Please select a data storage location' })
-    })
+    confirmPassword: z.string()
   })
   .refine(data => data.password === data.confirmPassword, {
     message: "Passwords don't match",
@@ -59,6 +47,11 @@ export const industryValues = industriesOptions.map(
 ) as [string, ...string[]]
 
 export const employeeValues = employeesOptions.map(option => option.value) as [
+  string,
+  ...string[]
+]
+
+export const dataStorageLocationValues = dataStorageLocationOptions.map(option => option.value) as [
   string,
   ...string[]
 ]
@@ -205,8 +198,7 @@ export const useSignupFormThirdStep = () => {
       industry: '',
       employees: '',
       aiUsageIntent: [],
-      businessRole: '',
-      dataStorageLocation: ''
+      businessRole: ''
     }
   })
 
@@ -221,7 +213,7 @@ export const useSignupFormThirdStep = () => {
       const urlParams = new URLSearchParams(window.location.search)
       const fromPricing = urlParams.get('from') === 'pricing'
       const isUpdating = fromPricing
-
+      
       // Check if this is an OAuth user completing company info
       const isOAuthUser = firstStepData?.isOAuthUser || false
 
@@ -231,8 +223,7 @@ export const useSignupFormThirdStep = () => {
           industry: inputData.industry,
           numOfEmployees: inputData.employees,
           aiUsageIntent: inputData.aiUsageIntent,
-          businessRole: inputData.businessRole,
-          dataStorageLocation: inputData.dataStorageLocation
+          businessRole: inputData.businessRole
         })
 
         setIsLoading(false)
@@ -274,14 +265,22 @@ export const useSignupFormThirdStep = () => {
         // console.log('🔧 useSignupForm: Calling completeSignup with formData keys:', Object.keys(combinedData))
         const response = await completeSignup(formData)
         // console.log('🔧 useSignupForm: completeSignup response:', response)
-
+        
         setIsLoading(false)
         if (response?.success && response?.agencyId) {
-          // console.log('🔧 useSignupForm: Success with agencyId:', response.agencyId)
           try {
             // Check if response includes full user data (like sign_in_user does)
             if (response.userInfo) {
-              // console.log('🔧 useSignupForm: Response has full userInfo, updating localStorage')
+              // Set Supabase session for email signup users
+              if (response.userInfo.session) {
+                const { createClient } = await import('@/utils/supabase/client')
+                const supabase = createClient()
+                await supabase.auth.setSession({
+                  access_token: response.userInfo.session.access_token,
+                  refresh_token: response.userInfo.session.refresh_token
+                })
+              }
+              
               // Response includes full user session data
               const updatedUserData = {
                 userInfo: response.userInfo,
@@ -290,7 +289,6 @@ export const useSignupFormThirdStep = () => {
                 landingId: response.landingId
               }
               localStorage.setItem('user', JSON.stringify(updatedUserData))
-              // console.log('🔧 useSignupForm: Updated localStorage with full data')
             } else {
               // console.log('🔧 useSignupForm: Fallback - updating existing user data')
               const userData = localStorage.getItem('user')
@@ -345,17 +343,17 @@ export const useSignupFormThirdStep = () => {
               const existingAgencyId =
                 user.agencyUser?.agencyId ||
                 user.userInfo?.user?.agencyId ||
-                user.agencyId
-
-              if (existingAgencyId) {
-                return {
-                  success: true,
-                  agencyId: existingAgencyId,
-                  message: 'Signup completed successfully'
+                                  user.agencyId
+  
+                if (existingAgencyId) {
+                  return {
+                    success: true,
+                    agencyId: existingAgencyId,
+                    message: 'Signup completed successfully'
+                  }
                 }
-              }
-            } catch (error) {
-              // console.error('Error parsing user data from localStorage:', error)
+              } catch (error) {
+                // console.error('Error parsing user data from localStorage:', error)
             }
           }
 
@@ -398,10 +396,10 @@ export const useSignupFormThirdStep = () => {
             }
           }
         } catch (parseError) {
-          // console.error(
-          //   'Error parsing user data from localStorage:',
-          //   parseError
-          // )
+                      // console.error(
+            //   'Error parsing user data from localStorage:',
+            //   parseError
+            // )
         }
       }
 

@@ -4,15 +4,13 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { Provider } from '@supabase/supabase-js'
 
+/**
+ * @deprecated Use client-side OAuth with signInWithGoogle from @/lib/auth-utils instead
+ * This server action causes full page redirects and popup blocking issues
+ */
 export async function signInWithPlatform(platform: Provider) {
   // Use the correct environment variable for OAuth redirect
   const redirectUrl = process.env.NEXT_OAUTH_REDIRECT_URL || `${process.env.NEXT_PUBLIC_REDIRECT_URL}/auth/callback`
-  
-  // console.log('🚀 OAuth Signup/Signin Initiated:', {
-  //   platform,
-  //   redirectUrl,
-  //   env: process.env.NODE_ENV
-  // })
   
   const supabase = createClient()
   
@@ -23,21 +21,12 @@ export async function signInWithPlatform(platform: Provider) {
     }
   })
 
-  // console.log('🔗 Supabase OAuth Response:', {
-  //   hasData: !!data,
-  //   hasUrl: !!data?.url,
-  //   hasError: !!error,
-  //   error: error?.message,
-  //   url: data?.url
-  // })
-
   if (error) {
     console.error('❌ OAuth initiation error:', error.message)
     return { error: error.message }
   }
 
   if (data?.url) {
-    // console.log('🔀 Redirecting to OAuth provider:', data.url)
     redirect(data.url)
   }
 }
