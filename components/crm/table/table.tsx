@@ -198,6 +198,7 @@ export default function DataTable<T extends BaseRecord>({
           setSearchLeadsResult={setSearchLeadsResult}
           setSearchTerm={setSearchTerm}
           visibleCount={visibleCount}
+          tableType={tableType}
         />
       )}
     </div>
