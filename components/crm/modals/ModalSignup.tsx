@@ -109,11 +109,11 @@ export default function SignupModal({
           email: data.email,
           password: data.password,
           agencyId: emailStatus.data.agencyId,
-          dataStorageLocation
+          dataStorageLocation: dataStorageLocation || 'us-west-1'
         })
 
         if (response?.success) {
-          setUserRegionOnLocalStorage(dataStorageLocation)
+          setUserRegionOnLocalStorage(dataStorageLocation || 'us-west-1')
           handleSubmit(signupData)
         } else {
           setError('root', {
@@ -132,11 +132,11 @@ export default function SignupModal({
         const response = await initialSignup({
           email: data.email,
           password: data.password,
-          dataStorageLocation
+          dataStorageLocation: dataStorageLocation || 'us-west-1'
         })
 
         if (response?.success) {
-          setUserRegionOnLocalStorage(dataStorageLocation)
+          setUserRegionOnLocalStorage(dataStorageLocation || 'us-west-1')
           handleSubmit(data)
         } else {
           setError('root', {
@@ -237,7 +237,7 @@ export default function SignupModal({
           {password && <PasswordValidation password={password} />}
         </div>
 
-        <FormSelect
+        {/* <FormSelect
           id='signup-form-data-storage'
           options={dataStorageLocationOptions}
           label='Data storage Location'
@@ -260,7 +260,7 @@ export default function SignupModal({
 
         {errors.root?.message && (
           <div className='mt-3 text-sm text-red-500'>{errors.root.message}</div>
-        )}
+        )} */}
         {/* <p className='mb-5 mt-3 text-sm'>
         Password must contain at least 8 characters, including a number and a
         special character
