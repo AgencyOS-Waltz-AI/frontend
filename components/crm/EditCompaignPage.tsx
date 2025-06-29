@@ -238,7 +238,7 @@ export function EditCompaignPage(props: {
           <div className='flex flex-col align-center gap-2'>
             <div className="text-[#5C6167] text-sm">Send Time</div>
             <div className="font-semibold text-[#1D2126]">
-              {moment(props?.campaignDetail?.sendTime).format(
+              {moment(props?.campaignDetail?.sentAt).format(
                 'MMM DD YYYY, h:mm A'
               ) || 'Mar 10 2025, 5:51 PM'}
             </div>
@@ -256,10 +256,10 @@ export function EditCompaignPage(props: {
       <div className='grid grid-cols-1 gap-4 pb-4 md:grid-cols-2 lg:grid-cols-4'>
         <MetricCard
           title='Open Rate'
-          value={props?.campaignStats?.open_rate || 0}
+          value={`${props.campaignStats?.open_rate || 0}%`}
           count={props?.campaignStats?.total_opens || 0}
           countType='opened'
-          percentage={`${props.campaignStats?.total_opens || 0}%`}
+          percentage={`${props.campaignStats?.open_rate || 0}%`}
           isPositive={true}
           bgColor='bg-[#E5F1FF]'
           tooltipText='Open Rate'
@@ -267,17 +267,19 @@ export function EditCompaignPage(props: {
 
         <MetricCard
           title='Click Rate'
-          value={props?.campaignStats?.click_rate || 0}
+          value={`${props.campaignStats?.click_rate || 0}%`}
           count={props?.campaignStats?.total_clicks || 0}
           countType='clicks'
+          percentage={`${props.campaignStats?.click_rate || 0}%`}
+          isPositive={true}
           bgColor='bg-[#EBF9ED]'
           tooltipText='Click Rate'
         />
 
         <MetricCard
           title='Bounce Rate'
-          value={props?.campaignStats?.bounce_rate || 0}
-          count={props?.campaignStats?.bounce_rate || 0}
+          value={`${props?.campaignStats?.bounce_rate || 0}%`}
+          count={props?.campaignStats?.total_bounces || 0}
           countType='bounced'
           percentage={`${props.campaignStats?.bounce_rate || 0}%`}
           isPositive={false}
@@ -287,10 +289,10 @@ export function EditCompaignPage(props: {
 
         <MetricCard
           title='Unsubscribed Rate'
-          value={props?.campaignStats?.unsubscribed_rate || 0}
-          count={props?.campaignStats?.unsubscribed_rate || 0}
+          value={`${props?.campaignStats?.unsubscribe_rate || 0}%`}
+          count={props?.campaignStats?.total_unsubscribe || 0}
           countType='unsubscribed'
-          percentage={`${props.campaignStats?.unsubscribed_rate || 0}%`}
+          percentage={`${props.campaignStats?.unsubscribe_rate || 0}%`}
           isPositive={false}
           bgColor='bg-[#FFFAE6]'
           tooltipText='Unsubscribed'
@@ -312,8 +314,8 @@ export function EditCompaignPage(props: {
           <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
             <div className='text-[#5C6167] text-sm font-normal'>Last opened</div>
             <div className='text-2xl text-[#1D2126] font-bold'>
-              {props?.campaignStats?.last_opened
-                ? moment(props.campaignStats.last_opened).format('MMM DD YYYY, h:mm A')
+              {props?.campaignStats?.last_opened_at
+                ? moment(props.campaignStats.last_opened_at).format('MMM DD YYYY, h:mm A')
                 : '-'}
             </div>
           </div>
@@ -328,8 +330,8 @@ export function EditCompaignPage(props: {
           <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
             <div className='text-[#5C6167] text-sm font-normal'>Last clicked</div>
             <div className='text-2xl text-[#1D2126] font-bold'>
-              {props?.campaignStats?.last_clicked
-                ? moment(props.campaignStats.last_clicked).format('MMM DD YYYY, h:mm A')
+              {props?.campaignStats?.last_clicked_at
+                ? moment(props.campaignStats.last_clicked_at).format('MMM DD YYYY, h:mm A')
                 : '-'}
             </div>
           </div>
