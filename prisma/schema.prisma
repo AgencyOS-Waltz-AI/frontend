@@ -236,6 +236,7 @@ model EmailEventLog {
   email      String
   count      Int      @default(1)
   createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
 
   @@unique([campaignId, email, eventType])
 }
