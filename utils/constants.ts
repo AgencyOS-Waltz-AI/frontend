@@ -957,21 +957,22 @@ export const countriesList: Record<string, string> = {
 }
 
 export const selfServiceCards: Card[] = [
-  // {
-  //   title: 'Basic',
-  //   description: 'For startups and organizations',
-  //   monthlyPrice: '$49.99',
-  //   yearlyPrice: '$41.66',
-  //   isHighlighted: false,
-  //   features: [
-  //     'Up to 10 landing page/month',
-  //     'Access to standard templates',
-  //     'Basic AI A/b testing',
-  //     'Email support',
-  //     '24/7 Live Chat Support',
-  //     '1,000 emails per month'
-  //   ]
-  // },
+  {
+    title: 'Basic',
+    description: 'For startups and organizations',
+    monthlyPrice: '$49.99',
+    yearlyPrice: '$499.90',
+    isHighlighted: false,
+    buttonText: 'Start Today',
+    features: [
+      '1,000 monthly credits',
+      'AI-powered Page Generation',
+      'AI Design Center+ for smart editing',
+      'Brand Kits',
+      'Analytics',
+      'CRM / Lead Management'
+    ],
+  },
   // {
   //   title: 'Pro',
   //   description: 'For large organizations',

@@ -36,7 +36,7 @@ export default function Pricing() {
 
   // const currentCards =
   //   selectedService === 'self' ? selfServiceCards : managedServiceCards
-  const currentCards = selfServiceCards
+  const currentCards = selfServiceCards.filter(card => card.title !== 'Basic')
 
   interface PricingCard {
     title: string
