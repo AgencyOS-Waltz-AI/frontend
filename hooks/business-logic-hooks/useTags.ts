@@ -34,7 +34,7 @@ export const useTags = (fetchAll: boolean = false, fromTagScreen: boolean = fals
     }
   }
 
-  const fetchTags = useCallback(async () => {
+  const fetchTags = useCallback(async (isDeleteOccur: boolean = false) => {
     try {
       setIsLoading(true)
       setError(null)
@@ -51,7 +51,7 @@ export const useTags = (fetchAll: boolean = false, fromTagScreen: boolean = fals
 
       const response = await getPaginatedTags({
         agency_user_id: agencyUserId,
-        page: currentPage,
+        page: isDeleteOccur ? currentPage - 1 : currentPage,
         items_per_page: fetchAll ? 60 : pageSize,
         search: searchTerm,
         sort_by: adjustedSortBy,
