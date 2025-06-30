@@ -51,6 +51,7 @@ const processQueue = (error: unknown, token: string | null = null) => {
 const getAxiosApiClient = async (
   userRegion: string
 ): Promise<AxiosInstance> => {
+  console.log('Getting axios client for region', userRegion)
   if (apiClients[userRegion]) return apiClients[userRegion]
 
   const baseUrl = getRegionBasedBaseUrl(userRegion)
@@ -138,18 +139,22 @@ const getAxiosApiClient = async (
 }
 
 export const getAxiosApiClientByUser = async (
-  emailOverride?: string
+  emailOverride?: string,
+  regionOverride?: string
 ): Promise<AxiosInstance> => {
+  if (regionOverride) {
+    return await getAxiosApiClient(regionOverride)
+  }
+
   if (!emailOverride) {
     const user = getUserFromLocalStorage()
     emailOverride = user?.userInfo.user.email
   }
 
-  if (!emailOverride) {
-    return await getAxiosApiClient(ENV.AWS_DEFAULT_REGION)
-  }
+  const userRegion =
+    regionOverride || (await getUserDataRegion(emailOverride ?? ''))
 
-  const userRegion = await getUserDataRegion(emailOverride)
+  console.log('userRegion selected is', userRegion)
   const apiClient = await getAxiosApiClient(userRegion)
   return apiClient
 }
