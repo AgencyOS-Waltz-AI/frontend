@@ -16,6 +16,9 @@ import { User } from '@prisma/client'
 import { signOut } from '@/lib/auth-service'
 import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import { WALTER_CHAT_MESSAGE_KEY } from '@/components/shared/chatbox/constants'
+import { ProModal } from '@/components/shared/ProModal'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+
 export default function MobileSidebar({
     isSidebarOpen,
     onClose,
@@ -36,6 +39,11 @@ export default function MobileSidebar({
     const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false)
     const pathname = usePathname()
     const router = useRouter()
+    const { plan } = useSubscription()
+    const isPro = plan && plan.toLowerCase().includes('pro')
+    const [proModalOpen, setProModalOpen] = useState(false)
+    const redirectURL =
+        typeof window !== 'undefined' ? window.location.pathname : ''
     
 
     const toggleMenu = (id: string) => {
@@ -405,6 +413,22 @@ export default function MobileSidebar({
                                 {user?.email?.split('@')[0]}
                             </span>
                         </div>
+                        {!isPro && (
+                            <button
+                            className='mr-2 w-32 flex items-center gap-2 rounded-full border border-[#FE6434] bg-white px-4 py-2 transition-colors duration-150 hover:bg-[#FFF0EB]'
+                            onClick={() => setProModalOpen(true)}
+                            >
+                            <Image
+                                src='/images/proplan/upgrade.svg'
+                                alt='Upgrade'
+                                width={20}
+                                height={20}
+                            />
+                            <span className='text-sm font-semibold text-[#FE6434]'>
+                                Upgrade
+                            </span>
+                            </button>
+                        )}
                         <button
                             className='flex items-center gap-3 text-sm text-gray-700 hover:bg-orange-100'
                             onClick={navigateToProfile}
@@ -426,6 +450,13 @@ export default function MobileSidebar({
                     <>{/* No User - Guest controls */}</>
                 )}
             </div>
+            <ProModal
+                open={proModalOpen}
+                onOpenChange={setProModalOpen}
+                redirectURL={redirectURL}
+                title='Upgrade to Pro'
+                imageSrc='/images/proplan/CustomProPlanModalImage.png'
+            />
         </aside>
     )
 }
