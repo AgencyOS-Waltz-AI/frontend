@@ -160,6 +160,10 @@ interface ChatGenerationProps {
   handleEdit: (imageUrl: string) => void
   isEditOpenMobileView?: boolean;
   isMobile?: boolean
+  messages: Message[]
+  setMessages: (messages: Message[] | ((prev: Message[]) => Message[])) => void
+  sendBotMessage: (text: string, options?: { images?: Array<{ url: string, prompt?: string, aspect_ratio?: string, output_quality?: number }>, imageGenerated?: boolean }) => Promise<void>
+  isTyping: boolean
 }
 
 export default function ChatGeneration({
@@ -201,7 +205,11 @@ export default function ChatGeneration({
   onCancelChange,
   handleEdit,
   isEditOpenMobileView,
-  isMobile
+  isMobile,
+  messages,
+  setMessages,
+  sendBotMessage,
+  isTyping
 }: ChatGenerationProps) {
   // type Props = {
   //   onSelectResizeValue: (value: AspectRatio) => void,
@@ -243,13 +251,6 @@ export default function ChatGeneration({
 
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      text: "Hi, I'm Walter! I'm here to help you create your cool images. Just let me know what kind of image you'd like to create, and I'll get started for you!",
-      sender: 'bot'
-    }
-  ])
-
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [JSON.stringify(messages)])
@@ -273,7 +274,6 @@ export default function ChatGeneration({
     }
   }, [isCancel])
 
-  const [isTyping, setIsTyping] = useState(false)
   const chatContainerRef = useRef<HTMLDivElement>(null)
   const [selectedImage, setSelectedImage] = useState<ImageItem | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -328,42 +328,6 @@ export default function ChatGeneration({
     }
   }, [selectedChatImage])
 
-  const sendBotMessage = async (
-    text: string,
-    options: {
-      images?: Array<{
-        url: string
-        prompt?: string
-        aspect_ratio?: string
-        output_quality?: number
-      }>
-      imageGenerated?: boolean
-    } = {}
-  ) => {
-    setIsTyping(true)
-
-    // Simulate typing delay for natural feel
-    await new Promise(resolve => setTimeout(resolve, 500))
-
-    // setMessages(prev => [...prev, { text, sender: 'bot', ...options }])
-
-    setMessages(prev => {
-      const newMessages = [
-        ...prev,
-        {
-          text,
-          sender: 'bot' as const,
-          ...options
-        }
-      ]
-      if (options.images && options.images.length > 0) {
-        setLatestImageMessageIndex(newMessages.length - 1)
-      }
-      return newMessages
-    })
-    setIsTyping(false)
-  }
-
   const handleGenerateImage = async () => {
     if (!prompt.trim()) {
       // setError('Please enter a prompt')
@@ -379,28 +343,20 @@ export default function ChatGeneration({
       const currentPrompt = prompt
       setPrompt('')
 
-      // Add user's prompt to messages
-      setMessages(prev => [...prev, { text: currentPrompt, sender: 'user' }])
 
       // Check if we're in retouch mode
       if (isRetouchMode && canvasHasImage) {
         try {
-          await sendBotMessage('Retouching the selected area...')
           // Call the unified retouch submission handler from page.tsx
           await onRetouchSubmit(currentPrompt)
-          await sendBotMessage(
-            'Retouching completed! Your image has been updated.'
-          )
         } catch (error) {
           console.error('Retouch error:', error)
-          await sendBotMessage(
-            'Sorry, I encountered an error while retouching the image. Please try again.'
-          )
           throw error
         }
         return
       }
-
+      // Add user's prompt to messages
+      setMessages(prev => [...prev, { text: currentPrompt, sender: 'user' }])
       // If not in retouch mode, proceed with normal image generation
       // await sendBotMessage('Here we go! Working on those images as we speak.')
       await sendBotMessage(
