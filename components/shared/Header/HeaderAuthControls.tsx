@@ -26,25 +26,26 @@ import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ProModal } from '@/components/shared/ProModal'
 import { WALTER_CHAT_MESSAGE_KEY } from '../chatbox/constants'
+import { useDynamicIsMobile } from '@/hooks/use-dynamic-is-mobile'
 
 const HeaderAuthControls = ({
   user,
   remainingCredits,
   planName,
-  nextChargeDate
+  nextChargeDate,
+  plan
 }: {
   user: User
   remainingCredits?: number | null
   planName?: string
   nextChargeDate?: string
+  plan: string
 }) => {
   const router = useRouter()
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isNotification, setIsNotification] = useState<boolean>(true)
-  const isMobile = useIsMobile()
-  const { plan } = useSubscription()
   const isPro = plan && plan.toLowerCase().includes('pro')
+  const isMobile = useDynamicIsMobile(isPro as boolean)
   const [proModalOpen, setProModalOpen] = useState(false)
   const redirectURL =
     typeof window !== 'undefined' ? window.location.pathname : ''
@@ -196,12 +197,16 @@ const HeaderAuthControls = ({
                 {user?.avatarUrl ? (
                   <div className='relative h-8 w-8 overflow-hidden rounded-full'>
                     <Image
-                      src={user.avatarUrl.startsWith('http') ? user.avatarUrl : `/images/defaultAvatar.png`}
+                      src={
+                        user.avatarUrl.startsWith('http')
+                          ? user.avatarUrl
+                          : `/images/defaultAvatar.png`
+                      }
                       alt='User avatar'
                       fill
                       className='object-cover'
                       unoptimized
-                      onError={(e) => {
+                      onError={e => {
                         // Fallback to default avatar on error
                         e.currentTarget.src = '/images/defaultAvatar.png'
                       }}

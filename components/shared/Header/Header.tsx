@@ -6,18 +6,15 @@ import logo from '@/public/images/waltzlogo.svg'
 import { User } from '@/types/user'
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
-import {
-  getUserData,
-  getCurrentAccessToken
-} from '@/app/(main)/agency/(auth)/helper'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { createClient } from '@/utils/supabase/client'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import { useCreditUsage } from '@/hooks/useCreditUsage' // Import the new hookimport { useIsMobile } from '@/hooks/use-mobile'
 import ChatbotWrapper from '../chatbox/NewChatbotWrapper'
 import MobileSidebar from '../MobileSidebar'
-import { useIsMobile } from '@/hooks/use-mobile'
 import { useChatbot } from '@/context/chatbot-context/chatbotContext'
-import { ProModal } from '../ProModal'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { useDynamicIsMobile } from '@/hooks/use-dynamic-is-mobile'
 
 // Helper function to check for OAuth cookie data
 const getOAuthUserData = (): User | null => {
@@ -63,6 +60,8 @@ export default function BuilderHeader() {
   const [isTablet, setIsTablet] = useState(false)
   const { creditsSummary, fetchCreditsSummary } = useCredits()
   const { creditUsage, isConnected } = useCreditUsage()
+  const { plan } = useSubscription()
+  const isPro = plan && plan.toLowerCase().includes('pro')
 
   const detectIPadMini = () => {
     if (typeof window === 'undefined') return false
@@ -188,7 +187,7 @@ export default function BuilderHeader() {
     return () => window.removeEventListener('resize', checkDeviceType)
   }, [])
 
-  const isMobile = useIsMobile()
+  const isMobile = useDynamicIsMobile(isPro as boolean)
 
   const walterButtonStyles = `flex item-center gap-4 shadow-lg py-1 ${isMobile ? 'px-6' : 'px-4'} bg-white bg-opacity-10 border-2 border-white backdrop-blur-[4px]`
 
@@ -216,7 +215,9 @@ export default function BuilderHeader() {
             className={
               isMobile
                 ? 'order-3'
-                : 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform'
+                : windowWidth >= 1450
+                  ? 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform'
+                  : 'order-2 mr-3 flex flex-1 justify-end'
             }
           >
             {!isChatbotOpen && (
@@ -253,6 +254,7 @@ export default function BuilderHeader() {
                   }
                   planName={creditsSummary?.plan_name}
                   nextChargeDate={creditsSummary?.next_charge_date}
+                  plan={plan}
                 />
               ) : (
                 <HeaderGuestControls />
