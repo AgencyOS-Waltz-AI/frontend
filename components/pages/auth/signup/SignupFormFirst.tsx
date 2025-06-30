@@ -318,7 +318,7 @@ export default function SignupFormFirst({
           email: data.email,
           password: data.password,
           agencyId: emailStatus.data.agencyId,
-          dataStorageLocation
+          dataStorageLocation: dataStorageLocation || 'us-west-1'
         })
 
         if (response?.success) {
@@ -327,7 +327,7 @@ export default function SignupFormFirst({
           sessionStorage.removeItem('signupStep')
           sessionStorage.removeItem('signupData')
 
-          setUserRegionOnLocalStorage(dataStorageLocation)
+          setUserRegionOnLocalStorage(dataStorageLocation || 'us-west-1')
 
           // Also clear localStorage if it belongs to a different user
           const userData = localStorage.getItem('user')
@@ -361,7 +361,7 @@ export default function SignupFormFirst({
         const response = await initialSignup({
           email: data.email,
           password: data.password,
-          dataStorageLocation
+          dataStorageLocation: dataStorageLocation || 'us-west-1'
         })
 
         if (response?.success) {
@@ -468,7 +468,7 @@ export default function SignupFormFirst({
           disabled={isLoading}
         />
 
-        <FormSelect
+        {/* <FormSelect
           id='signup-form-data-storage'
           options={dataStorageLocationOptions}
           label='Data storage Location'
@@ -493,7 +493,7 @@ export default function SignupFormFirst({
           <div className='mt-3 text-sm text-red-600'>
             {errors.dataStorageLocation?.message as string}
           </div>
-        )}
+        )} */}
 
         <div className='mt-2'>
           {password && (
