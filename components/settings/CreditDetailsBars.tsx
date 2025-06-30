@@ -144,6 +144,8 @@ export default function CreditDetailsBars() {
       'image-generation-super': 'Image generation',
       'image-editing-retouch': 'Image editing',
       'image-editing-erase': 'Object removal',
+      'object-removal': 'Object removal',
+      'image-editing': 'Image editing',
       'email-sending': 'Emails'
     }
 
@@ -176,12 +178,14 @@ export default function CreditDetailsBars() {
         combinedFeatureUsage['image-generation'] =
           (combinedFeatureUsage['image-generation'] || 0) + credits
       } else if (
-        key === 'image-editing-erase'
+        key === 'image-editing-erase' ||
+        key === 'object-removal'
       ) {
         combinedFeatureUsage['object-removal'] =
           (combinedFeatureUsage['object-removal'] || 0) + credits
       } else if (
-        key === 'image-editing-retouch'
+        key === 'image-editing-retouch' ||
+        key === 'image-editing'
       ) {
         combinedFeatureUsage['image-editing'] =
           (combinedFeatureUsage['image-editing'] || 0) + credits
