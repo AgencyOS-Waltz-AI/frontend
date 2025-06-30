@@ -70,15 +70,39 @@ export default function LeadsTableCore({
   const [visibleCount, setVisibleCount] = useState<any>(5)
 
   useEffect(() => {
-    if (!initialized && initialSelectedEmails.length > 0) {
-      initialSelectedEmails.forEach(email => {
-        if (!selectedEmails.includes(email)) {
-          handleEmailToggle(email)
+    // First check if there are initialized values from localStorage
+    try {
+      const savedEmails = localStorage.getItem('selectedEmails');
+      if (savedEmails && !initialized) {
+        const parsedEmails = JSON.parse(savedEmails);
+        if (Array.isArray(parsedEmails) && parsedEmails.length > 0) {
+          // Combine with initialSelectedEmails without duplicates
+          const combinedEmails = [...new Set([...initialSelectedEmails, ...parsedEmails])];
+          
+          // Mark as initialized to prevent duplicate initialization
+          setInitialized(true);
+          
+          // For each email in combined list, toggle it if not already selected
+          combinedEmails.forEach(email => {
+            if (!selectedEmails.includes(email)) {
+              handleEmailToggle(email);
+            }
+          });
         }
-      })
-      setInitialized(true)
+      }
+      // Then handle any initialSelectedEmails that weren't loaded from localStorage
+      else if (!initialized && initialSelectedEmails.length > 0) {
+        initialSelectedEmails.forEach(email => {
+          if (!selectedEmails.includes(email)) {
+            handleEmailToggle(email);
+          }
+        });
+        setInitialized(true);
+      }
+    } catch (error) {
+      console.error('Error loading selected emails from localStorage:', error);
     }
-  }, [initialSelectedEmails, initialized, selectedEmails, handleEmailToggle])
+  }, [initialSelectedEmails, initialized, selectedEmails, handleEmailToggle]);
 
   useEffect(() => {
     if (onSelectionChange) {

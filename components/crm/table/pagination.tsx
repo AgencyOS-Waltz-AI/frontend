@@ -96,7 +96,7 @@ export const Pagination = ({
           <div className='hidden text-sm text-[#5C6167] md:block'>
             {displayTotal} Results
           </div>
-          <div className='flex items-center'>
+          <div className='flex relative items-center'>
             <span className='mr-2 text-sm font-semibold'>Show:</span>
             <Select
               defaultValue={pageSize?.toString() || '5'}
@@ -107,12 +107,13 @@ export const Pagination = ({
                 {/* <SelectValue placeholder='Page size' /> */}
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="z-[1000]">
                 {[5, 10, 15, 20, 25, 50, 100].map(value => (
                   <SelectItem
                     key={value}
                     value={value.toString()}
                     className='cursor-pointer hover:bg-[#FFCFC0] focus:bg-[#FFCFC0]'
+                    onMouseDown={(e) => e.stopPropagation()}
                   >
                     {value}
                   </SelectItem>
