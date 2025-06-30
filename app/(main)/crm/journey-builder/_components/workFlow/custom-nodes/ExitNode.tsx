@@ -3,7 +3,7 @@ import React from 'react'
 import { Handle, Position, NodeProps } from 'reactflow'
 
 export const ExitNode: React.FC<NodeProps> = () => (
-  <div className='flex w-[120px] items-center gap-2 rounded-md border border-gray-200 bg-[#ECEDEF] px-4 py-3 shadow-sm'>
+  <div className='flex w-[200px] items-center gap-2 rounded-md border border-gray-200 bg-[#ECEDEF] px-4 py-3 shadow-sm'>
     <svg
       width='22'
       height='22'
@@ -19,7 +19,7 @@ export const ExitNode: React.FC<NodeProps> = () => (
         strokeLinejoin='round'
       />
     </svg>
-    <span className='font-medium text-gray-700'>Exit</span>
+    <span className='font-medium text-gray-700'>End Journey</span>
     <Handle
       type='target'
       position={Position.Top}

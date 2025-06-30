@@ -343,13 +343,13 @@ export const useLeads = () => {
     ) {
       fetchLeads(true)
     }
-    if (debouncedSearchTerm === '') {
-      setIsLoading(true)
-      fetchLeads()
-      setSearchLoading(false)
-      setSearchLeadsResult([])
-    }
-  }, [currentPage, pageSize, debouncedSearchTerm, crmState?.pageType])
+    // if (debouncedSearchTerm === '') {
+    //   setIsLoading(true)
+    //   fetchLeads()
+    //   setSearchLoading(false)
+    //   setSearchLeadsResult([])
+    // }
+  }, [currentPage, pageSize, crmState?.pageType])
 
   // For search
   useEffect(() => {
@@ -359,14 +359,14 @@ export const useLeads = () => {
     }
   }, [debouncedSearchTerm, searchCurrentPage])
 
-  // useEffect(() => {
-  //   if (debouncedSearchTerm === '') {
-  //     setIsLoading(true)
-  //     // fetchLeads();
-  //     setSearchLoading(false)
-  //     setSearchLeadsResult([])
-  //   }
-  // }, [debouncedSearchTerm])
+  useEffect(() => {
+    if (debouncedSearchTerm === '') {
+      setIsLoading(true)
+      fetchLeads();
+      setSearchLoading(false)
+      setSearchLeadsResult([])
+    }
+  }, [debouncedSearchTerm])
 
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {
