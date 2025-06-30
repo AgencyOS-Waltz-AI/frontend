@@ -39,7 +39,7 @@ export default function WorkspaceSettingsClient() {
 
   const { toast } = useToast()
   const [hasDomain, setHasDomain] = useState(false)
-  const { domainStatus, error, isConnected, handleMessage } =
+  const { domainStatus, error, statusMessage, isConnected, handleMessage } =
     useSettingsWebSocket()
   const searchParams = useSearchParams()
   const view = searchParams.get('view')
@@ -81,6 +81,16 @@ export default function WorkspaceSettingsClient() {
       })
     }
   }, [error, toast])
+
+  useEffect(() => {
+    if (statusMessage) {
+      toast({
+        title: 'Domain Status',
+        description: statusMessage,
+        duration: 5000
+      })
+    }
+  }, [statusMessage, toast])
 
   useEffect(() => {
     if (
