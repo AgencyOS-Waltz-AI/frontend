@@ -188,9 +188,9 @@ export const useLeads = () => {
         }
 
  
-        if(defaultPage){
-        localStorage.removeItem("selectedEmails")
-        }
+        // if(defaultPage){
+        // localStorage.removeItem("selectedEmails")
+        // }
       
         setLeads(response.leads || [])
  

@@ -37,7 +37,7 @@ export default function ModalLeadsTable({
   const [selectedEmails, setSelectedEmails] = useState<string[]>([])
   const [loadingAll, setLoadingAll] = useState(false)
   const [allLeads, setAllLeads] = useState<typeof leads>([])
-  const [fetchAllLeads, setFetchAllLeads] = useState<boolean>(true)
+  const [fetchAllLeads, setFetchAllLeads] = useState<boolean>(false)
   // const fetchAllLeads = true
 
   useEffect(() => {
@@ -57,22 +57,70 @@ export default function ModalLeadsTable({
     setSelectedEmails(initialEmails)
   }, [initialSelectedLeads])
 
-  const handleSelectionChange = (emails: string[]) => {
-    setSelectedEmails(emails)
-  }
+  // Add this useEffect to load previously selected emails from localStorage when the component mounts
+  useEffect(() => {
+    // Get initial emails from props
+    const initialEmails = initialSelectedLeads.map(lead => lead.email);
+    
+    // Try to get saved emails from localStorage
+    try {
+      const savedEmails = localStorage.getItem('selectedEmails');
+      if (savedEmails) {
+        const parsedEmails = JSON.parse(savedEmails);
+        if (Array.isArray(parsedEmails)) {
+          // Combine both sources without duplicates
+          setSelectedEmails([...new Set([...initialEmails, ...parsedEmails])]);
+        } else {
+          setSelectedEmails(initialEmails);
+        }
+      } else {
+        setSelectedEmails(initialEmails);
+      }
+    } catch (error) {
+      console.error('Error loading selected emails from localStorage:', error);
+      setSelectedEmails(initialEmails);
+    }
+  }, []);
+
+   // Replace the existing handleSelectionChange function with this updated version
+   const handleSelectionChange = (emails: string[]) => {
+    // Save to localStorage immediately
+    localStorage.setItem('selectedEmails', JSON.stringify(emails));
+    setSelectedEmails(emails);
+  };
 
   const handleApply = () => {
-    const computedSelectedLeads = leads
+    // Get leads from the current page that match selectedEmails
+    const currentPageLeads = leads
       .filter(lead => selectedEmails.includes(lead.userEmail))
-      .map(lead => ({ id: lead.LeadsId ?? lead.userEmail, email: lead.userEmail }))
-    onApply(computedSelectedLeads)
-    onClose()
-  }
+      .map(lead => ({ id: lead.LeadsId ?? lead.userEmail, email: lead.userEmail }));
+    
+    // Create a map of unique leads from the current page (by email)
+    const leadsMap = new Map();
+    currentPageLeads.forEach(lead => {
+      leadsMap.set(lead.email, lead);
+    });
+
+     // For any selected emails not found in current page data, create basic lead objects
+     const allSelectedLeads = selectedEmails.map(email => {
+      if (leadsMap.has(email)) {
+        return leadsMap.get(email);
+      }
+      return { id: email, email: email };
+    });
+    
+    onApply(allSelectedLeads);
+    localStorage.removeItem('selectedEmails');
+    onClose();
+  };
 
   return (
     <Modal
       title='Select your Leads'
-      onClose={onClose}
+      onClose={() => {
+        localStorage.removeItem('selectedEmails');
+        onClose();
+      }}
       headerClassName='mb-4'
       className={`${isMobile ? 'h-full max-w-full px-0 py-0' : 'max-w-[1100px]'} px-6 py-4`}
       hideHeaderMargin={true}

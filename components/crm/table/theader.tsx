@@ -92,8 +92,8 @@ export const TableHeader = <T,>({
 
   const data = getData()
 
-  console.log("data==>", data)
-  
+  console.log('data==>', data)
+
   const handleExportLeads = async () => {
     try {
       crmDispatch({ type: 'SET_EXPORT_DATA_STATUS', payload: true })
@@ -106,6 +106,9 @@ export const TableHeader = <T,>({
   }
 
   useEffect(() => {
+    if (tableType === 'campaigns') {
+      return
+    }
     const fetchCustomFields = async () => {
       setIsLoadingCustomFields(true)
       try {
@@ -180,7 +183,6 @@ export const TableHeader = <T,>({
     []
   )
 
-
   const filteredColumns = columns.filter(col => {
     const columnKey = 'accessorKey' in col ? col.accessorKey : col.id
     return columnKey !== 'actions' && columnKey !== 'select'
@@ -207,7 +209,10 @@ export const TableHeader = <T,>({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+      if (
+        popupRef.current &&
+        !popupRef.current.contains(event.target as Node)
+      ) {
         setIsPopupOpen(false)
       }
     }
@@ -222,62 +227,62 @@ export const TableHeader = <T,>({
   }, [isPopupOpen])
 
   if (title === 'Tags') {
-    return  <div className='mb-5 flex items-center space-x-4'>
-      <div className='relative w-64'>
-        <Search className='absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400' />
-        <InputShadcnui
-          type='text'
-          name='search'
-          id='search-input'
-          placeholder='Search by tag'
-          value={searchTerm}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>                
-            debounceTagSearch?.(e.target.value)  
-          }
-          className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
-        />
-      </div>
-      {selectedData?.length > 0 && (
-        <div className='flex items-center space-x-4 text-sm'>
-          <span className='text-sm font-medium text-[#646363]'>
-            {selectedData.length} Selected
-          </span>
-          {
-            isActionRunning ? (
+    return (
+      <div className='mb-5 flex items-center space-x-4'>
+        <div className='relative w-64'>
+          <Search className='absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400' />
+          <InputShadcnui
+            type='text'
+            name='search'
+            id='search-input'
+            placeholder='Search by tag'
+            value={searchTerm}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              debounceTagSearch?.(e.target.value)
+            }
+            className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+          />
+        </div>
+        {selectedData?.length > 0 && (
+          <div className='flex items-center space-x-4 text-sm'>
+            <span className='text-sm font-medium text-[#646363]'>
+              {selectedData.length} Selected
+            </span>
+            {isActionRunning ? (
               <div className='flex items-center space-x-2 text-[#FF5C39]'>
                 <Loader2 className='h-4 w-4 animate-spin' />
                 <span>Deleting {selectedData.length} tags</span>
               </div>
             ) : (
               <div
-              className='flex cursor-pointer items-center space-x-2 text-[#FF5C39]'
-              title='Delete selected tags'
-              onClick={async () => {
-                setIsActionRunning(true)
-                await onBulkDelete?.(selectedData)
-                setIsActionRunning(false)
-              }}
-            >
-              <Image
-                src={'/images/trash-alt.svg'}
-                alt='trash'
-                width={20}
-                height={20}
-              />
-              <div> Delete</div>
-            </div>  
-            )
-          }
-        </div>
-      )}
-    </div>
+                className='flex cursor-pointer items-center space-x-2 text-[#FF5C39]'
+                title='Delete selected tags'
+                onClick={async () => {
+                  setIsActionRunning(true)
+                  await onBulkDelete?.(selectedData)
+                  setIsActionRunning(false)
+                }}
+              >
+                <Image
+                  src={'/images/trash-alt.svg'}
+                  alt='trash'
+                  width={20}
+                  height={20}
+                />
+                <div> Delete</div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
     <div>
-        {/* Your existing CRMFilter / Tag / Custom Field UI skipped for brevity */}
+      {/* Your existing CRMFilter / Tag / Custom Field UI skipped for brevity */}
 
-        <div className='flex items-center justify-between pb-5'>
+      <div className='flex items-center justify-between pb-5'>
         <div className='flex items-center justify-between space-x-4'>
           <span className='mb-0.5 text-2xl font-semibold text-black'>
             {title}
@@ -309,7 +314,7 @@ export const TableHeader = <T,>({
             </div>
           )}
         </div>
-        {tableType === "leads" && (
+        {tableType === 'leads' && (
           <div className='flex gap-2'>
             <Button
               className='flex h-[40px] items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'

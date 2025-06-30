@@ -51,7 +51,7 @@ export function ProcessingStep({ taskId }: ProcessingStepProps) {
         if (data.status === 'COMPLETED') {
           toast({
             title: 'Import Completed',
-            description: `Successfully imported ${data.details.successful_submissions} contacts!`,
+            description: `Successfully imported ${parsedDetails.successful_submissions} contacts!`,
             className: 'bg-green-50 border-green-200 text-green-600'
           })
         } else {

@@ -112,17 +112,20 @@ export const Tbody = <T extends BaseRecord>({
   }>({})
   const { crmDispatch } = useCRM()
 
-  const {fetchLeads} = useLeads()
+  const { fetchLeads } = useLeads()
 
   const handleApplyFilter = (columnId: string) => {
     console.log(apiPopoverData, paginatedData)
 
-    fetchLeads(true,true,{
+    fetchLeads(true, true, {
       filters: [
         {
           column: columnId,
           operator: 'in',
-          value: [...apiPopoverData, ...paginatedData]?.filter(item => selectedEmails?.includes(item.userEmail)).map(item => item[columnId as keyof T]) || []
+          value:
+            [...apiPopoverData, ...paginatedData]
+              ?.filter(item => selectedEmails?.includes(item.userEmail))
+              .map(item => item[columnId as keyof T]) || []
         }
       ]
     })
@@ -155,32 +158,24 @@ export const Tbody = <T extends BaseRecord>({
     columns: visibleColumns,
     data: filteredData.length > 0 ? filteredData : paginatedData, // Use filtered data if available
     state: { sorting },
-    onSortingChange: (updater) => {
-
+    onSortingChange: updater => {
       if (typeof updater === 'function') {
         const newState = updater(sorting)
         setSorting(newState)
 
-        fetchLeads(true,true,{
+        fetchLeads(true, true, {
           filters: crmState.leadsFilters,
           sortBy: newState[0]?.id,
           sortOrder: newState[0]?.desc ? 'desc' : 'asc',
-          pageSize:crmState.leadsPaginationMeta.pageSize
-          
-    
-          
+          pageSize: crmState.leadsPaginationMeta.pageSize
         })
-
       } else {
-          setSorting(updater)
-          fetchLeads(true,true,{
+        setSorting(updater)
+        fetchLeads(true, true, {
           filters: crmState.leadsFilters,
           sortBy: updater[0]?.id,
           sortOrder: updater[0]?.desc ? 'desc' : 'asc',
-          pageSize:crmState.leadsPaginationMeta.pageSize
-          
-
-          
+          pageSize: crmState.leadsPaginationMeta.pageSize
         })
       }
     },
@@ -265,6 +260,9 @@ export const Tbody = <T extends BaseRecord>({
   }, [tableType])
 
   useEffect(() => {
+    if (tableType === 'campaigns') {
+      return
+    }
     const fetchFilteredData = async () => {
       try {
         crmDispatch({
@@ -283,7 +281,7 @@ export const Tbody = <T extends BaseRecord>({
               )
             }
           ],
-          page:1
+          page: 1
         }
 
         const response = await getUniFiedFilters(filterPayload)
@@ -312,6 +310,9 @@ export const Tbody = <T extends BaseRecord>({
   }, [filteredData, currentFilterHeader, selectedOperator, crmDispatch])
 
   useEffect(() => {
+    if (tableType === 'campaigns') {
+      return
+    }
     const columnId = currentFilterHeader.id
     const searchTermValue = searchTerms[columnId] ?? ''
 
@@ -352,6 +353,9 @@ export const Tbody = <T extends BaseRecord>({
   }, [searchTerms, selectedOperator, currentFilterHeader, openPopovers])
 
   const fetchPopoverData = async () => {
+    if (tableType === 'campaigns') {
+      return
+    }
     try {
       const filterPayload = {
         filters: [],
@@ -368,17 +372,18 @@ export const Tbody = <T extends BaseRecord>({
   }
 
   useEffect(() => {
-    if(openPopovers[currentFilterHeader.id]){
+    if (tableType === 'campaigns') return
+    if (openPopovers[currentFilterHeader.id]) {
       fetchPopoverData()
     }
   }, [openPopovers])
 
-  if(loading){
+  if (loading) {
     return (
       <div className='p-4'>
-      <div className='overflow-x-auto'>
-        <table className='min-w-full divide-y divide-gray-200'>
-        <thead>
+        <div className='overflow-x-auto'>
+          <table className='min-w-full divide-y divide-gray-200'>
+            <thead>
               <tr>
                 {visibleColumns.map(column => (
                   <th
@@ -387,28 +392,30 @@ export const Tbody = <T extends BaseRecord>({
                     className='bg-gray-50 px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'
                   >
                     {typeof column.header === 'function'
-                      // eslint-disable-next-line @typescript-eslint/no-explicit-any 
-                      ? column.header({} as any) 
+                      ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        column.header({} as any)
                       : column.header}
                   </th>
                 ))}
               </tr>
             </thead>
 
-          <tbody className='divide-y divide-gray-200 bg-white'>
-            {Array.from({ length: 5 }).map((_, index) => (
-              <tr key={index}>
-                {Array.from({ length: visibleColumns.length }).map((_, cellIndex) => (
-                  <td key={cellIndex} className='px-6 py-4'>
-                    <div className='h-4 w-3/4 animate-pulse rounded bg-gray-200'></div>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            <tbody className='divide-y divide-gray-200 bg-white'>
+              {Array.from({ length: 5 }).map((_, index) => (
+                <tr key={index}>
+                  {Array.from({ length: visibleColumns.length }).map(
+                    (_, cellIndex) => (
+                      <td key={cellIndex} className='px-6 py-4'>
+                        <div className='h-4 w-3/4 animate-pulse rounded bg-gray-200'></div>
+                      </td>
+                    )
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
     )
   }
 
@@ -470,7 +477,11 @@ export const Tbody = <T extends BaseRecord>({
                             }
                           >
                             <PopoverTrigger asChild>
-                              <Image src="/images/Filtering.png" alt='' width={24} height={24}
+                              <Image
+                                src='/images/Filtering.png'
+                                alt=''
+                                width={24}
+                                height={24}
                                 onClick={() => {
                                   setCurrentFilterHeader({
                                     id: header.id, // Use header.id directly
@@ -559,28 +570,26 @@ export const Tbody = <T extends BaseRecord>({
                                   const columnId = header.column.id
                                   const searchTerm =
                                     searchTerms[columnId]?.toLowerCase() || ''
-                                  const popoverData = (
-                                  
-                                       apiPopoverData
-                                     
-                                  ).filter(item => {
-                                    // Only include items where the value exists and is not empty
-                                    const value = item[columnId]
-                                    // Exclude undefined, null, empty string
-                                    if (
-                                      value === undefined ||
-                                      value === null ||
-                                      value === ''
-                                    )
-                                      return false
-                                    // If searching, filter by search term
-                                    if (searchTerm) {
-                                      return String(value)
-                                        .toLowerCase()
-                                        .includes(searchTerm)
+                                  const popoverData = apiPopoverData.filter(
+                                    item => {
+                                      // Only include items where the value exists and is not empty
+                                      const value = item[columnId]
+                                      // Exclude undefined, null, empty string
+                                      if (
+                                        value === undefined ||
+                                        value === null ||
+                                        value === ''
+                                      )
+                                        return false
+                                      // If searching, filter by search term
+                                      if (searchTerm) {
+                                        return String(value)
+                                          .toLowerCase()
+                                          .includes(searchTerm)
+                                      }
+                                      return true
                                     }
-                                    return true
-                                  })
+                                  )
 
                                   // For "View more" logic, slice the data (replace 10 with your visibleCount logic if you have it)
                                   const visibleCount =
@@ -625,20 +634,18 @@ export const Tbody = <T extends BaseRecord>({
                                     }
                                   }
 
-                                  if(apisearchLoading){
+                                  if (apisearchLoading) {
                                     return (
                                       <div className='flex items-center justify-center py-2'>
-                                      <span className='text-xs text-gray-400 flex items-center gap-2'>
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                      
-                                      </span>
-                                    </div>
+                                        <span className='flex items-center gap-2 text-xs text-gray-400'>
+                                          <Loader2 className='h-4 w-4 animate-spin' />
+                                        </span>
+                                      </div>
                                     )
                                   }
 
                                   return (
                                     <>
-                                  
                                       {popoverData.length > 0 && (
                                         <div className='mb-2 flex items-center space-x-2 py-1'>
                                           <Checkbox
@@ -742,8 +749,12 @@ export const Tbody = <T extends BaseRecord>({
                           <PopoverTrigger asChild>
                             {header.id !== 'select' &&
                               header.id !== 'actions' && (
-                                <Image src="/images/funnel.png" alt='' width={24} height={24}
-                                  className={` cursor-pointer ${
+                                <Image
+                                  src='/images/funnel.png'
+                                  alt=''
+                                  width={24}
+                                  height={24}
+                                  className={`cursor-pointer ${
                                     openPopovers[header.column.id]
                                       ? 'fill-[#FE6434] text-blue-500'
                                       : 'text-gray-500 hover:text-[#FE6434]'
@@ -790,7 +801,7 @@ export const Tbody = <T extends BaseRecord>({
                                       actualColumn.toggleVisibility(!!checked)
                                     })
                                   }}
-                                  className='data-[disabled=true]:opacity-50 outline-none'
+                                  className='outline-none data-[disabled=true]:opacity-50'
                                 />
                                 <label
                                   htmlFor='select-all-columns'
@@ -878,31 +889,46 @@ export const Tbody = <T extends BaseRecord>({
                           )}
                         </div>
                       )}
-                        <div>
-                      {header.column.getCanSort() && (
-                        <button
-                          onClick={(e) => {
-                            const sortConfig = header.column.getToggleSortingHandler();
-                            if (sortConfig) {
-                              sortConfig(e);
-                            }
-                          }}
-                          className="flex items-center gap-1 hover:text-[#FE6434] transition-colors"
-                        >
-                          <span className="inline-block  text-xs">
-                            {header.column.getIsSorted() === "asc" ? (
-                              <Image src="/images/Sorting.png" alt='' width={24} height={24} />
-                            ) : header.column.getIsSorted() === "desc" ? (
-                              <Image src="/images/Sorting.png" alt='' width={24} height={24} />
-                            ) : (
-                              <Image src="/images/Sorting.svg" alt='' width={24} height={24} />
-                            )}
-                          </span>
-                        </button>
-                      )}
+                      <div>
+                        {header.column.getCanSort() && (
+                          <button
+                            onClick={e => {
+                              const sortConfig =
+                                header.column.getToggleSortingHandler()
+                              if (sortConfig) {
+                                sortConfig(e)
+                              }
+                            }}
+                            className='flex items-center gap-1 transition-colors hover:text-[#FE6434]'
+                          >
+                            <span className='inline-block text-xs'>
+                              {header.column.getIsSorted() === 'asc' ? (
+                                <Image
+                                  src='/images/Sorting.png'
+                                  alt=''
+                                  width={24}
+                                  height={24}
+                                />
+                              ) : header.column.getIsSorted() === 'desc' ? (
+                                <Image
+                                  src='/images/Sorting.png'
+                                  alt=''
+                                  width={24}
+                                  height={24}
+                                />
+                              ) : (
+                                <Image
+                                  src='/images/Sorting.svg'
+                                  alt=''
+                                  width={24}
+                                  height={24}
+                                />
+                              )}
+                            </span>
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    </div>
-                  
                   </div>
                 </th>
               ))}

@@ -16,6 +16,7 @@ export const useSettingsWebSocket = () => {
   const { isConnected, addMessageHandler, removeMessageHandler } = useWebSocket()
   const [domainStatus, setDomainStatus] = useState<'pending' | 'verified' | 'failed'>('pending')
   const [error, setError] = useState<string | null>(null)
+  const [statusMessage, setStatusMessage] = useState<string | null>(null)
 
   const handleMessage = useCallback((message: WebSocketMessage) => {
     if (message.type !== 'domain_status' && message.type !== 'error') {
@@ -28,8 +29,13 @@ export const useSettingsWebSocket = () => {
       case 'domain_status':
         const domainPayload = settingsMessage.payload as DomainStatusPayload
         setDomainStatus(domainPayload.status)
+
         if (domainPayload.message) {
-          setError(domainPayload.message)
+          if (domainPayload.status === 'failed') {
+            setError(domainPayload.message)
+          } else {
+            setStatusMessage(domainPayload.message)
+          }
         }
         break
       case 'error':
@@ -50,6 +56,7 @@ export const useSettingsWebSocket = () => {
   return {
     domainStatus,
     error,
+    statusMessage,
     isConnected,
     handleMessage
   }
