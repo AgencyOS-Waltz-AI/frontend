@@ -53,7 +53,7 @@ export const JourneyPagination = ({
   }
 
   return (
-    <div className='my-2 flex flex-col items-center justify-between px-4 text-xs sm:flex-row sm:justify-end'>
+    <div className='my-2 flex flex-col items-center justify-between px-4 text-xs sm:flex-row'>
       <div className='flex w-full items-center justify-center sm:w-auto sm:justify-start'>
         <div className='flex items-center gap-1'>
           <span className='text-sm text-gray-600'>{totalJourneys} Results</span>

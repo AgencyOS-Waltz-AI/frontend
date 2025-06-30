@@ -33,6 +33,19 @@ import Loader from '@/components/shared/Loader/Loader'
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
+  
+  // Use useLayoutEffect to set page type before useEffect hooks run
+  // but after component mounts to avoid infinite updates
+  React.useLayoutEffect(() => {
+    if (crmState?.pageType !== 'leads') {
+      crmDispatch({
+        type: 'SET_PAGE_TYPE',
+        payload: 'leads'
+      })
+    }
+  }, [])
+
+
   const { leads, agencyUserId, isLoading, fetchLeads } = useLeads()
   console.log('CRM Page Render - Leads:', leads) // Debug log
   const [hasDomain, setHasDomain] = useState(false)

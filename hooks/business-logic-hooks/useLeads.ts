@@ -1,15 +1,18 @@
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { SortOrder } from '@/context/crm-context/types'
-import { createLeadForm, getFormLeads, getUniFiedFilters } from '@/lib/crm-services'
+import {
+  createLeadForm,
+  getFormLeads,
+  getUniFiedFilters
+} from '@/lib/crm-services'
 import { SortingState } from '@tanstack/react-table'
 import moment from 'moment'
 import { useCallback, useEffect, useState } from 'react'
 
-
 export type Lead = {
   leadsId: string
-  LeadsId?:string
+  LeadsId?: string
   agencyId: string
   userEmail: string
   firstName?: string | null
@@ -30,8 +33,8 @@ export type Lead = {
   fields?: any[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   tagAndLeads: any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  leadToTag:any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  leadToTag: any
   open_rate?: number
   click_rate?: number
 }
@@ -61,7 +64,6 @@ interface LeadPayload {
 
 export const useLeads = () => {
   const [leads, setLeads] = useState<Lead[]>([])
-
 
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(5)
@@ -108,92 +110,93 @@ export const useLeads = () => {
     return () => clearTimeout(handler)
   }, [searchTerm])
 
-  const fetchLeads = useCallback(async (isFilters?:boolean,defaultPage?:boolean,filtersPayload?:any) => {
+  const fetchLeads = useCallback(
+    async (
+      isFilters?: boolean,
+      defaultPage?: boolean,
+      filtersPayload?: any
+    ) => {
+      try {
+        crmDispatch({
+          type: 'SET_IS_LOADING_LEADS_TABLE',
+          payload: true
+        })
 
+        const currentUser = getAgencyUser()
+        const agencyUser = currentUser?.agencyUserId?.id
+        if (!agencyUser) throw new Error('No agency user ID found')
+        setAgencyUserId(agencyUser)
 
-    try {
+        const page1 = isPaginationClicked ? currentPage : searchCurrentPage
+        const page2 =
+          debouncedSearchTerm.length > 0 ? searchCurrentPage : currentPage
+        const search = crmState?.crm_columns_selected.map(item => item.value)
+        const filter_field = crmState?.crm_columns_selected.map(
+          item => item.key
+        )
 
-      crmDispatch({
-        type: 'SET_IS_LOADING_LEADS_TABLE',
-        payload: true
-      })
-
-
-      const currentUser = getAgencyUser()
-      const agencyUser = currentUser?.agencyUserId?.id
-      if (!agencyUser) throw new Error('No agency user ID found')
-      setAgencyUserId(agencyUser)
-
-      const page1 = isPaginationClicked ? currentPage : searchCurrentPage
-      const page2 =
-        debouncedSearchTerm.length > 0 ? searchCurrentPage : currentPage
-      const search = crmState?.crm_columns_selected.map(item => item.value)
-      const filter_field = crmState?.crm_columns_selected.map(item => item.key)
-
-      const payload = {
-        agency_user_id: agencyUser,
-        page: currentPage,
-        items_per_page: pageSize,
-        sort_by: sortOrder[0]?.id || '',
-        sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
-        tags: [],
-        export: false,
-        start_date: moment(
-          crmState?.datePicker?.dateRange[0]?.startDate
-        ).format('YYYY-MM-DDTHH:mm:ss'),
-        end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
-          'YYYY-MM-DDTHH:mm:ss'
-        ),
-        filter_field: filterField
-          ? [filterField]
-          : debouncedSearchTerm
-            ? ['userEmail']
-            : [],
-        filter_type:
-          crmState?.crm_columns_selected[0]?.filter?.toLowerCase() ||
-          'contains',
-        search:
-          search?.length > 0
-            ? search
+        const payload = {
+          agency_user_id: agencyUser,
+          page: currentPage,
+          items_per_page: pageSize,
+          sort_by: sortOrder[0]?.id || '',
+          sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
+          tags: [],
+          export: false,
+          start_date: moment(
+            crmState?.datePicker?.dateRange[0]?.startDate
+          ).format('YYYY-MM-DDTHH:mm:ss'),
+          end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
+            'YYYY-MM-DDTHH:mm:ss'
+          ),
+          filter_field: filterField
+            ? [filterField]
             : debouncedSearchTerm
-              ? [debouncedSearchTerm]
-              : []
-      }
-
-      if (!debouncedSearchTerm && !isPaginationClicked && !paginationLoading) {
-        setIsLoading(true)
-      }
-
-      let response;
-        const modifiedPayloadFilters = {
-          filters: filtersPayload?.filters || crmState?.leadsFilters || [],
-          page:defaultPage ? 1 : currentPage || 1,
-          pageSize:filtersPayload?.pageSize || pageSize || 5,
-          sortBy: filtersPayload?.sortBy || undefined,
-          sortOrder: filtersPayload?.sortOrder || undefined,
+              ? ['userEmail']
+              : [],
+          filter_type:
+            crmState?.crm_columns_selected[0]?.filter?.toLowerCase() ||
+            'contains',
+          search:
+            search?.length > 0
+              ? search
+              : debouncedSearchTerm
+                ? [debouncedSearchTerm]
+                : []
         }
 
-       
+        if (
+          !debouncedSearchTerm &&
+          !isPaginationClicked &&
+          !paginationLoading
+        ) {
+          setIsLoading(true)
+        }
 
-
+        let response
+        const modifiedPayloadFilters = {
+          filters: filtersPayload?.filters || crmState?.leadsFilters || [],
+          page: defaultPage ? 1 : currentPage || 1,
+          pageSize: filtersPayload?.pageSize || pageSize || 5,
+          sortBy: filtersPayload?.sortBy || undefined,
+          sortOrder: filtersPayload?.sortOrder || undefined
+        }
 
         response = await getUniFiedFilters(modifiedPayloadFilters)
-      
 
         response = {
           leads: response.leads,
           total: response.meta.total,
           total_pages: response.meta.total_pages,
-          pageSize: response.meta.limit,
+          pageSize: response.meta.limit
         }
 
- 
-        // if(defaultPage){
-        // localStorage.removeItem("selectedEmails")
-        // }
-      
+        if (defaultPage) {
+          localStorage.removeItem('selectedEmails')
+        }
+
         setLeads(response.leads || [])
- 
+
         crmDispatch({
           type: 'SET_LEADS',
           payload: response.leads || []
@@ -204,43 +207,44 @@ export const useLeads = () => {
             total: response.total,
             totalPages: response.total_pages,
             page: currentPage || 1,
-            pageSize: pageSize || 5,
+            pageSize: pageSize || 5
           }
         })
 
-      if (
-        isPaginationClicked ||
-        searchTerm?.length == 0 ||
-        debouncedSearchTerm.length > 0
-      ) {
+        if (
+          isPaginationClicked ||
+          searchTerm?.length == 0 ||
+          debouncedSearchTerm.length > 0
+        ) {
+          setLeads(response.leads || [])
+          setTotalPages(response.total_pages || 1)
+        }
 
-        setLeads(response.leads || [])
+        setTotal(response.total || 0)
         setTotalPages(response.total_pages || 1)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } catch (err: any) {
+        console.error(`Error fetching leads: ${err.message}`)
+      } finally {
+        setPaginationLoading(false)
+        setIsLoading(false)
+        crmDispatch({
+          type: 'SET_IS_LOADING_LEADS_TABLE',
+          payload: false
+        })
       }
-
-      setTotal(response.total || 0)
-      setTotalPages(response.total_pages || 1)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error(`Error fetching leads: ${err.message}`)
-    } finally {
-      setPaginationLoading(false)
-      setIsLoading(false)
-      crmDispatch({
-        type: 'SET_IS_LOADING_LEADS_TABLE',
-        payload: false
-      })
-    }
-  }, [
-    debouncedSearchTerm,
-    currentPage,
-    pageSize,
-    sortOrder,
-    crmState?.datePicker.isApplyFilter,
-    crmState?.crm_columns_selected,
-    crmState?.leadsFilters,
-    isPaginationClicked
-  ])
+    },
+    [
+      debouncedSearchTerm,
+      currentPage,
+      pageSize,
+      sortOrder,
+      crmState?.datePicker.isApplyFilter,
+      crmState?.crm_columns_selected,
+      crmState?.leadsFilters,
+      isPaginationClicked
+    ]
+  )
 
   const fetchLeadsForPopover = useCallback(
     async (append = false) => {
@@ -321,14 +325,31 @@ export const useLeads = () => {
     [debouncedSearchTerm, searchCurrentPage, pageSize]
   )
 
+  // useEffect(() => {
+  //   if (
+  //     crmState?.leadsPaginationMeta.page !== currentPage ||
+  //     crmState?.leadsPaginationMeta.pageSize !== pageSize
+  //   ) {
+  //     // fetchLeads(true)
+  //   }
+  // }, [currentPage, pageSize])
 
   useEffect(() => {
-    if(crmState?.leadsPaginationMeta.page !== currentPage || crmState?.leadsPaginationMeta.pageSize !== pageSize){
+    if (crmState?.pageType !== 'leads') return
+    
+    if (
+      crmState?.leadsPaginationMeta.page !== currentPage ||
+      crmState?.leadsPaginationMeta.pageSize !== pageSize
+    ) {
       fetchLeads(true)
     }
-  }, [currentPage, pageSize])
-
-
+    if (debouncedSearchTerm === '') {
+      setIsLoading(true)
+      fetchLeads()
+      setSearchLoading(false)
+      setSearchLeadsResult([])
+    }
+  }, [currentPage, pageSize, debouncedSearchTerm, crmState?.pageType])
 
   // For search
   useEffect(() => {
@@ -338,14 +359,14 @@ export const useLeads = () => {
     }
   }, [debouncedSearchTerm, searchCurrentPage])
 
-  useEffect(() => {
-    if (debouncedSearchTerm === '') {
-      setIsLoading(true);
-      fetchLeads();
-      setSearchLoading(false);
-      setSearchLeadsResult([]);
-    }
-  }, [debouncedSearchTerm]);
+  // useEffect(() => {
+  //   if (debouncedSearchTerm === '') {
+  //     setIsLoading(true)
+  //     // fetchLeads();
+  //     setSearchLoading(false)
+  //     setSearchLeadsResult([])
+  //   }
+  // }, [debouncedSearchTerm])
 
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {

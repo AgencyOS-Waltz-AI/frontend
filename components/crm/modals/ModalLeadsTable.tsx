@@ -8,6 +8,7 @@ import LeadsTableCore from '../table/leadsTable'
 import { Loader } from 'lucide-react'
 import { SelectedLead } from './ModalBulkTag'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useCRM } from '@/context/crm-context/CRMContext'
 
 interface ModalLeadsTableProps {
   onClose: () => void
@@ -33,17 +34,17 @@ export default function ModalLeadsTable({
     sortOrder
   } = useLeads()
   const isMobile = useIsMobile()
+  const { crmDispatch, crmState } = useCRM()
 
   const [selectedEmails, setSelectedEmails] = useState<string[]>([])
   const [loadingAll, setLoadingAll] = useState(false)
   const [allLeads, setAllLeads] = useState<typeof leads>([])
-  const [fetchAllLeads, setFetchAllLeads] = useState<boolean>(false)
+  const [fetchAllLeads, setFetchAllLeads] = useState<boolean>(true)
   // const fetchAllLeads = true
-
+  
   useEffect(() => {
     if (fetchAllLeads) {
       setLoadingAll(true)
-
       fetchLeads(false, false, { pageSize: 100000 }).then(() => {
         setAllLeads([...leads])
         setLoadingAll(false)

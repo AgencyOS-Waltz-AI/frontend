@@ -70,6 +70,7 @@ export type FilterItem = {
 }
 
 export interface CRMState {
+  pageType: string,
   columnVisibility: Record<string, boolean>
   isTableLoading: boolean 
   isFilterLoading: boolean;
@@ -137,6 +138,7 @@ export interface PaginationMeta {
 export type SortOrder = 'asc' | 'desc'
 
 export type CRMAction =
+  | { type: 'SET_PAGE_TYPE'; payload: string }
   | { type: 'SET_COLUMN_VISIBILITY'; payload: Record<string, boolean> }
   | { type: 'SET_TABLE_LOADING'; payload: boolean }
   | { type: 'SET_FILTER_LOADING'; payload: boolean }
