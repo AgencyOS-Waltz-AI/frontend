@@ -46,160 +46,7 @@ export const exportEmailHtml = (
   const idStyles = extractStyles(css, 'id')
   const classStyles = extractStyles(html, 'class')
 
-  // First, preserve image dimensions by adding explicit styles
-  newInlineHTML = newInlineHTML?.replace(
-    /<img([^>]*)width=["']\d+["']([^>]*)height=["']\d+["']([^>]*)/gi,
-    '<img$1$2$3'
-  )
-  newInlineHTML = newInlineHTML?.replace(
-    /<table([^>]*)width=["']\d+["']([^>]*)height=["']\d+["']([^>]*)/gi,
-    '<table$1$2$3'
-  )
-  newInlineHTML = newInlineHTML?.replace(
-    /<td([^>]*)width=["']\d+["']([^>]*)height=["']\d+["']([^>]*)/gi,
-    '<td$1$2$3'
-  )
-
-  // Apply ID styles
-  newInlineHTML = newInlineHTML?.replace(
-    /(<[^>]+) id="([^"]*)"/g,
-    (match, tagStart, idValue) => {
-      const styles = idStyles[idValue]
-      if (styles) {
-        return `${tagStart} style="${styles}"`
-      }
-      return match
-    }
-  )
-
-  // Apply class styles
-  newInlineHTML = newInlineHTML?.replace(
-    /(<[^>]+) class="([^"]*)"/g,
-    (match, tagStart, classValue) => {
-      const styles = classValue
-        .split(/\s+/)
-        .map((cls: string) => classStyles[cls])
-        .filter(Boolean)
-        .join('; ')
-
-      if (styles) {
-        return `${tagStart} style="${styles}"`
-      }
-      return match
-    }
-  )
-
-  // Preserve image styles while replacing other styles
-  newInlineHTML = newInlineHTML?.replace(/style="([^"]*)"/g, (match, style) => {
-    // Don't modify styles for images that have explicit dimensions
-    if (
-      match.includes('width:') &&
-      match.includes('height:') &&
-      match.includes('px')
-    ) {
-      return match
-    }
-
-    // Replace modern CSS with email-client compatible styles
-    style = style.replace(/display:\s*flex/g, 'display: table; width: 100%')
-    style = style.replace(
-      /flex-direction:\s*row/g,
-      'display: table-row; width: 100%'
-    )
-    style = style.replace(
-      /flex-direction:\s*column/g,
-      'display: table-cell; width: 100%'
-    )
-
-    // Better centering for different email clients
-    style = style.replace(
-      /justify-content:\s*center/g,
-      'text-align: center; margin-left: auto; margin-right: auto'
-    )
-
-    // Improved vertical alignment
-    style = style.replace(
-      /align-items:\s*center/g,
-      'vertical-align: middle; text-align: center'
-    )
-
-    // Width and display handling (skip for images)
-    // Remove any fixed pixel widths and heights, prioritize max-width and auto height
-    style = style.replace(
-      /width:\s*(\d+)px/g,
-      'max-width:100% !important; width:100% !important;'
-    )
-    style = style.replace(/height:\s*(\d+)px/g, 'height:auto !important;')
-
-    if (!match.includes('<img')) {
-      style = style.replace(/flex-shrink:\s*0/g, 'width: auto; max-width: 100%')
-      style = style.replace(/flex-wrap:\s*wrap/g, 'display: block; width: 100%')
-      style = style.replace(/display:\s*block/g, 'display: block; width: 100%')
-      // Override any fixed width or 100% width with max-width: 100% and display block
-      style = style.replace(
-        /width:\s*(\d+)(px|%)/g,
-        (m: string, val: string, unit: string) =>
-          `width:${val}${unit}; max-width:100% !important; display:block !important;`
-      )
-      style = style.replace(
-        /width:\s*100%/g,
-        'width: 100% !important; max-width: 100% !important; display:block !important;'
-      )
-    }
-
-    // Better margin handling
-    style = style.replace(
-      /margin:\s*([^\s;]*)/g,
-      (match: string, value: string) => {
-        return value === 'auto' ? 'margin: 0 auto' : `margin: 0`
-      }
-    )
-
-    // Add email client specific styles
-    style += [
-      'mso-table-lspace: 0pt',
-      'mso-table-rspace: 0pt',
-      'mso-line-height-rule: exactly',
-      'mso-padding-alt: 0pt 0pt 0pt 0pt',
-      '-webkit-text-size-adjust: 100%',
-      '-ms-text-size-adjust: 100%'
-    ].join('; ')
-
-    return `style="${style}"`
-  })
-
   let parsedHtml = juice(newInlineHTML || '')
-
-  // Inject responsive CSS into the <style> tag
-  parsedHtml = parsedHtml.replace(
-    /<style\b[^>]*>[\s\S]*?<\/style>/gi,
-    match => {
-      let styleContent = match.substring(
-        match.indexOf('>') + 1,
-        match.lastIndexOf('<')
-      )
-      // Remove !important from mso-cell-special-affect: shadow;
-      styleContent = styleContent.replace(
-        /mso-cell-special-affect: shadow !important;/g,
-        'mso-cell-special-affect: shadow;'
-      )
-
-      // Remove max-width: 600px from the style tag
-      styleContent = styleContent.replace(/max-width:\s*600px\s*;?/g, '')
-      // Add responsive styles for images and tables
-      const responsiveStyles = `
-          img { max-width: 100% !important; height: auto !important; box-sizing: border-box !important; }
-          table { width: 100% !important; table-layout: fixed !important; }
-          td { word-break: break-word !important; }
-        `
-      return `<style>${styleContent}${responsiveStyles}</style>`
-    }
-  )
-
-  // Final sanitization or replacement for MSO specific width attributes if still present
-  parsedHtml = parsedHtml
-    .replace(/<table([^>]+)width=["'][^"]+["']/g, '<table$1')
-    .replace(/<td([^>]+)width=["'][^"]+["']/g, '<td$1')
 
   return `
     <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -220,22 +67,20 @@ export const exportEmailHtml = (
             -webkit-font-smoothing: antialiased !important;
           }
           
-          /* Image specific styles */
-          img {
-            border: 0 !important;
-            outline: none !important;
-            text-decoration: none !important;
-            -ms-interpolation-mode: bicubic !important;
-            height: auto !important;
-            box-sizing: border-box !important;
-          }
-          
           /* Client-specific styles */
           body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
           table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
 
           /* Reset styles */
-          table { border-collapse: collapse !important; table-layout: fixed !important; }
+          table { 
+            border-collapse: separate !important; 
+            border-spacing: 0 !important;
+            table-layout: fixed !important; 
+            width: 100% !important;
+            max-width: 600px !important;
+            margin: 0 auto !important;
+          }
+          
           body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
 
           /* iOS blue links */
@@ -248,14 +93,73 @@ export const exportEmailHtml = (
             line-height: inherit !important;
           }
 
+          /* Table cell styling */
+          td, th {
+            padding: 5px !important;
+            vertical-align: top !important;
+            position: relative !important;
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+          }
+          
+          /* Fix nested tables */
+          table table {
+            width: 100% !important;
+            max-width: 100% !important;
+          }
+          
+          /* Fix row display */
+          [data-gjs-type="row"],
+          .gjs-row {
+            clear: both !important;
+            display: table !important;
+            width: 100% !important;
+            table-layout: fixed !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+          }
+          
+          /* Fix cell display */
+          [data-gjs-type="cell"],
+          .gjs-cell {
+            display: table-cell !important;
+            vertical-align: top !important;
+            float: none !important;
+            padding: 0 5px !important;
+            position: relative !important;
+          }
+          
+          /* Fix text content */
+          [data-gjs-type="text"] {
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            position: static !important;
+            display: block !important;
+            clear: both !important;
+          }
+          
+          /* Mobile responsiveness */
+          @media screen and (max-width: 600px) {
+            table, td {
+              width: 100% !important;
+              max-width: 100% !important;
+            }
+            
+            [data-gjs-type="cell"],
+            .gjs-cell {
+              display: block !important;
+              width: 100% !important;
+              padding: 5px !important;
+            }
+            
+            [data-gjs-type="row"],
+            .gjs-row {
+              display: block !important;
+            }
+          }
+          
           /* General responsive styles */
           html, body, * { min-width: 0 !important; box-sizing: border-box !important; }
-          table, td {
-            height: auto !important;
-            box-sizing: border-box !important;
-          }
-          table { width: 100% !important; table-layout: fixed !important; }
-          td { word-break: break-word !important; } /* Apply word-break specifically to td */
           
           ${css}
         </style>
