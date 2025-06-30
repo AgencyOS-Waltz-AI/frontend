@@ -127,6 +127,7 @@ export default function CreditDetailsBars() {
     setHoverInfo(item)
   }
 
+ 
   function mapCreditsData(value: {
     total_available: number
     total_used: number
@@ -136,16 +137,20 @@ export default function CreditDetailsBars() {
     const featureNameMap: Record<string, string> = {
       'web-page-generation': 'Page generation',
       'web-page-editing': 'Page generation',
+      'web-page-generation-landing': 'Page generation',
+      'web-page-editing-multi': 'Page generation',
       'image-generation': 'Image generation',
-      'image-editing': 'Image editing',
-      'object-removal': 'Object removal',
+      'image-generation-ultra': 'Image generation',
+      'image-generation-super': 'Image generation',
+      'image-editing-retouch': 'Image editing',
+      'image-editing-erase': 'Object removal',
       'email-sending': 'Emails'
     }
 
     // Define the desired order
     const featureOrder = [
-      'web-page-generation', // This will include web-page-editing
-      'image-generation',
+      'web-page-generation', 
+      'image-generation',   
       'image-editing',
       'object-removal',
       'email-sending'
@@ -155,9 +160,31 @@ export default function CreditDetailsBars() {
     const combinedFeatureUsage: Record<string, number> = {}
 
     for (const [key, credits] of Object.entries(value.feature_usage)) {
-      if (key === 'web-page-generation' || key === 'web-page-editing') {
+      if (
+        key === 'web-page-generation' ||
+        key === 'web-page-editing' ||
+        key === 'web-page-generation-landing' ||
+        key === 'web-page-generation-multi'
+      ) {
         combinedFeatureUsage['web-page-generation'] =
           (combinedFeatureUsage['web-page-generation'] || 0) + credits
+      } else if (
+        key === 'image-generation' ||
+        key === 'image-generation-ultra' ||
+        key === 'image-generation-super'
+      ) {
+        combinedFeatureUsage['image-generation'] =
+          (combinedFeatureUsage['image-generation'] || 0) + credits
+      } else if (
+        key === 'image-editing-erase'
+      ) {
+        combinedFeatureUsage['object-removal'] =
+          (combinedFeatureUsage['object-removal'] || 0) + credits
+      } else if (
+        key === 'image-editing-retouch'
+      ) {
+        combinedFeatureUsage['image-editing'] =
+          (combinedFeatureUsage['image-editing'] || 0) + credits
       } else {
         combinedFeatureUsage[key] = (combinedFeatureUsage[key] || 0) + credits
       }
