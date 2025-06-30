@@ -186,7 +186,7 @@ export const useChatbot = (
         })
 
         await sendBotMessage(
-          "I've updated the content based on your edit request. You can now view the revised website!"
+          "I've updated the content based on your edit request. You can now view the revised email campaign!"
         )
       } else if (editResponse.question) {
         if (editResponse.section_id) {

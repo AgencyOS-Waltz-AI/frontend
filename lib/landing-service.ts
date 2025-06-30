@@ -100,6 +100,34 @@ export const getAllLandingPages = async (
   }
 }
 
+export const getSimplifiedLandingPages = async (
+  isRequiredPagination: boolean = false,
+  page_number: number = 1,
+  pageSize: number = 5,
+  searchTitle?: string
+) => {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.get('/landing/get-simplified-landings', {
+      params: {
+        isRequiredPagination,
+        page_number,
+        pageSize,
+        ...(searchTitle && { searchTitle })
+      }
+    })
+    return response?.data
+  } catch (error: unknown) {
+    if (typeof error === 'object' && error !== null && 'message' in error) {
+      console.error((error as { message: string }).message)
+      return { description: (error as { message: string }).message }
+    } else {
+      console.error(error)
+      return { description: 'An unknown error occurred' }
+    }
+  }
+}
+
 export const deleteLandingPage = async (
   landing_page_id: string,
   subAccountId: string

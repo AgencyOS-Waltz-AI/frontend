@@ -18,7 +18,7 @@ import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import {
   createlandingPage,
   deleteLandingPage,
-  getAllLandingPages,
+  getSimplifiedLandingPages,
   // getLandingPageUrl,
   duplicateLanding,
   renameLanding
@@ -116,7 +116,7 @@ export default function LandingList({
     try {
       const user = getUserData()
       if (user !== null) {
-        const response = await getAllLandingPages(true, currentPage, 10)
+        const response = await getSimplifiedLandingPages(true, currentPage, 10)
         const allLanding = response?.landings
         const totalCount = response?.totalCount
         if (response?.landings) {
@@ -157,7 +157,7 @@ export default function LandingList({
     try {
       const user = getUserData()
       if (user !== null) {
-        const response = await getAllLandingPages(
+        const response = await getSimplifiedLandingPages(
           true,
           1, // Just fetch the first page for search
           100,
@@ -193,7 +193,7 @@ export default function LandingList({
       const user = getUserData()
       if (user !== null) {
         const newLanding = await createlandingPage(name, landingId)
-        const response = await getAllLandingPages(false, 1, 1)
+        const response = await getSimplifiedLandingPages(false, 1, 1)
         if (response) {
           router.push(`/subaccount/${response.landings[0].subAccountId}/landings/${response.landings[0].landingId}/builder/${newLanding.landingPageId}`)
         }

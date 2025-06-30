@@ -31,6 +31,7 @@ interface PaginationProps {
   setIsSearchingInPopover?: (field: boolean) => void
   setSearchTerm?: (field: string) => void
   setSearchLeadsResult?: (field: []) => void
+  tableType?: string
 }
 
 export const Pagination = ({
@@ -45,11 +46,13 @@ export const Pagination = ({
   setIsSearchingInPopover,
   setSearchLeadsResult,
   setSearchTerm,
-  visibleCount
+  visibleCount,
+  tableType
 }: PaginationProps) => {
   const isMobile = useIsMobile()
   const { total } = useLeads()
-  console.log('---------------total', total)
+  const displayTotal = tableType !== 'campaigns' ? total : 0
+  // console.log('---------------total', total)
   const handlePageSizeChange = (value: string) => {
     const newPageSize = parseInt(value)
     setPageSize?.(newPageSize)
@@ -80,7 +83,7 @@ export const Pagination = ({
     <div className='mt-4 flex flex-col gap-2'>
       {/* Results count for mobile */}
       <div className='text-sm text-[#5C6167] md:hidden'>
-        {total} Results
+        {displayTotal} Results
       </div>
 
       <div
@@ -91,12 +94,12 @@ export const Pagination = ({
         {/* Left side: Results count and page size selector */}
         <div className='flex items-center gap-4'>
           <div className='hidden text-sm text-[#5C6167] md:block'>
-            {total} Results
+            {displayTotal} Results
           </div>
-          <div className='flex items-center'>
+          <div className='flex relative items-center'>
             <span className='mr-2 text-sm font-semibold'>Show:</span>
             <Select
-              defaultValue={pageSize?.toString() || "5"}
+              defaultValue={pageSize?.toString() || '5'}
               value={pageSize?.toString()}
               onValueChange={handlePageSizeChange}
             >
@@ -104,12 +107,13 @@ export const Pagination = ({
                 {/* <SelectValue placeholder='Page size' /> */}
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="z-[1000]">
                 {[5, 10, 15, 20, 25, 50, 100].map(value => (
                   <SelectItem
                     key={value}
                     value={value.toString()}
                     className='cursor-pointer hover:bg-[#FFCFC0] focus:bg-[#FFCFC0]'
+                    onMouseDown={(e) => e.stopPropagation()}
                   >
                     {value}
                   </SelectItem>
@@ -190,7 +194,7 @@ export const Pagination = ({
                         ? 'bg-[#FE6434] text-white'
                         : 'border-0 bg-transparent text-gray-700 hover:bg-gray-100'
                     }`}
-                    disabled = {currentPage === page}
+                    disabled={currentPage === page}
                     onClick={() => {
                       setCurrentPage(page)
                       setIsPaginationClicked?.(true)
