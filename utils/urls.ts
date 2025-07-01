@@ -21,6 +21,15 @@ export const getRegionBasedSupabaseUrl = (region: string) => {
   return ENV.SUPABASE_URL_DEFAULT
 }
 
+export const getRegionBasedWebsocketUrl = (region: string) => {
+  if (region.includes('us')) {
+    return ENV.WEBSOCKET_URL_US
+  } else if (region.includes('eu')) {
+    return ENV.WEBSOCKET_URL_EU
+  }
+  return ENV.WEBSOCKET_URL_DEFAULT
+}
+
 export const getRegionBasedSupabaseAnonKey = (region: string) => {
   if (region.includes('us')) {
     return ENV.SUPABASE_ANON_KEY_US
