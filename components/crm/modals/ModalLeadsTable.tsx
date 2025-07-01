@@ -45,13 +45,17 @@ export default function ModalLeadsTable({
   useEffect(() => {
     if (fetchAllLeads) {
       setLoadingAll(true)
-      fetchLeads(false, false, { pageSize: 100000 }).then(() => {
+      fetchLeads(false,false,{filters:[],page:1, pageSize:5}).then(() => {
         setAllLeads([...leads])
         setLoadingAll(false)
         setFetchAllLeads(false)
       })
     }
   }, [fetchAllLeads, leads])
+
+  useEffect(()=>{
+     fetchLeads(true)
+  },[currentPage, pageSize])
 
   useEffect(() => {
     const initialEmails = initialSelectedLeads.map(lead => lead.email)
