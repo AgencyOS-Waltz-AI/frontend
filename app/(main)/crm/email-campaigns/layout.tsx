@@ -24,7 +24,7 @@ export default function CRMLayout({
           <AppSidebar />
           <CRMProvider>
             <FilterProvider>
-            <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
+              <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
             </FilterProvider>
           </CRMProvider>
         </SidebarProvider>

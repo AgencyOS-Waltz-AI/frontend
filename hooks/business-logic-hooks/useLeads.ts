@@ -331,30 +331,22 @@ export const useLeads = () => {
     [debouncedSearchTerm, searchCurrentPage, pageSize]
   )
 
-  // useEffect(() => {
-  //   if (
-  //     crmState?.leadsPaginationMeta.page !== currentPage ||
-  //     crmState?.leadsPaginationMeta.pageSize !== pageSize
-  //   ) {
-  //     // fetchLeads(true)
-  //   }
-  // }, [currentPage, pageSize])
+ 
 
   useEffect(() => {
     if (crmState?.pageType !== 'leads') return
-
     if (
       crmState?.leadsPaginationMeta.page !== currentPage ||
       crmState?.leadsPaginationMeta.pageSize !== pageSize
     ) {
       fetchLeads(true)
     }
-    // if (debouncedSearchTerm === '') {
-    //   setIsLoading(true)
-    //   fetchLeads()
-    //   setSearchLoading(false)
-    //   setSearchLeadsResult([])
-    // }
+    if (debouncedSearchTerm === '') {
+      setIsLoading(true)
+      fetchLeads()
+      setSearchLoading(false)
+      setSearchLeadsResult([])
+    }
   }, [currentPage, pageSize, crmState?.pageType])
 
   // For search
@@ -365,14 +357,7 @@ export const useLeads = () => {
     }
   }, [debouncedSearchTerm, searchCurrentPage])
 
-  useEffect(() => {
-    if (debouncedSearchTerm === '') {
-      setIsLoading(true)
-      fetchLeads()
-      setSearchLoading(false)
-      setSearchLeadsResult([])
-    }
-  }, [debouncedSearchTerm])
+
 
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {
