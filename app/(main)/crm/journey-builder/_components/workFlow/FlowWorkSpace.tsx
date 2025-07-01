@@ -30,7 +30,7 @@ const customSpacing = {
   marginx: 150,
   marginy: 100,
   nodeWidth: 400,
-  exitWidth: 120,
+  exitWidth: 200,
   branchSeparation: 400
 }
 

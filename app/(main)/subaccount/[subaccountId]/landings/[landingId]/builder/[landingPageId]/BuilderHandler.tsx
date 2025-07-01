@@ -10,6 +10,8 @@ import GrapesEditor from '@/app/builderV2/_components/editor'
 import { useSearchParams } from 'next/navigation'
 import type { Editor } from 'grapesjs'
 import PublishTemplate from './PublishTemplate'
+import DnsSetupModal from './blocks/publish/modals/DnsSetupModal'
+import SyncDomainDnsModal from './blocks/publish/modals/SyncDomainDnsModal'
 
 type Props = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -34,6 +36,9 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
   const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] =
     useState(false)
   const searchParams = useSearchParams()
+  const [isDnsSetupModalOpen, setIsDnsSetupModalOpen] = useState(false);
+  const [isSyncDomainDNSModalOpen, setIsSyncDomainDNSModalOpen] = useState(false);
+  const [dnsRecord, setDnsRecord] = useState(null);
   const promptFromUrl = searchParams.get('prompt') || 'make a site'
   console.log('promptFromUrl', promptFromUrl)
 
@@ -171,9 +176,43 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
       {publishOpen && (
         <PublishTemplate
           onOpen={() => setPublishOpen(true)}
-          onClose={() => setPublishOpen(false)}
+          onClose={() => {
+            // Only close if no modals are open
+            if (!isDnsSetupModalOpen && !isSyncDomainDNSModalOpen) {
+              setPublishOpen(false);
+            }
+          }}
           landingPageDetails={landingPageDetails}
           editor={editorRef.current}
+          setDnsSetupModalOpen={setIsDnsSetupModalOpen}
+          setDnsRecord={setDnsRecord}
+          setSyncDomainDNSModalOpen={setIsSyncDomainDNSModalOpen}
+        />
+      )}
+
+      {isDnsSetupModalOpen && (
+        <DnsSetupModal
+          open={isDnsSetupModalOpen}
+          onClose={() => {
+            setIsDnsSetupModalOpen(false);
+          }}
+          dnsRecord={dnsRecord}
+          landingPageDetails={landingPageDetails}
+          onNext={() => {
+            setIsDnsSetupModalOpen(false);
+            setIsSyncDomainDNSModalOpen(true);
+          }}
+        />
+      )}
+
+      {isSyncDomainDNSModalOpen && (
+        <SyncDomainDnsModal
+          open={isSyncDomainDNSModalOpen}
+          onClose={() => {
+            setIsSyncDomainDNSModalOpen(false);
+          }}
+          dnsRecord={dnsRecord}
+          onOpen={() => setPublishOpen(true)}
         />
       )}
 

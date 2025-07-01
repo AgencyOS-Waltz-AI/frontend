@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Regional Mapping',
-  description: 'Regional mapping'
+  title: 'Regional Map - Waltz AI',
+  description: 'Regional Map'
 }
 
 export default function RegionalMappingLayout({

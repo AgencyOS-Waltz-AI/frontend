@@ -83,7 +83,7 @@ export const Pagination = ({
     <div className='mt-4 flex flex-col gap-2'>
       {/* Results count for mobile */}
       <div className='text-sm text-[#5C6167] md:hidden'>
-        {displayTotal} Results
+        {displayTotal || visibleCount} Results
       </div>
 
       <div
@@ -94,7 +94,7 @@ export const Pagination = ({
         {/* Left side: Results count and page size selector */}
         <div className='flex items-center gap-4'>
           <div className='hidden text-sm text-[#5C6167] md:block'>
-            {displayTotal} Results
+            {displayTotal || visibleCount} Results
           </div>
           <div className='flex relative items-center'>
             <span className='mr-2 text-sm font-semibold'>Show:</span>

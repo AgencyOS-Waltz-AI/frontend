@@ -26,9 +26,10 @@ function SyncDomainDnsModal({
   return open ? (
     <div
       id='syncing-modal'
-      className='fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50'
+      className='fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-50'
+      style={{ backdropFilter: "blur(4px)" }}
     >
-      <div className='relative w-[880px] rounded-lg bg-white p-6 shadow-lg'>
+      <div className='relative w-[880px] max-w-[95vw] rounded-lg bg-white p-6 shadow-lg'>
         <button
           id='close-syncing-modal-btn'
           className='absolute right-4 top-4 text-gray-400 hover:text-gray-600'

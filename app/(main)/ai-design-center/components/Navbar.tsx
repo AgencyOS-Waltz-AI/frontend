@@ -22,6 +22,8 @@ import { useChatbot } from '@/context/chatbot-context/chatbotContext'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 import Button from '@/components/ui/Button'
 import Portal from './Portal'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { ProModal } from '@/components/shared/ProModal'
 
 
 import { useCreditUsage } from '@/hooks/useCreditUsage'
@@ -39,6 +41,11 @@ export default function Navbar() {
   const isMobile = useIsMobile()
   const { isChatbotOpen, setIsChatbotOpen } = useChatbot()
   const { creditUsage, isConnected } = useCreditUsage()
+  const { plan } = useSubscription()
+  const isPro = plan && plan.toLowerCase().includes('pro')
+  const [proModalOpen, setProModalOpen] = useState(false)
+  const redirectURL =
+    typeof window !== 'undefined' ? window.location.pathname : ''
 
   useEffect(() => {
     setMounted(true)
@@ -208,6 +215,21 @@ export default function Navbar() {
 
         {/* Right Section */}
         <div className={`flex items-center gap-6 ${isMobile ? 'gap-8 w-full flex justify-end' : 'ml-auto'}`}>
+          {/* Upgrade button for non-Pro users */}
+                {!isPro && !isMobile && (
+                  <button
+                    className='mr-2 flex items-center gap-2 rounded-full border border-[#FE6434] bg-white px-4 py-2 transition-colors duration-150 hover:bg-[#FFF0EB]'
+                    onClick={() => setProModalOpen(true)}
+                  >
+                    <Image
+                      src='/images/proplan/upgrade.svg'
+                      alt='Upgrade'
+                      width={20}
+                      height={20}
+                    />
+                    <span className='text-sm font-semibold text-[#FE6434]'>Upgrade</span>
+                  </button>
+                )}
           {/* Score */}
           <Popover open={isCreditPopupOpen}>
             <PopoverTrigger asChild>
@@ -267,12 +289,25 @@ export default function Navbar() {
               </div>
             </PopoverContent>
           </Popover>
+          <div className='hidden h-full items-center md:flex'>
+            <DropdownMenu>
+              <DropdownMenuTrigger className='flex h-full items-center space-x-1 px-2 text-sm text-gray-700 hover:text-gray-900 md:px-0'>
+                <span className='my-auto'>English</span>
+                <ChevronDown className='my-auto h-6 w-6 text-gray-500' />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className='w-32 rounded-md border border-gray-200 bg-white shadow-lg'>
+                <DropdownMenuItem className='cursor-pointer px-3 py-2 text-sm hover:bg-gray-100'>
+                  English
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           {isMobile ? (
             <>
               {/* Ask Walter button (mobile only) */}
               {!isAskWalterHidden && (
                 <button
-                  className={`flex items-center border-2 border-red-500 gap-2 rounded-[28px] ${walterButtonStyles} px-5 py-2 text-sm font-medium hover:opacity-90}s`}
+                  className={`flex items-center border-2 border-red-500 gap-2 rounded-[28px] ${walterButtonStyles} px-5 py-2 text-sm font-medium hover:opacity-90`}
                   onClick={() => setIsChatbotOpen(true)}
                 >
                   <Image
@@ -351,6 +386,13 @@ export default function Navbar() {
           nextChargeDate={creditsSummary?.next_charge_date}
         />
       )} */}
+      <ProModal
+        open={proModalOpen}
+        onOpenChange={setProModalOpen}
+        redirectURL={redirectURL}
+        title='Upgrade to Pro'
+        imageSrc='/images/proplan/CustomProPlanModalImage.png'
+      />
     </div>
   )
 }

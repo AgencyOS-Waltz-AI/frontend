@@ -50,7 +50,7 @@ export default function UpgradePlan() {
 
   // const currentCards =
   //   selectedService === 'self' ? selfServiceCards : managedServiceCards
-  const currentCards = selfServiceCards
+  const currentCards = selfServiceCards.filter(card => card.title !== 'Business Trial')
 
   interface PricingCard {
     title: string
@@ -170,8 +170,8 @@ export default function UpgradePlan() {
       const savedData = await getOneItem('auth_data')
       const isComingFromGrapes = savedData?.data?.isComingFromGrapes
       let planIdentifier: string
-      if (card.title.toLowerCase() === 'business trial') {
-        planIdentifier = 'promo'
+      if (card.title.toLowerCase() === 'basic') {
+        planIdentifier = 'basic'
       } else if (card.title.toLowerCase() === 'pro') {
         planIdentifier = 'pro'
       } else {
@@ -381,7 +381,7 @@ export default function UpgradePlan() {
                         : card.buttonText ||
                           (card.isEnterprise
                             ? 'Contact Sales'
-                            : `Start for Free with ${card.title}`)}
+                            : `Start Today`)}
                   </Button>
                   {error[card.title] && (
                     <div className='mt-2 flex items-center justify-center gap-1'>

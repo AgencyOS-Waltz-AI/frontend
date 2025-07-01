@@ -19,6 +19,7 @@ import SyncDomainDnsModal from './blocks/publish/modals/SyncDomainDnsModal'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 import { ProModal } from '@/components/shared/ProModal'
 import { getCurrentEditorPageId } from '@/app/builderV2/_components/utils/editorSave'
+import { getUserData, getUserSession } from '@/app/(main)/agency/(auth)/helper'
 
 interface PublishTemplateProps {
   onClose: () => void
@@ -27,6 +28,10 @@ interface PublishTemplateProps {
   landingPageDetails: any
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   editor: Editor | null
+  setDnsSetupModalOpen: (open: boolean) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setDnsRecord: (record: any) => void;
+  setSyncDomainDNSModalOpen: (open: boolean) => void;
 }
 
 const PUBLISH_STEPS = {
@@ -36,7 +41,7 @@ const PUBLISH_STEPS = {
 }
 
 interface User {
-  id: string
+  userId: string
   email: string
 }
 
@@ -62,7 +67,10 @@ export default function PublishTemplate({
   onClose,
   onOpen,
   landingPageDetails,
-  editor
+  editor,
+  setDnsSetupModalOpen,
+  setDnsRecord,
+  setSyncDomainDNSModalOpen,
 }: PublishTemplateProps) {
   const publishedUrlsRef = useRef<{
     url: string | null
@@ -74,9 +82,9 @@ export default function PublishTemplate({
   const { toast } = useToast()
   const userRef = useRef<User | null>(null)
   const formatClientName = (email: string | undefined) => {
-    if (!email) return ''
-    const username = email.split('@')[0]
-    return username.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/^-+|-+$/g, '')
+    if (!email) return '';
+    const username = email.split('@')[0];
+    return username.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/^-+|-+$/g, '');
   }
   
   const formatPageName = (name: string) => {
@@ -124,13 +132,6 @@ export default function PublishTemplate({
     useState(false)
   const [isPublishing, setIsPublishing] = useState<boolean>(false)
   const [isShowDomainDropdown, setIsShowDomainDropdown] = useState(false)
-  const [dnsRecord, setDnsRecord] = useState<{
-    validation: { name: string; value: string }
-    distribution: { name: string; value: string }
-  }>({
-    validation: { name: '', value: '' },
-    distribution: { name: '', value: '' }
-  })
   const [isPublishDisabled, setIsPublishDisabled] = useState(false)
   const [isStagingViewDisabled, setIsStagingViewDisabled] = useState(
     !publishedUrlsRef.current.url
@@ -150,6 +151,18 @@ export default function PublishTemplate({
     certAttached?: boolean | ''
     allocatedDomainPublishedAt?: string | Date
   }>({})
+
+  useEffect(() => {
+    // Get user data from helper
+    const userData = getUserData();
+    if (userData) {
+      userRef.current = userData as User;
+      
+      // Set the initial subdomain with user data
+      const formattedDomain = `${formatClientName(userData.email)}-${formatPageName(landingPageDetails?.name || '')}`;
+      setSubDomain(sanitizeDomain(formattedDomain));
+    }
+  }, [landingPageDetails?.name]);
 
   const handleCustomDomainSelection = async () => {
     if (domainData?.certAttached) {
@@ -263,19 +276,20 @@ export default function PublishTemplate({
       if (!hasTLD(domainName)) {
         toast({
           variant: 'destructive',
-          description:
-            'Please enter a valid domain with extension (e.g., .com, .io)',
+          description: 'Please enter a valid domain with extension (e.g., .com, .io)',
           duration: 3000
-        })
-        return
+        });
+        return;
       }
+      
       const response = await landingPageService.createInfrastructure({
         landing_page_id: landingPageDetails?.landingPageId || '',
         client_name: formatClientName(userRef.current?.email),
         custom_domain: domainName
-      })
+      });
+      
       if (response.message === 'Resources created successfully') {
-        const records = response.resources.dns_setup.records
+        const records = response.resources.dns_setup.records;
         const dnsRecords = {
           validation: {
             name: records[0].name,
@@ -285,12 +299,12 @@ export default function PublishTemplate({
             name: records[1].name,
             value: records[1].value
           }
-        }
-        setDnsRecord(dnsRecords)
-        setIsDnsSetupModalOpen(true)
-        onClose()
+        };
+        // Use the props to set state at parent level
+        setDnsRecord(dnsRecords);
+        setDnsSetupModalOpen(true);
       } else {
-        throw new Error('Failed to create infrastructure')
+        throw new Error('Failed to create infrastructure');
       }
     } catch (error) {
       console.error('Error creating infrastructure:', error)
@@ -1000,28 +1014,6 @@ export default function PublishTemplate({
           redirectURL={editorPath}
         />
       )}
-      <DnsSetupModal
-        open={isDnsSetupModalOpen}
-        onClose={() => {
-          setIsDnsSetupModalOpen(false)
-          onOpen()
-        }}
-        dnsRecord={dnsRecord}
-        landingPageDetails={landingPageDetails}
-        onNext={() => {
-          setIsDnsSetupModalOpen(false)
-          setIsSyncDomainDNSModalOpen(true)
-        }}
-      />
-      <SyncDomainDnsModal
-        open={isSyncDomainDNSModalOpen}
-        onClose={() => {
-          setIsSyncDomainDNSModalOpen(false)
-          onOpen()
-        }}
-        dnsRecord={dnsRecord}
-        onOpen={onOpen}
-      />
     </>
   )
 }

@@ -21,6 +21,7 @@ const RightSection: React.FC<RightSectionProps> = ({
   return (
     <div className='flex h-full items-center gap-3'>
       <Button
+        disabled={!canActivate}
         variant='secondary'
         className='rounded-[40px] px-4 py-1'
         onClick={onSaveClick}

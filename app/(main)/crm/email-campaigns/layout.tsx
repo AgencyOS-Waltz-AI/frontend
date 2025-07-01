@@ -4,7 +4,7 @@ import Header from '@/components/shared/Header/Header'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/ui/app-sidebar'
 import { CRMProvider } from '@/context/crm-context/CRMContext'
-// import { FilterProvider } from '@/context/crm-context/UniFiedFilterContext'
+import { FilterProvider } from '@/context/crm-context/UniFiedFilterContext'
 
 export const metadata: Metadata = {
   title: 'Email Campaigns - Waltz AI',
@@ -23,9 +23,9 @@ export default function CRMLayout({
         <SidebarProvider>
           <AppSidebar />
           <CRMProvider>
-            {/* <FilterProvider> */}
+            <FilterProvider>
             <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
-            {/* </FilterProvider> */}
+            </FilterProvider>
           </CRMProvider>
         </SidebarProvider>
       </div>
