@@ -29,6 +29,7 @@ interface BrandKitCardProps {
   onEdit?: (id: string, newName: string) => void
   onDelete?: (id: string) => void
   brandKitList: BrandKit[]
+  handleDeleteBrandKit: (id: string) => void
 }
 
 export default function BrandKitCard({
@@ -37,13 +38,13 @@ export default function BrandKitCard({
   styleAssets,
   colors,
   onEdit,
-  brandKitList
+  brandKitList,
+  handleDeleteBrandKit,
 }: BrandKitCardProps) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  const { handleDeleteBrandKit } = useBrandKits()
   const { toast } = useToast()
 
   // Use styleAssets.brandName if it exists, otherwise use the original name
