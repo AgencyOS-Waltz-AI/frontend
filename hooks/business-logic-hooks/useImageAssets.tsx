@@ -756,8 +756,9 @@ export const useImageAssets = ({
 
   const fetchPreGeneratedImages = useCallback(
     async (category: string): Promise<ImageGallery[] | null> => {
-      if (!agencyId) return null
+      if (!agencyId && category === "mygenerated") return null
       setIsPreGeneratedLoading(true)
+      setPreGeneratedImages([])
       try {
         const apiClient = await getAxiosApiClientByUser()
         const response = await apiClient.get(

@@ -22,12 +22,78 @@ const GrapesJSBlocksPanel: React.FC<GrapesJSBlocksPanelProps> = ({ editor }) => 
         containerRef.current.innerHTML = '';
       }
       
-      // Get all blocks from the block manager
-      const allBlocks = blockManager.getAll();
+      // Add onClick handlers to all blocks except Stripe
+      blockManager.getAll().each(block => {
+        // Skip setting our custom handler for Stripe button
+        if (block.get('id') === 'stripe-button') {
+          return;
+        }
+        
+        block.set('onClick', (block, editor) => {
+          const content = block.get('content');
+          
+          // Get canvas dimensions
+          const canvas = editor.Canvas;
+          const frame = canvas.getFrame();
+          if (!frame || !frame.view) return;
+          
+          const frameEl = frame.view.el;
+          const frameWidth = frameEl.offsetWidth;
+          const frameHeight = frameEl.offsetHeight;
+          
+          // Add component to wrapper
+          const component = editor.addComponents(content)[0];
+          
+          if (component) {
+            // Select the component
+            editor.select(component);
+            
+            try {
+              // Position in center of visible canvas
+              // Use attributes instead of styles to avoid overriding component properties
+              // This preserves the component's draggability
+              const compStyle = component.getStyle();
+              if (!component.view) return;
+              const compEl = component.view.el;
+              
+              // Calculate dimensions
+              const compWidth = compEl.offsetWidth || 100;
+              const compHeight = compEl.offsetHeight || 100;
+              
+              // Calculate center position
+              const centerX = Math.max(0, (frameWidth - compWidth) / 2);
+              const centerY = Math.max(0, frameEl.scrollTop + (frameHeight - compHeight) / 2);
+              
+              // Position component
+              if (!compStyle.position || compStyle.position === 'static') {
+                component.addStyle({ position: 'relative' });
+              }
+              
+              // Move to center using the editor's move command
+              editor.runCommand('core:component-offset', {
+                component,
+                x: centerX,
+                y: centerY
+              });
+              
+              // Make sure component is visible
+              setTimeout(() => {
+                if (compEl) {
+                  compEl.scrollIntoView({
+                    behavior: 'auto',
+                    block: 'center'
+                  });
+                }
+              }, 100);
+            } catch (e) {
+              console.error('Error positioning component:', e);
+            }
+          }
+        });
+      });
       
-      // Render blocks in our custom container
-      // According to the documentation, we need to call render() without arguments
-      // to render all global blocks in the default container
+      // Get all blocks and render them
+      const allBlocks = blockManager.getAll();
       const renderedBlocks = blockManager.render(allBlocks.models);
       if (renderedBlocks) {
         containerRef.current.appendChild(renderedBlocks);

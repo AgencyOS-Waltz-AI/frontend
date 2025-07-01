@@ -282,7 +282,7 @@ export default function PaymentCheckout() {
         const planNameMap: Record<string, string> = {
           pro: 'Pro',
           promo: 'Business Trial',
-          basic: 'Business Trial',
+          basic: 'Basic',
           enterprise: 'Enterprise'
         }
 

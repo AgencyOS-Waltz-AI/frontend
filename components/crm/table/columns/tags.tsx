@@ -66,15 +66,15 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     } else {
       setSelectedTags(tags)
     }
+
   }
 
   const handleBulkDelete = async (selectedTags: ITag[]) => {
     try {
       const tagIds = selectedTags.map(tag => tag.id)
       await deleteTags(tagIds)
-      setSelectedTags([]) // Clear selected tags after deletion
+      setSelectedTags([])
         
-      // After deleting, refetch to reflect changes
       refetchTags()
     } catch (error) {
       console.error('Error bulk deleting tags:', error)
@@ -253,7 +253,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
               toggleModal(null)
               setTagToDelete(null)
             }}
-            onDeleted={() => refetchTags()}
+            onDeleted={() => refetchTags(true)}
             tagId={tagToDelete}
           />
         )}

@@ -73,12 +73,21 @@ export function AddCustomFieldModal({
       updatedAt: ''
     }))
     
-    crmDispatch({
-      type: 'SET_CUSTOM_FIELDS',
-      payload: {
-        custom_fields: newCustomFields || []
-      }
-    })
+    if(!isEdit){
+      crmDispatch({
+        type: 'SET_CUSTOM_FIELDS',
+        payload: {
+          custom_fields: newCustomFields || []
+        }
+      })
+    }else{
+      crmDispatch({
+        type: 'SET_CUSTOM_FIELDS',
+        payload: {
+          custom_fields: [...crmState.custom_fields, ...newCustomFields]
+        }
+      })
+    }
     setAddCustomFieldModal(true)
     onClose()
   }

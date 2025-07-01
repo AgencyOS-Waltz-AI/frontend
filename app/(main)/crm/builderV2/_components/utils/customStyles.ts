@@ -574,6 +574,232 @@ export function addCustomStyles(editor: Editor) {
       maximum-scale: 1.0;
       user-scalable: no;
     }
+
+    [data-gjs-type="table"] {
+      border-collapse: separate !important;
+      border-spacing: 0 !important;
+      width: 100% !important;
+      max-width: 600px !important;
+      margin: 0 auto !important;
+      table-layout: fixed !important;
+    }
+    
+    /* Fix cells in tables */
+    [data-gjs-type="table"] td, 
+    [data-gjs-type="table"] th {
+      padding: 5px !important;
+      vertical-align: top !important;
+      position: relative !important;
+      word-wrap: break-word !important;
+      overflow-wrap: break-word !important;
+    }
+    
+    /* Fix nested tables */
+    [data-gjs-type="table"] [data-gjs-type="table"] {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    
+    /* Fix row display */
+    [data-gjs-type="row"],
+    .gjs-row {
+      clear: both !important;
+      display: table !important;
+      width: 100% !important;
+      table-layout: fixed !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+    
+    /* Fix cell display */
+    [data-gjs-type="cell"],
+    .gjs-cell {
+      display: table-cell !important;
+      vertical-align: top !important;
+      float: none !important;
+      padding: 0 5px !important;
+      position: relative !important;
+    }
+    
+    /* Fix text content */
+    [data-gjs-type="text"] {
+      word-wrap: break-word !important;
+      overflow-wrap: break-word !important;
+      position: static !important;
+      display: block !important;
+      clear: both !important;
+    }
+    
+    /* Fix headers */
+    h1, h2, h3, h4, h5, h6 {
+      margin: 0 0 5px 0 !important;
+      padding: 0 !important;
+      line-height: 1.2 !important;
+      font-weight: bold !important;
+      display: block !important;
+    }
+    
+    /* Fix button display */
+    [data-gjs-type="button"],
+    .gjs-button {
+      display: inline-block !important;
+      padding: 8px 16px !important;
+      text-decoration: none !important;
+      border-radius: 4px !important;
+      text-align: center !important;
+      position: relative !important;
+      margin: 5px 0 !important;
+    }
+    
+    /* Fix images */
+    [data-gjs-type="image"],
+    .gjs-image {
+      max-width: 100% !important;
+      height: auto !important;
+      display: block !important;
+      margin: 5px auto !important;
+      position: relative !important;
+    }
+    
+    /* Basic container */
+    [data-gjs-type="wrapper"],
+    .gjs-wrapper {
+      max-width: 600px !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+    }
+    
+    /* Main container for email content */
+    .email-container {
+      max-width: 600px !important;
+      margin: 0 auto !important;
+      padding: 10px !important;
+    }
+    
+    /* Section containers */
+    .email-section {
+      margin-bottom: 10px !important;
+      padding: 10px !important;
+      clear: both !important;
+      position: relative !important;
+      display: block !important;
+    }
+    
+    /* Footer specific */
+    .email-footer {
+      padding: 10px !important;
+      text-align: center !important;
+      font-size: 12px !important;
+      clear: both !important;
+      position: relative !important;
+      display: block !important;
+    }
+    
+    /* Social icons */
+    .social-icons {
+      display: table !important;
+      width: auto !important;
+      margin: 0 auto !important;
+      text-align: center !important;
+    }
+    
+    .social-icons a {
+      display: table-cell !important;
+      padding: 0 5px !important;
+      text-align: center !important;
+    }
+    
+    /* Button styles */
+    .email-button {
+      display: inline-block !important;
+      padding: 8px 16px !important;
+      text-decoration: none !important;
+      border-radius: 4px !important;
+      text-align: center !important;
+      margin: 5px 0 !important;
+    }
+    
+    /* Fix padding and margins */
+    p {
+      margin: 0 0 8px 0 !important;
+      padding: 0 !important;
+      line-height: 1.4 !important;
+    }
+    
+    /* Fix td and div padding */
+    td[class="gjs-cell"], div[class="gjs-cell"] {
+      padding: 5px !important;
+    }
+    
+    /* Add clearfix to prevent floating issues */
+    .clearfix:after {
+      content: "" !important;
+      display: table !important;
+      clear: both !important;
+    }
+    
+    /* Fix for overlapping text */
+    [data-gjs-type="text"] {
+      position: static !important;
+      overflow: visible !important;
+    }
+    
+    /* Email client specific fixes */
+    .ExternalClass {
+      width: 100% !important;
+    }
+    
+    .ExternalClass, .ExternalClass p, .ExternalClass span, .ExternalClass font, .ExternalClass td, .ExternalClass div {
+      line-height: 100% !important;
+    }
+    
+    /* Fix for Gmail */
+    u + #body a {
+      color: inherit !important;
+      text-decoration: none !important;
+      font-size: inherit !important;
+      font-family: inherit !important;
+      font-weight: inherit !important;
+      line-height: inherit !important;
+    }
+    
+    /* Fix for iOS devices */
+    @media only screen and (min-device-width: 375px) and (max-device-width: 413px) {
+      .email-container {
+        min-width: 375px !important;
+      }
+    }
+    
+    /* Mobile responsiveness */
+    @media screen and (max-width: 600px) {
+      .email-container {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      
+      [data-gjs-type="cell"],
+      .gjs-cell {
+        display: block !important;
+        width: 100% !important;
+        padding: 5px !important;
+      }
+      
+      [data-gjs-type="row"],
+      .gjs-row {
+        display: block !important;
+      }
+      
+      .email-button {
+        display: block !important;
+        width: 100% !important;
+      }
+      
+      /* Stack all columns on mobile */
+      td[class="gjs-cell"], div[class="gjs-cell"] {
+        width: 100% !important;
+        display: block !important;
+      }
+    }
   `;
   
   document.head.appendChild(styleEl);

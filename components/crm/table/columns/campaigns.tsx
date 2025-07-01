@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ColumnDef, Row } from '@tanstack/react-table'
 // import { CampaignData, campaigns } from '../data'
@@ -66,6 +66,14 @@ export default function CampaignsPage() {
       setSelectedCampaigns(emailCampaigns)
     }
   }
+
+  useEffect(() => {
+    crmDispatch({
+      type: 'SET_PAGE_TYPE',
+      payload: 'campaigns'
+    })
+  
+  }, [])
 
   const isSelected = (id: number | string) =>
     selectedCampaigns.some(campaign => campaign?.id === id)
@@ -146,11 +154,15 @@ export default function CampaignsPage() {
       enableSorting: true,
       cell: ({ row }: { row: Row<EmailCampaignData> }) => {
         /* eslint-disable @typescript-eslint/no-explicit-any */
-        const deliveredCount = Array.isArray(row.original.event_logs) ? row.original.event_logs.filter((log: any) => log.eventType === 'delivered').length : 0;
+        const deliveredCount = Array.isArray(row.original.event_logs)
+          ? row.original.event_logs.filter(
+              (log: any) => log.eventType === 'delivered'
+            ).length
+          : 0
         return (
           <span key={row.original?.event_logs} className='text-xs'>
-            { deliveredCount || 'N/A'}
-          </span> 
+            {deliveredCount || 'N/A'}
+          </span>
         )
       }
     },
@@ -160,11 +172,15 @@ export default function CampaignsPage() {
       enableSorting: true,
       cell: ({ row }: { row: Row<EmailCampaignData> }) => {
         /* eslint-disable @typescript-eslint/no-explicit-any */
-        const uniqueOpenCount = Array.isArray(row.original.event_logs) ? row.original.event_logs.filter((log: any) => log.eventType === 'open').length : 0;
+        const uniqueOpenCount = Array.isArray(row.original.event_logs)
+          ? row.original.event_logs.filter(
+              (log: any) => log.eventType === 'open'
+            ).length
+          : 0
         return (
           <span key={row.original?.event_logs} className='text-xs'>
-            { uniqueOpenCount || 'N/A'}
-          </span> 
+            {uniqueOpenCount || 'N/A'}
+          </span>
         )
       }
     },

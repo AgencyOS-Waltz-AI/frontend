@@ -67,7 +67,7 @@ export const TableHeader = <T,>({
   onBulkDelete,
   tableType
 }: TableHeaderProps<T>) => {
-  const { crmDispatch } = useCRM()
+  const { crmDispatch, crmState } = useCRM()
   const { exportLeads, isExporting } = useLeads()
 
   const [columnSearchTerm, setColumnSearchTerm] = useState('')
@@ -156,8 +156,7 @@ export const TableHeader = <T,>({
         setIsLoadingCustomFields(false)
       }
     }
-
-    fetchCustomFields()
+    if (tableType !== 'tags') fetchCustomFields()
   }, [toggleColumnVisibility, crmDispatch])
 
   const handleToggleColumn = (columnKey: string) => {

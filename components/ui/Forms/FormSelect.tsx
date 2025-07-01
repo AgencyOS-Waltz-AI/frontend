@@ -10,7 +10,12 @@ import { LucideIcon } from 'lucide-react'
 export interface IFormSelectProps {
   id: string
   label?: string
-  options: { value: string; text: string; icon?: LucideIcon; isIntermediate?: boolean }[]
+  options: {
+    value: string
+    text: string
+    icon?: LucideIcon
+    isIntermediate?: boolean
+  }[]
   wrapperClassName?: string
   dropdownClassName?: string
   className?: string
@@ -23,7 +28,11 @@ export interface IFormSelectProps {
   isMulti?: boolean
   errorWrapperClassName?: string
   selectionStyle?: 'default' | 'checkbox' | 'radio' | 'chip'
-  renderSelectedValue?: (option: { value: string; text: string; icon?: LucideIcon }) => React.ReactNode
+  renderSelectedValue?: (option: {
+    value: string
+    text: string
+    icon?: LucideIcon
+  }) => React.ReactNode
 }
 
 const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
@@ -91,7 +100,12 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
     }
 
     const renderSelectionIndicator = (
-      option: { value: string; text: string; icon?: LucideIcon; isIntermediate?: boolean },
+      option: {
+        value: string
+        text: string
+        icon?: LucideIcon
+        isIntermediate?: boolean
+      },
       fieldValue: string | string[]
     ) => {
       const isSelected = Array.isArray(fieldValue)
@@ -105,10 +119,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
               'gap-3',
               'bg-gray-50',
               'focus:outline-none focus:ring-2 focus:ring-primary-700/20',
-              !isSelected && [
-                'hover:bg-gray-50',
-                'focus:border-primary-700'
-              ],
+              !isSelected && ['hover:bg-gray-50', 'focus:border-primary-700'],
               isSelected && [
                 'border-2 border-primary-500 bg-primary-500',
                 'hover:border-primary-400',
@@ -118,13 +129,12 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
             )}
             tabIndex={0}
           >
-            {isSelected && (
-              option.isIntermediate ? (
+            {isSelected &&
+              (option.isIntermediate ? (
                 <Minus className='h-3 w-3 text-white' />
               ) : (
                 <Check className='h-3 w-3 text-white' />
-              )
-            )}
+              ))}
           </div>
         )
       }
@@ -137,10 +147,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                 'gap-3',
                 'bg-gray-50',
                 'focus:outline-none focus:ring-2 focus:ring-primary-700/20',
-                !isSelected && [
-                  'hover:bg-gray-50',
-                  'focus:border-primary-700'
-                ],
+                !isSelected && ['hover:bg-gray-50', 'focus:border-primary-700'],
                 isSelected && [
                   'border-2 border-primary-500 bg-primary-500',
                   'hover:border-primary-400',
@@ -235,11 +242,14 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                       isPlaceholder && 'text-neutral-500'
                     )}
                   >
-                    {renderSelectedValue ? (
-                      renderSelectedValue(options.find(opt => opt.value === value) || { value: '', text: '' })
-                    ) : (
-                      getDisplayValue(value, options)
-                    )}
+                    {renderSelectedValue
+                      ? renderSelectedValue(
+                          options.find(opt => opt.value === value) || {
+                            value: '',
+                            text: ''
+                          }
+                        )
+                      : getDisplayValue(value, options)}
                   </span>
                 )}
                 <ChevronDown
@@ -279,7 +289,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                       >
                         {renderSelectionIndicator(option, value)}
                         {option.icon && (
-                          <option.icon className="h-4 w-4 text-gray-500" />
+                          <option.icon className='h-4 w-4 text-gray-500' />
                         )}
                         <span
                           className={cn('pl-2', isSelected && 'text-[#5C6167]')}

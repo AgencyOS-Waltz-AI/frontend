@@ -72,6 +72,23 @@ const raleway = Raleway({ subsets: ['latin'] })
 //   { label: '2:3', w: 45, h: 30 }
 // ]
 
+interface Message {
+  text: string
+  sender: 'bot' | 'user'
+  images?: Array<{
+    url: string
+    prompt?: string
+    aspect_ratio?: string
+    output_quality?: number
+    actionButton?: {
+      text: string
+      onClick: () => void
+    }
+  }>
+  imageGenerated?: boolean
+  imageEdit?: boolean
+}
+
 interface TextObjectData {
   text: string
   [key: string]: string | number | boolean | object
@@ -145,6 +162,13 @@ interface LoadingState {
 
 function GenerateImageComponent() {
   const searchParams = useSearchParams()
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      text: "Hi, I'm Walter! I'm here to help you create your cool images. Just let me know what kind of image you'd like to create, and I'll get started for you!",
+      sender: 'bot'
+    }
+  ])
+  const [isTyping, setIsTyping] = useState(false)
   const { creditsSummary, fetchCreditsSummary } = useCredits();
   // const router = useRouter()
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -1681,9 +1705,15 @@ function GenerateImageComponent() {
         }
         img.onerror = () => reject(new Error('Failed to load modified image'))
       })
+      await sendBotMessage(
+        'Retouching completed! Your image has been updated.'
+      )
       return base64Data as string
     } catch (error) {
       console.error('Error replacing text:', error)
+      await sendBotMessage(
+        'Sorry, I encountered an error while retouching the image. Please try again.'
+      )
     } finally {
       setIsGenerating(false)
       setIsCanvasLoading(false)
@@ -2160,6 +2190,10 @@ function GenerateImageComponent() {
     try {
       setIsGenerating(true)
       setIsCanvasLoading(true)
+      const currentPrompt = prompt
+      setPrompt('')
+      setMessages(prev => [...prev, { text: currentPrompt, sender: 'user' }])
+      await sendBotMessage('Retouching the selected area...')
       await applyAIReplace(submittedPrompt)
     } catch (error) {
       console.error('Error during retouch submission:', error)
@@ -2183,6 +2217,42 @@ function GenerateImageComponent() {
     setCanvasHasImage(false)
     setIsEditOpen(false)
     setIsEditOpenMobile(false)
+  }
+
+  const sendBotMessage = async (
+    text: string,
+    options: {
+      images?: Array<{
+        url: string
+        prompt?: string
+        aspect_ratio?: string
+        output_quality?: number
+      }>
+      imageGenerated?: boolean
+    } = {}
+  ) => {
+    setIsTyping(true)
+
+    // Simulate typing delay for natural feel
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    // setMessages(prev => [...prev, { text, sender: 'bot', ...options }])
+
+    setMessages(prev => {
+      const newMessages = [
+        ...prev,
+        {
+          text,
+          sender: 'bot' as const,
+          ...options
+        }
+      ]
+      if (options.images && options.images.length > 0) {
+        setLatestImageMessageIndex(newMessages.length - 1)
+      }
+      return newMessages
+    })
+    setIsTyping(false)
   }
 
   return (
@@ -2248,6 +2318,10 @@ function GenerateImageComponent() {
           closeAllOverlays={closeAllOverlays}
           isEditOpenMobileView={isEditOpenMobile}
           isMobile={isMobile}
+          messages={messages}
+          setMessages={setMessages}
+          sendBotMessage={sendBotMessage}
+          isTyping={isTyping}
         />
         <div>
           {isCropMode && (
