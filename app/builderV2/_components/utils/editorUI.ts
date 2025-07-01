@@ -215,6 +215,26 @@ export async function setupDropdownMenu(
   const pagesData = extendedEditor.allPages?.data || allPages?.data || []
   const items: (PageData | { pageName: string })[] = [...pagesData]
   items.push({ pageName: 'Create new Page' })
+
+  const homePage = pagesData.find(
+    p =>
+      p.pageName.toLowerCase() === 'home' ||
+      p.pageName.toLowerCase() === 'index.html'
+  )
+  let isHomePageEmpty = false
+  if (homePage && homePage.contentJson) {
+    try {
+      const content =
+        typeof homePage.contentJson === 'string'
+          ? JSON.parse(homePage.contentJson)
+          : homePage.contentJson
+      const components = content?.pages?.[0]?.frames?.[0]?.component?.components
+      isHomePageEmpty = !Array.isArray(components) || components.length === 0
+    } catch {
+      isHomePageEmpty = true
+    }
+  }
+
   console.log('========== allPages?.data =======', pagesData)
   // Initialize selected page
   if (!extendedEditor.selectedDropdownPage) {
@@ -566,6 +586,16 @@ export async function setupDropdownMenu(
           }
 
           itemEl.addEventListener('click', async e => {
+            if (item.pageName === 'Create new Page' && isHomePageEmpty) {
+              e.preventDefault()
+              e.stopPropagation()
+              toast?.({
+                variant: 'destructive',
+                description: 'Cannot create a custom page: Home page is empty.',
+                duration: 3000
+              })
+              return
+            }
             if (item.pageName === 'Create new Page') {
               e.preventDefault()
               e.stopPropagation()
