@@ -66,7 +66,13 @@ export const useLeads = () => {
   const [leads, setLeads] = useState<Lead[]>([])
 
   const [currentPage, setCurrentPage] = useState<number>(1)
-  const [pageSize, setPageSize] = useState<number>(5)
+  const [pageSize, setPageSize] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = sessionStorage.getItem('crmPageSize')
+      return stored ? parseInt(stored) : 5
+    }
+    return 5
+  })
   const [totalPages, setTotalPages] = useState<number>(1)
   const [searchCurrentPage, setSearchCurrentPage] = useState<number>(1)
   const [isPaginationClicked, setIsPaginationClicked] = useState<boolean>(false)
@@ -336,7 +342,7 @@ export const useLeads = () => {
 
   useEffect(() => {
     if (crmState?.pageType !== 'leads') return
-    
+
     if (
       crmState?.leadsPaginationMeta.page !== currentPage ||
       crmState?.leadsPaginationMeta.pageSize !== pageSize
@@ -362,7 +368,7 @@ export const useLeads = () => {
   useEffect(() => {
     if (debouncedSearchTerm === '') {
       setIsLoading(true)
-      fetchLeads();
+      fetchLeads()
       setSearchLoading(false)
       setSearchLeadsResult([])
     }

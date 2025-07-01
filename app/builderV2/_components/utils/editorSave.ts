@@ -5,6 +5,7 @@ import type { Editor, ProjectData } from 'grapesjs';
 import { saveLandingPage } from '@/lib/landing-service';
 import { getPageDataById } from '@/lib/pages-service';
 import { toast } from '@/hooks/use-toast';
+import { getCompleteProjectData } from './getCompleteProjectData';
 
 // Global loader utility
 const GjsLoader = {
@@ -224,11 +225,13 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     }
     
     try {
-      const projectData = editor.getProjectData();
-      console.log('===  currentPageId ====',currentPageId,projectData)
-      await saveLandingPage(landingPageId, currentPageId, projectData);
-      needsSave = false;
-      lastSaveTime = Date.now();
+      const projectData = getCompleteProjectData(editor);
+      if (projectData) {
+        console.log('===  currentPageId ====', currentPageId, projectData);
+        await saveLandingPage(landingPageId, currentPageId, projectData);
+        needsSave = false;
+        lastSaveTime = Date.now();
+      }
     } catch (error) {
       console.error('Save error:', error);
     } finally {

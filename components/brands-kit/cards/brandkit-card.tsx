@@ -29,6 +29,7 @@ interface BrandKitCardProps {
   onEdit?: (id: string, newName: string) => void
   onDelete?: (id: string) => void
   brandKitList: BrandKit[]
+  handleDeleteBrandKit: (id: string) => void
 }
 
 export default function BrandKitCard({
@@ -37,13 +38,13 @@ export default function BrandKitCard({
   styleAssets,
   colors,
   onEdit,
-  brandKitList
+  brandKitList,
+  handleDeleteBrandKit,
 }: BrandKitCardProps) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  const [isRenameModalOpen, setIsRenameModalOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  const { handleDeleteBrandKit } = useBrandKits()
   const { toast } = useToast()
 
   // Use styleAssets.brandName if it exists, otherwise use the original name
@@ -53,8 +54,8 @@ export default function BrandKitCard({
     setIsDeleteModalOpen(true)
   }
 
-  const handleEditClick = () => {
-    setIsEditModalOpen(true)
+  const handleRenameClick = () => {
+    setIsRenameModalOpen(true)
   }
 
   const handleDeleteConfirm = async () => {
@@ -75,7 +76,7 @@ export default function BrandKitCard({
     }
   }
 
-  const handleEditSubmit = async (newName: string) => {
+  const handleRenameSubmit = async (newName: string) => {
     try {
       const nameExists = checkIfBrandRepoNameAlreadyExist(newName, brandKitList)
       if (nameExists) {
@@ -86,7 +87,7 @@ export default function BrandKitCard({
             'Brand repo with this name aleady exist. please try with another name',
           variant: 'destructive'
         })
-        setIsEditModalOpen(false)
+        setIsRenameModalOpen(false)
         return
       }
       const result = await updateBrandRepositoryName(id, newName)
@@ -127,12 +128,12 @@ export default function BrandKitCard({
                   <Link href={`/brand-kits/${id}`}>
                     <DropdownMenuItem>
                       <ExternalLink className='mr-2 h-4 w-4' />
-                      View
+                      View/Edit
                     </DropdownMenuItem>
                   </Link>
-                  <DropdownMenuItem onClick={handleEditClick}>
+                  <DropdownMenuItem onClick={handleRenameClick}>
                     <Edit className='mr-2 h-4 w-4' />
-                    Edit
+                    Rename
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className='text-red-500 focus:text-red-500'
@@ -191,10 +192,10 @@ export default function BrandKitCard({
         />
       )}
 
-      {isEditModalOpen && (
+      {isRenameModalOpen && (
         <CreateBrandkitModal
-          onClose={() => setIsEditModalOpen(false)}
-          handleSubmit={handleEditSubmit}
+          onClose={() => setIsRenameModalOpen(false)}
+          handleSubmit={handleRenameSubmit}
           mode='edit'
           initialValue={displayName}
           brandId={id}

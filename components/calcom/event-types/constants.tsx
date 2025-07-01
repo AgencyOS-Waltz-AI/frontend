@@ -1,4 +1,8 @@
+import { useCal } from '@/components/calcom/UnifiedCalProvider'
+import CalendarIcon from '@/components/icons/CalendarIcon'
+import Clock3 from '@/components/icons/Clock3'
 import Button from '@/components/ui/Button'
+import { toast } from '@/hooks/use-toast'
 import {
   ExternalLink,
   Link as LinkIcon,
@@ -6,13 +10,7 @@ import {
   Phone,
   Users
 } from 'lucide-react'
-import { useCal } from '@/components/calcom/UnifiedCalProvider'
 import React from 'react'
-import GoogleMeetIcon from '@/components/icons/GoogleMeetIcon'
-import ZoomVideoIcon from '@/components/icons/ZoomVideoIcon'
-import Clock3 from '@/components/icons/Clock3'
-import CalendarIcon from '@/components/icons/CalendarIcon'
-import { toast } from '@/hooks/use-toast'
 
 export const PreviewButton: React.FC<{
   slug: string

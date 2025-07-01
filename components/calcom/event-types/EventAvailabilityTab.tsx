@@ -6,9 +6,6 @@ import {
 } from '@/components/calcom/types/availability'
 import { IEventType } from '@/components/calcom/types/event'
 import { useCal } from '@/components/calcom/UnifiedCalProvider'
-import { handleApiError } from '@/utils/utils'
-import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
-import { formatTime24to12 } from '../utils/formatTime24to12'
 import {
   Select,
   SelectContent,
@@ -16,12 +13,15 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { handleApiError } from '@/utils/utils'
+import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
+import { formatTime24to12 } from '../utils/formatTime24to12'
 
-import { Loading } from '../ui/loading'
-import { DAY_NAMES } from '../availability/constants'
+import Label from '@/components/ui/Label'
 import { toast } from '@/hooks/use-toast'
 import { calcomApi } from '../api/client'
-import Label from '@/components/ui/Label'
+import { DAY_NAMES } from '../availability/constants'
+import { Loading } from '../ui/loading'
 
 interface EventAvailabilityTabProps {
   singleEvent: IEventType | null
@@ -59,7 +59,10 @@ const EventAvailabilityTab = forwardRef<
       try {
         await calcomApi.updateEventTypeAPI(eventTypeId, singleEvent)
         updateEventType(eventTypeId, singleEvent)
-        toast({ variant: 'success', title: 'Availability updated successfully' })
+        toast({
+          variant: 'success',
+          title: 'Availability updated successfully'
+        })
       } catch (error) {
         handleApiError(error, 'Failed to update availability')
         toast({

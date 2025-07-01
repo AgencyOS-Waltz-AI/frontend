@@ -1,7 +1,12 @@
-import React, { useState } from 'react'
+import { LOCATION_GROUPED_OPTIONS } from '@/components/calcom/event-types/constants'
 import Button from '@/components/ui/Button'
+import Input from '@/components/ui/Input'
+import Label from '@/components/ui/Label'
+import { Check, ChevronDown } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IEditLocationModalProps } from '../types/booking'
-import { LOCATIONS } from './constant'
+import { ILocationOption } from '../types/event'
+import { useCal } from '../UnifiedCalProvider'
 
 const EditLocationModal = ({
   open,
@@ -9,9 +14,106 @@ const EditLocationModal = ({
   onClose,
   onSubmit
 }: IEditLocationModalProps) => {
-  const [selected, setSelected] = useState('')
-  const [dropdown, setDropdown] = useState(false)
+  const { isModalLoading } = useCal()
+  const [selectedLocation, setSelectedLocation] = useState<string>('')
+  const [dropdownOpen, setDropdownOpen] = useState<boolean>(false)
+  const [address, setAddress] = useState<string>('')
+  const [phone, setPhone] = useState<string>('')
+  const [customLocation, setCustomLocation] = useState<string>('')
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  const selectedOption = useMemo(() => {
+    for (const group of LOCATION_GROUPED_OPTIONS) {
+      const option = group.options.find(opt => opt.type === selectedLocation)
+      if (option) return option
+    }
+    return undefined
+  }, [selectedLocation])
+
+  const handleLocationSelect = useCallback(
+    (loc: ILocationOption) => {
+      setSelectedLocation(loc.type)
+      setDropdownOpen(false)
+      setAddress('')
+      setPhone('')
+      setCustomLocation('')
+    },
+    [
+      setSelectedLocation,
+      setDropdownOpen,
+      setAddress,
+      setPhone,
+      setCustomLocation
+    ]
+  )
+
+  // Phone number formatting handler
+  const handlePhoneChange = useCallback(
+    (value: string) => {
+      let formatted = value
+      if (formatted.startsWith('+')) {
+        formatted = '+' + formatted.slice(1).replace(/[^\d]/g, '')
+      } else {
+        formatted = formatted.replace(/[^\d]/g, '')
+      }
+      setPhone(formatted)
+    },
+    [setPhone]
+  )
+
+  const handleSubmit = async () => {
+    if (!selectedLocation) return
+
+    let locationValue = ''
+    switch (selectedLocation) {
+      case 'attendeeInPerson':
+        locationValue = address
+        break
+      case 'phone':
+        locationValue = phone
+        break
+      case 'somewhereElse':
+        locationValue = customLocation
+        break
+      default:
+        locationValue = selectedLocation
+        break
+    }
+
+    try {
+      const success = await onSubmit(locationValue)
+      if (success) {
+        onClose()
+      }
+    } catch (error) {
+      console.error('Error updating location:', error)
+    }
+  }
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  useEffect(() => {
+    if (!open) {
+      setSelectedLocation('')
+      setAddress('')
+      setPhone('')
+      setCustomLocation('')
+    }
+  }, [open])
+
   if (!open) return null
+
   return (
     <div className='fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-12'>
       <div className='relative w-[480px] max-w-lg rounded-2xl bg-white p-6 shadow-xl'>
@@ -26,72 +128,118 @@ const EditLocationModal = ({
         <div className='mb-1 text-lg font-semibold'>Edit location</div>
         <div className='mb-1 mt-4 text-xs text-gray-400'>CURRENT LOCATION</div>
         <div className='mb-4 text-base font-medium'>{currentLocation}</div>
-        <div className='relative mb-6'>
-          <Button
-            variant='clear'
-            size='icon'
-            type='button'
-            className={`flex w-full items-center justify-between rounded-xl border-2 px-3 text-left text-base ${dropdown ? 'border-orange-400' : 'border-gray-200'} focus:border-orange-500`}
-            onClick={() => setDropdown(v => !v)}
+        <div className='relative mb-6' ref={dropdownRef}>
+          <div
+            className='flex w-full cursor-pointer items-center rounded-md border border-gray-300 bg-white p-3'
+            onClick={() => setDropdownOpen(v => !v)}
           >
-            <span className='flex items-center'>
-              {selected
-                ? LOCATIONS.find(l => l.value === selected)?.icon
-                : null}
-              {selected
-                ? LOCATIONS.find(l => l.value === selected)?.label
-                : 'Select'}
-            </span>
-            <svg
-              className='ml-2 h-4 w-4 text-gray-400'
-              fill='none'
-              stroke='currentColor'
-              strokeWidth='2'
-              viewBox='0 0 24 24'
-            >
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                d='M19 9l-7 7-7-7'
-              />
-            </svg>
-          </Button>
-          {dropdown && (
-            <div className='absolute left-0 right-0 z-10 mt-1 rounded-xl border border-gray-200 bg-white shadow'>
-              {LOCATIONS.map(loc => (
-                <div
-                  key={loc.value}
-                  className='flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100'
-                  onClick={() => {
-                    setSelected(loc.value)
-                    setDropdown(false)
-                  }}
-                >
-                  {loc.icon}
-                  <span>{loc.label}</span>
+            {selectedOption ? (
+              <span className='flex items-center'>
+                {selectedOption.icon}
+                {selectedOption.text}
+              </span>
+            ) : (
+              <span className='text-neutral-500'>Select a location</span>
+            )}
+            <ChevronDown className='ml-auto h-4 w-4' />
+          </div>
+          {dropdownOpen && (
+            <div className='absolute z-10 mt-1 max-h-[300px] w-full overflow-y-auto rounded-md border border-gray-300 bg-white shadow-lg'>
+              {LOCATION_GROUPED_OPTIONS.map(group => (
+                <div key={group.group}>
+                  <div className='px-3 pb-1 pt-3 text-xs font-semibold uppercase text-gray-500'>
+                    {group.group}
+                  </div>
+                  {group.options.map(option => (
+                    <div
+                      key={option.type}
+                      className={`flex cursor-pointer items-center gap-2 p-3 hover:bg-[#EAF0FF] ${selectedLocation === option.type ? 'bg-[#EAF0FF]' : ''}`}
+                      onClick={() => handleLocationSelect(option)}
+                    >
+                      {option.icon}
+                      <span
+                        className={
+                          selectedLocation === option.type
+                            ? 'text-[#2E6CFF]'
+                            : ''
+                        }
+                      >
+                        {option.text}
+                      </span>
+                      {selectedLocation === option.type && (
+                        <Check className='ml-auto h-4 w-4 text-[#2E6CFF]' />
+                      )}
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
           )}
         </div>
+        {/* Conditional fields */}
+        {selectedLocation === 'attendeeInPerson' && (
+          <div className='mb-4'>
+            <Label text='Address' className='mb-1 block' />
+            <Input
+              name='address'
+              id='address'
+              type='text'
+              value={address}
+              onChange={value => setAddress(value)}
+              className='w-full rounded border px-3 py-2 text-base'
+              placeholder='Enter address'
+            />
+          </div>
+        )}
+        {selectedLocation === 'phone' && (
+          <div className='mb-4'>
+            <Label text='Phone Number' className='mb-1 block' />
+            <Input
+              name='phone'
+              id='phone'
+              type='text'
+              value={phone}
+              onChange={handlePhoneChange}
+              className='w-full rounded border px-3 py-2 text-base'
+              placeholder='Enter phone number'
+            />
+          </div>
+        )}
+        {selectedLocation === 'somewhereElse' && (
+          <div className='mb-4'>
+            <Label text='Location' className='mb-1 block' />
+            <Input
+              name='customLocation'
+              id='customLocation'
+              type='text'
+              value={customLocation}
+              onChange={value => setCustomLocation(value)}
+              className='w-full rounded border px-3 py-2 text-base'
+              placeholder='Any location'
+            />
+          </div>
+        )}
         <div className='mt-6 flex items-center justify-end gap-4'>
           <Button
             type='button'
             variant='clear'
             className='font-medium'
             onClick={onClose}
+            disabled={isModalLoading}
           >
             Cancel
           </Button>
           <Button
             type='button'
-            className='rounded-full bg-orange-500 px-6 py-2 font-semibold text-white'
-            onClick={() => {
-              if (selected) {
-                onSubmit(selected)
-                onClose()
-              }
-            }}
+            className='rounded-full bg-orange-500 px-6 py-2 font-semibold text-white hover:bg-orange-500'
+            onClick={handleSubmit}
+            disabled={
+              !selectedLocation ||
+              (selectedLocation === 'attendeeInPerson' && !address) ||
+              (selectedLocation === 'phone' && !phone) ||
+              (selectedLocation === 'somewhereElse' && !customLocation) ||
+              isModalLoading
+            }
           >
             Update
           </Button>

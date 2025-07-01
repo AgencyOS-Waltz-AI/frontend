@@ -103,6 +103,23 @@ const aspectRatioOptions = [
   { label: 'Image Ratio 3:4', value: '3:4' },
   { label: 'Image Ratio 2:3', value: '2:3' }
 ];
+
+const getTotalCost = (activeTab: string, promptInputOptions: PromptInputOptions) => {
+  let imagesCount = 1;
+  let quality = 'Super';
+  if (activeTab === 'image') {
+    quality = promptInputOptions.quality;
+    imagesCount = parseInt(promptInputOptions.imagesCount, 10);
+  } else if (activeTab === 'social') {
+    quality = promptInputOptions.quality;
+    imagesCount = parseInt(promptInputOptions.imagesCount, 10);
+  }
+  const costPerImage = quality === 'Ultra'
+    ? CREDIT_COSTS[Feature.IMAGE_GENERATION_ULTRA]
+    : CREDIT_COSTS[Feature.IMAGE_GENERATION_SUPER];
+  return costPerImage * imagesCount;
+}
+
 export default function PromptInput({
   value,
   onChange,
@@ -165,26 +182,8 @@ export default function PromptInput({
   
 
   const isAIDisabled = !creditsSummary || creditsSummary.remaining === 0
-  const isButtonDisabled = !value.trim() || isAIDisabled
-
-  
-  const getTotalCost = (activeTab: string, promptInputOptions: PromptInputOptions) => {
-    let imagesCount = 1;
-    let quality = 'Super';
-    if (activeTab === 'image') {
-      quality = promptInputOptions.quality;
-      imagesCount = parseInt(promptInputOptions.imagesCount, 10);
-    } else if (activeTab === 'social') {
-      quality = promptInputOptions.quality;
-      imagesCount = parseInt(promptInputOptions.imagesCount, 10);
-    }
-    const costPerImage = quality === 'Ultra'
-      ? CREDIT_COSTS[Feature.IMAGE_GENERATION_ULTRA]
-      : CREDIT_COSTS[Feature.IMAGE_GENERATION_SUPER];
-    return costPerImage * imagesCount;
-  }
-
-
+  const totalCost = getTotalCost(activeTab, promptInputOptions);
+  const isButtonDisabled = !value.trim() || isAIDisabled || (creditsSummary && creditsSummary.remaining < totalCost);
 
   return (
     <div className='mx-auto w-full'>
@@ -261,7 +260,7 @@ export default function PromptInput({
                       )}
                       {!isMobile && (
                         <span>
-                          {getTotalCost(activeTab, promptInputOptions)}
+                          {totalCost}
                         </span>
                       )}
                     </>
@@ -272,7 +271,7 @@ export default function PromptInput({
                     side='bottom'
                     className='rounded-md border-none text-sm font-normal shadow-lg'
                   >
-                    Generating uses 1 Walter credit
+                    {`Generating uses ${totalCost} Walter credit${totalCost > 1 ? 's' : ''}. You have ${creditsSummary?.remaining ?? 0} left.`}
                   </TooltipContent>
                 )}
               </Tooltip>
@@ -318,7 +317,7 @@ export default function PromptInput({
                       fill='none'
                     >
                       <path
-                        d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z'
+                        d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8.70711 8L4.35355 3.64645Z'
                         fill='white'
                       />
                     </svg>
@@ -415,7 +414,7 @@ export default function PromptInput({
                       fill='none'
                     >
                       <path
-                        d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z'
+                        d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8.70711 8L4.35355 3.64645Z'
                         fill='white'
                       />
                     </svg>

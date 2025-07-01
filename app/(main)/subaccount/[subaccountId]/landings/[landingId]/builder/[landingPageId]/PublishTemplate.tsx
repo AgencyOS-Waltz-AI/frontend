@@ -326,11 +326,10 @@ export default function PublishTemplate({
 
   const handleCopyPage = async () => {
     try {
-      const pageValue = subPath.trim().toLowerCase()
+      const pageValue = siteName.trim().toLowerCase()
       const domainValue = subDomain.trim()
 
       const latestPagePath = currentPageRef.current?.pagePath || pageValue
-      console.log('lastestPagePath', latestPagePath)
       setSubPath(pageValue ?? latestPagePath)
 
       // Check both inputs

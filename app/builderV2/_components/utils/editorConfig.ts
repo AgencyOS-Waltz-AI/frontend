@@ -30,6 +30,10 @@ import videoPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landin
 import rulersPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/RulersPlugin'
 import StyleBgPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/StyleBgPlugin'
 import ListItemPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/ListItemPlugin'
+import { initializeFunnelTracking } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FunnelTrackingSystem';
+import GrapejsDropers from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/GrapejsDropers'
+import { setupWindowEvents, addThemeToggleComponents } from './windowEvent';
+
 
 /**
  * Update section positions and ensure all sections have required attributes
@@ -133,7 +137,7 @@ export async function initializeEditor(
       editor => animationPlugin(editor),
       editor => new WhoopGoBlockManager(editor),
       editor => new CalendarButtonPlugin(editor),
-      plugin,
+      // plugin,
       parserPostCSS,
       flexboxPlugin,
       plugin, // Tailwind plugin
@@ -229,6 +233,29 @@ export async function initializeEditor(
       stepsBeforeSave: 1
     },
   })
+
+  const windowEvents = setupWindowEvents(editor);
+  windowEvents.attach();
+
+  initializeFunnelTracking(editor, {
+    autoAssignIds: true,
+    warnOnMissingIds: true,
+    trackableTypes: [
+      'button',
+      'link-button',
+      'social-button',
+      'modal-button',
+      'accordion-button',
+      'input',
+      'form',
+      'custom-form',
+      'link'
+    ]
+  })
+
+  GrapejsDropers(editor)
+
+  addThemeToggleComponents(editor);
 
   if (typeof openSignupModal === 'function') {
     editor.Commands.add('ai-edit-command', {

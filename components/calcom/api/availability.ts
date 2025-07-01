@@ -1,7 +1,7 @@
-import { ISchedule, IScheduleDeleteResponse } from '../types/availability'
-import { IApiResponse } from './api.types'
-import { calcomHeaders } from './api.constant'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
+import { ISchedule, IScheduleDeleteResponse } from '../types/availability'
+import { calcomHeaders } from './api.constant'
+import { IApiResponse } from './api.types'
 
 export const availabilityApi = {
   getSchedules: async (): Promise<IApiResponse<ISchedule[]>> => {

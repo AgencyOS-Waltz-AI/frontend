@@ -237,7 +237,7 @@ export default function SignupModal({
           {password && <PasswordValidation password={password} />}
         </div>
 
-        {/* <FormSelect
+        <FormSelect
           id='signup-form-data-storage'
           options={dataStorageLocationOptions}
           label='Data storage Location'
@@ -260,7 +260,7 @@ export default function SignupModal({
 
         {errors.root?.message && (
           <div className='mt-3 text-sm text-red-500'>{errors.root.message}</div>
-        )} */}
+        )}
         {/* <p className='mb-5 mt-3 text-sm'>
         Password must contain at least 8 characters, including a number and a
         special character
