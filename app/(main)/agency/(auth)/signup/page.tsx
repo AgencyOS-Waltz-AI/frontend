@@ -10,7 +10,7 @@ import Title from '@/components/ui/Title'
 import { useEffect, useState } from 'react'
 import { FieldValues } from 'react-hook-form'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { getOneItem } from '@/lib/dexie'
+import { getOneItem, deleteItem } from '@/lib/dexie'
 
 export default function Signup() {
   const [step, setStep] = useState<number>(1) // Always start with 1 for SSR compatibility
@@ -56,7 +56,8 @@ export default function Signup() {
           return
         }
       } catch (error) {
-        // console.error('Error parsing user data:', error)
+        deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+        deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
       }
     }
 
@@ -282,6 +283,8 @@ export default function Signup() {
       }
     } catch (error) {
       // console.error('Error in company form submission:', error)
+      deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+      deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
       setStep(1)
     }
   }
