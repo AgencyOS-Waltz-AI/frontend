@@ -28,8 +28,8 @@ const authApiClient = axios.create({
 
 // Keep the original apiClient for other endpoints
 import { ENV } from '@/config/env'
-import { clearApiClients, getAxiosApiClientByUser } from './axiosInstance'
 import { STORAGE_KEYS } from '@/constants/storage/keys'
+import { clearApiClients, getAxiosApiClientByUser } from './axiosInstance'
 
 export const signInWithEmail = async (payload: {
   email: string
@@ -74,14 +74,17 @@ export const signUp = async (formData: FormData) => {
 export const initialSignup = async (payload: {
   email: string
   password: string
-  agencyId?: string
   dataStorageLocation?: string
+  agencyId?: string
 }) => {
   try {
     // Create FormData to match FastAPI endpoint expectations
     const formData = new FormData()
     formData.append('email', payload.email)
     formData.append('password', payload.password)
+    if (payload.dataStorageLocation) {
+      formData.append('dataStorageLocation', payload.dataStorageLocation)
+    }
     if (payload.agencyId) {
       formData.append('agencyId', payload.agencyId)
     }
@@ -97,7 +100,7 @@ export const initialSignup = async (payload: {
       }
     })
     return response.data
-  } catch (error) {
+  } catch {
     // console.error('Initial sign-up failed:', error)
     // Return a structured error response instead of throwing
     return {
@@ -116,7 +119,7 @@ export const completeSignup = async (data: FormData) => {
       formDataObj[key] = value
     })
     // console.log('📡 Auth Service: FormData contents:', formDataObj)
-    
+
     const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/auth/complete-signup', data, {
       headers: {
@@ -135,12 +138,18 @@ export const completeSignup = async (data: FormData) => {
   }
 }
 
+export const removeUserRegionFromLocalStorage = () => {
+  localStorage.removeItem(STORAGE_KEYS.USER_REGION)
+}
+
 export const setUserRegionOnLocalStorage = async (region: string) => {
   localStorage.setItem(STORAGE_KEYS.USER_REGION, region)
 }
 
 export const getUserRegionFromLocalStorage = () => {
-  return localStorage.getItem(STORAGE_KEYS.USER_REGION)
+  return typeof localStorage !== 'undefined'
+    ? localStorage.getItem(STORAGE_KEYS.USER_REGION)
+    : null
 }
 
 export const getUserDataRegion = async (email: string) => {
@@ -171,7 +180,21 @@ export const getUserDataRegion = async (email: string) => {
 
 export const checkEmailStatus = async (email: string) => {
   try {
-    const apiClient = await getAxiosApiClientByUser()
+    // here is the logic to check email status during signup
+    // we will get region mapping from dynamodb, if the user exists, we will get the region, else we will get {error: "error message"}
+    const regionResponse = await axios.get(
+      `${ENV.AWS_EMAIL_REGION_MAPPER_URL}?email=${email}`
+    )
+
+    if (regionResponse?.data?.region) {
+      return {
+        success: false,
+        type: 'exists',
+        message: 'Email is already associated with an existing account'
+      }
+    }
+
+    const apiClient = await getAxiosApiClientByUser(email)
 
     const url = `/auth/check-email/${email}`
 

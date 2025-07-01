@@ -288,6 +288,8 @@ export default function SignupFormFirst({
         return
       }
 
+      setUserRegionOnLocalStorage(dataStorageLocation)
+
       if (!emailStatus.success) {
         if (emailStatus.type === 'exists') {
           setError('email', {
@@ -468,7 +470,7 @@ export default function SignupFormFirst({
           disabled={isLoading}
         />
 
-        {/* <FormSelect
+        <FormSelect
           id='signup-form-data-storage'
           options={dataStorageLocationOptions}
           label='Data storage Location'
@@ -493,7 +495,7 @@ export default function SignupFormFirst({
           <div className='mt-3 text-sm text-red-600'>
             {errors.dataStorageLocation?.message as string}
           </div>
-        )} */}
+        )}
 
         <div className='mt-2'>
           {password && (

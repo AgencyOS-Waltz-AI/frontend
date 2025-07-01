@@ -32,11 +32,19 @@ export const passwordSchema = z
     message: 'Password must contain at least one special character'
   })
 
+export const dataStorageLocationValues = dataStorageLocationOptions.map(
+  option => option.value
+) as [string, ...string[]]
+
 export const signupFormSchemaFirstStep = z
   .object({
     email: z.string().email({ message: 'Enter a valid email' }),
     password: passwordSchema,
-    confirmPassword: z.string()
+    confirmPassword: z.string(),
+
+    dataStorageLocation: z.enum(dataStorageLocationValues, {
+      errorMap: () => ({ message: 'Please select a data storage location' })
+    })
   })
   .refine(data => data.password === data.confirmPassword, {
     message: "Passwords don't match",
@@ -54,10 +62,6 @@ export const employeeValues = employeesOptions.map(option => option.value) as [
   string,
   ...string[]
 ]
-
-export const dataStorageLocationValues = dataStorageLocationOptions.map(
-  option => option.value
-) as [string, ...string[]]
 
 export const signupFormSchemaThirdStep = z.object({
   companyName: z
@@ -285,7 +289,7 @@ export const useSignupFormThirdStep = () => {
                 await supabase.auth.updateUser({
                   data: {
                     has_subscription: false,
-                    AgencyId: response.agencyId || null,
+                    AgencyId: response.agencyId || null
                   }
                 })
                 await supabase.auth.refreshSession()
