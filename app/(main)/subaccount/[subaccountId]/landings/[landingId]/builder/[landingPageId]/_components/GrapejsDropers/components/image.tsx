@@ -1,9 +1,8 @@
 import { Editor } from 'grapesjs'
 
-const dropImageComponent = (editorRef: React.RefObject<Editor | null>) => {
-  if (!editorRef.current) return
+const dropImageComponent = (editor: Editor) => {
+  if (!editor) return
 
-  const editor = editorRef.current
   const defaultTraits =
     editor.DomComponents.getType('image')?.model?.prototype?.defaults?.traits
 
