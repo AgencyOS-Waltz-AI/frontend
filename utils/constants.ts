@@ -146,7 +146,7 @@ export const sidebarLinks: ISidebarLink[] = [
   {
     title: 'CRM',
     path: 'crm/main',
-    id: uuid(),
+    id: 'crm-link',
     icon: AnalyticsIcon,
     iconOutlinedUrl: '/images/sidebar/chart-up-outlined.svg',
     iconFilledUrl: '/images/sidebar/chart-up-filled.svg',
@@ -971,7 +971,7 @@ export const selfServiceCards: Card[] = [
       'Brand Kits',
       'Analytics',
       'CRM / Lead Management'
-    ],
+    ]
   },
   // {
   //   title: 'Pro',
