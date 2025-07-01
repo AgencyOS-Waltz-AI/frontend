@@ -147,7 +147,9 @@ export const setUserRegionOnLocalStorage = async (region: string) => {
 }
 
 export const getUserRegionFromLocalStorage = () => {
-  return localStorage.getItem(STORAGE_KEYS.USER_REGION)
+  return typeof localStorage !== 'undefined'
+    ? localStorage.getItem(STORAGE_KEYS.USER_REGION)
+    : null
 }
 
 export const getUserDataRegion = async (email: string) => {

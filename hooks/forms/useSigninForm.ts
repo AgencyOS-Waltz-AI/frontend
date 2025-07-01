@@ -13,6 +13,7 @@ import {
 import { DEFAULT_LANDING_ID, DEFAULT_SUBACCOUNT_ID } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
 import { useSearchParams } from 'next/navigation'
+import { createClient } from '@/utils/supabase/client'
 
 export const signinFormSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email' }),
@@ -56,7 +57,6 @@ export const useSigninForm = () => {
 
         // Set Supabase session for proper authentication
         if (response.userInfo?.session) {
-          const { createClient } = await import('@/utils/supabase/client')
           const supabase = createClient()
           const session = response.userInfo.session
 
