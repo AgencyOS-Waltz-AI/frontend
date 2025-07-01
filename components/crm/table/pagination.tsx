@@ -62,6 +62,10 @@ export const Pagination = ({
     setVisibleCount?.(newPageSize)
     setIsSearchingInPopover?.(true)
 
+    if (tableType == 'leads') {
+      sessionStorage.setItem('crmPageSize', value)
+    }
+
     // Reset search state completely
     if (setSearchTerm) {
       setSearchTerm('') // Clear the search term
@@ -96,7 +100,7 @@ export const Pagination = ({
           <div className='hidden text-sm text-[#5C6167] md:block'>
             {displayTotal || visibleCount} Results
           </div>
-          <div className='flex relative items-center'>
+          <div className='relative flex items-center'>
             <span className='mr-2 text-sm font-semibold'>Show:</span>
             <Select
               defaultValue={pageSize?.toString() || '5'}
@@ -107,13 +111,13 @@ export const Pagination = ({
                 {/* <SelectValue placeholder='Page size' /> */}
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[1000]">
+              <SelectContent className='z-[1000]'>
                 {[5, 10, 15, 20, 25, 50, 100].map(value => (
                   <SelectItem
                     key={value}
                     value={value.toString()}
                     className='cursor-pointer hover:bg-[#FFCFC0] focus:bg-[#FFCFC0]'
-                    onMouseDown={(e) => e.stopPropagation()}
+                    onMouseDown={e => e.stopPropagation()}
                   >
                     {value}
                   </SelectItem>

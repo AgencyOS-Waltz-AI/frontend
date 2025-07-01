@@ -82,6 +82,9 @@ export const initialSignup = async (payload: {
     const formData = new FormData()
     formData.append('email', payload.email)
     formData.append('password', payload.password)
+    if (payload.dataStorageLocation) {
+      formData.append('dataStorageLocation', payload.dataStorageLocation)
+    }
     if (payload.agencyId) {
       formData.append('agencyId', payload.agencyId)
     }

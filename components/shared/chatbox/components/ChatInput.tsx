@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 
 interface ChatInputProps {
   onSend: (input: string) => Promise<void>;
@@ -17,11 +18,11 @@ export interface ToolInfo {
 }
 
 export const tools: ToolInfo[] = [
-  { title: 'Open Blocks', icon: '/images/builder-pages.svg', alt: 'Pages' },
+  { title: 'Open Blocks', icon: '/images/builder-pages.svg', alt: 'Open Blocks' },
   { title: 'Open Layer Manager', icon: '/images/builder-layers.svg', alt: 'Layers' },
   { title: 'Settings', icon: '/images/builder-settings.svg', alt: 'Settings' },
   { title: 'Open Style Manager', icon: '/images/builder-paint-brush.svg', alt: 'Edit' },
-  { title: 'AI Content', icon: '/images/builder-utm-AI.svg', alt: 'Add' }
+  { title: 'AI Content', icon: '/images/builder-utm-AI.svg', alt: 'AI Content' }
 ];
 
 export const ChatInput: React.FC<ChatInputProps> = ({ 
@@ -96,15 +97,23 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           />
           <div className="flex items-center justify-between mt-2">
             <div className="flex items-center">
-              {tools.map((tool, index) => (
-                <button 
-                  key={index}
-                  onClick={() => onToolClick?.(tool.title)}
-                  className={`text-gray-400 hover:text-white p-2 ${activeToolOverlay === tool.title ? 'text-white bg-[#3A3A3C] rounded' : ''}`}
-                >
-                  <img src={tool.icon} alt={tool.alt} width={24} height={24} />
-                </button>
-              ))}
+              <TooltipProvider>
+                {tools.map((tool, index) => (
+                  <Tooltip key={index}>
+                    <TooltipTrigger asChild>
+                      <button 
+                        onClick={() => onToolClick?.(tool.title)}
+                        className={`text-gray-400 hover:text-white p-1 ${activeToolOverlay === tool.title ? 'text-white bg-[#3A3A3C] rounded' : ''}`}
+                      >
+                        <img src={tool.icon} alt={tool.alt} width={24} height={24} />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">
+                      {tool.alt}
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
+              </TooltipProvider>
             </div>
             <div>
               <button

@@ -12,7 +12,11 @@ import utc from 'dayjs/plugin/utc'
 import { Globe, MapPin, User, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { calcomApi } from '../api/client'
-import { IApiBookingResponse, IBookingConfirmationFormPropsFixed, IFormData } from '../types/booking'
+import {
+  IApiBookingResponse,
+  IBookingConfirmationFormPropsFixed,
+  IFormData
+} from '../types/booking'
 import { IBookingField } from '../types/event'
 import { getLocationText } from '../utils/commonUtils'
 
@@ -247,7 +251,13 @@ const BookingConfirmationForm = ({
     }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }, [bookingFields, formData, validateEmail, booking.singleEvent?.locations, setErrors])
+  }, [
+    bookingFields,
+    formData,
+    validateEmail,
+    booking.singleEvent?.locations,
+    setErrors
+  ])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()

@@ -2109,7 +2109,7 @@ export default function GrapesEditor({
       //   }
       // })
 
-      GrapejsDropers(editorRef)
+      GrapejsDropers(editorRef.current)
 
       editorRef.current.DomComponents.addType('theme-toggle-saas', {
         isComponent: function (el) {

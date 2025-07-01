@@ -164,6 +164,7 @@ interface ChatGenerationProps {
   setMessages: (messages: Message[] | ((prev: Message[]) => Message[])) => void
   sendBotMessage: (text: string, options?: { images?: Array<{ url: string, prompt?: string, aspect_ratio?: string, output_quality?: number }>, imageGenerated?: boolean }) => Promise<void>
   isTyping: boolean
+  handleResizeClick: () => void
 }
 
 export default function ChatGeneration({
@@ -209,7 +210,8 @@ export default function ChatGeneration({
   messages,
   setMessages,
   sendBotMessage,
-  isTyping
+  isTyping,
+  // handleResizeClick,
 }: ChatGenerationProps) {
   // type Props = {
   //   onSelectResizeValue: (value: AspectRatio) => void,
@@ -306,6 +308,12 @@ export default function ChatGeneration({
   //   { id: 'super', label: 'Super', credits: '1 credit per image' },
   //   { id: 'ultra', label: 'Ultra', credits: '3 credit per image' }
   // ]
+
+  useEffect(() => {
+    if(isResizeOpen){
+      // handleResizeClick();
+    }
+  }, [isResizeOpen])
 
   useEffect(() => {
     if (selectedChatImage) {

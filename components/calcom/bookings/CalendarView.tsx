@@ -1,6 +1,5 @@
-import { Dayjs } from 'dayjs'
 import Button from '@/components/ui/Button'
-import dayjs from 'dayjs'
+import dayjs, { Dayjs } from 'dayjs'
 import { ICalendarViewProps } from '../types/booking'
 
 const CalendarView = ({
