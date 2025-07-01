@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 
-// Define public routes (No authentication required)
 const publicRoutes: string[] = [
   '/agency/signin',
   '/agency/signup',
@@ -22,23 +21,20 @@ const publicRoutes: string[] = [
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  //Redirect root `/` to `/agency/signin`
+  // Redirect root / to /agency/signin
   if (pathname === '/') {
     return NextResponse.redirect(new URL('/agency/signin', request.url))
   }
 
-  //Allow access to public routes without authentication
+  // Allow access to public routes without authentication
   const isPublic = publicRoutes.some(route =>
     new RegExp('^' + route.replace(/:[^/]+/g, '[^/]+') + '$').test(pathname)
-  );
-  if (isPublic) {
-    return NextResponse.next() // No auth check for public routes
-  }
+  )
+  if (isPublic) return NextResponse.next()
 
-  // Create response object for cookie management
+  // Create response and supabase client
   let response = NextResponse.next()
 
-  // Create Supabase client for middleware
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -57,13 +53,35 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  // Check authentication
   try {
-    const { data: { session }, error } = await supabase.auth.getSession()
+    const {
+      data: { session },
+      error
+    } = await supabase.auth.getSession()
 
-    // If no session and not a public route, redirect to sign-in
     if (!session) {
       return NextResponse.redirect(new URL('/agency/signin', request.url))
+    }
+
+    // Get user info
+    const {
+      data: { user }
+    } = await supabase.auth.getUser()
+
+    const hasSubscription = user?.user_metadata?.has_subscription
+    const agencyId = user?.user_metadata?.AgencyId
+
+    // Redirect if no subscription and not already on the pricing page
+    if (hasSubscription === false && agencyId) {
+      const allowedPathsPattern = new RegExp(
+        `^/agency/${agencyId}/(pricing|payment-checkout)`
+      )
+
+      if (!allowedPathsPattern.test(pathname)) {
+        return NextResponse.redirect(
+          new URL(`/agency/${agencyId}/pricing`, request.url)
+        )
+      }
     }
 
     // Set security headers
@@ -75,17 +93,15 @@ export async function middleware(request: NextRequest) {
 
     return response
   } catch (authError) {
-    // On auth error, redirect to signin
     return NextResponse.redirect(new URL('/agency/signin', request.url))
   }
 }
 
-//Ensure middleware applies correctly
 export const config = {
   matcher: [
-    '/', //Match the root path for redirection
-    '/agency/:path*', //Protect all agency-related pages
-    '/api/:path*', //Protect API routes
+    '/',
+    '/agency/:path*',
+    '/api/:path*',
     '/((?!_next/static|_next/image|favicon.ico|builder|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'
   ]
 }

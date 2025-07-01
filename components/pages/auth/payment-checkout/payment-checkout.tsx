@@ -21,7 +21,7 @@ import {
 } from '@/lib/strip-service'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { selfServiceCards } from '@/utils/constants'
-import { getUserByEmail } from '@/lib/user-service'
+// import { getUserByEmail } from '@/lib/user-service'
 import Loader from '@/components/shared/Loader/Loader'
 import { useToast } from '@/hooks/use-toast'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
@@ -57,16 +57,17 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
   planDetails,
   isYearly,
   agencyId,
-  isFromSettings,
-  subscriptionId,
-  subscriptionStatus,
-  clientSecret,
-  paymentIntentId,
+  // isFromSettings,
+  // subscriptionId,
+  // subscriptionStatus,
+  // clientSecret,
+  // paymentIntentId,
   onSuccess,
   onError
 }) => {
   const stripe = useStripe()
   const elements = useElements()
+  const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
   const [email, setEmail] = useState('')
 
@@ -107,13 +108,9 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
       }
 
       const user = getUserData()
-      // console.log('💳 Payment Checkout: getUserData returned:', user)
       if (!user) {
         throw new Error('User not found')
       }
-      // console.log('💳 Payment Checkout: User userId:', user.userId)
-      // console.log('💳 Payment Checkout: User email:', user.email)
-      // console.log('💳 Payment Checkout: User agencyId:', user.agencyId)
 
       let actualPlanNameToSend: string
 
@@ -143,22 +140,38 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
         if (error) {
           throw new Error(error.message)
         }
+      } else if (subscriptionResult.success) {
+        toast({
+          title: 'success',
+          description:
+            subscriptionResult.message || 'Plan updated successfully',
+          variant: 'success',
+          duration: 5000
+        })
+        const { createClient } = await import('@/utils/supabase/client')
+        const supabase = createClient()
+        await supabase.auth.updateUser({
+          data: {
+            has_subscription: true
+          }
+        })
+        await supabase.auth.refreshSession()
       }
-      if (
-        isFromSettings &&
-        subscriptionId === 'null' &&
-        subscriptionStatus === 'null'
-      ) {
-        const existingUser = localStorage.getItem('user')
-        const userByEmail = await getUserByEmail(user.email)
-        if (existingUser && userByEmail) {
-          const parsedUser = JSON.parse(existingUser)
-          parsedUser.userInfo.user.subscriptionStatus =
-            userByEmail.subscriptionStatus
-          parsedUser.userInfo.user.subscriptionId = userByEmail.subscriptionId
-          localStorage.setItem('user', JSON.stringify(parsedUser))
-        }
-      }
+      // if (
+      //   isFromSettings &&
+      //   subscriptionId === 'null' &&
+      //   subscriptionStatus === 'null'
+      // ) {
+      //   const existingUser = localStorage.getItem('user')
+      //   const userByEmail = await getUserByEmail(user.email)
+      //   if (existingUser && userByEmail) {
+      //     const parsedUser = JSON.parse(existingUser)
+      //     parsedUser.userInfo.user.subscriptionStatus =
+      //       userByEmail.subscriptionStatus
+      //     parsedUser.userInfo.user.subscriptionId = userByEmail.subscriptionId
+      //     localStorage.setItem('user', JSON.stringify(parsedUser))
+      //   }
+      // }
       onSuccess()
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Payment failed')
@@ -295,16 +308,9 @@ export default function PaymentCheckout() {
         setPlanDetails(plan)
         // Get user data
         const user = getUserData()
-        // console.log('💳 PaymentCheckout init: getUserData returned:', user)
         if (!user) {
           throw new Error('User not authenticated')
         }
-        // console.log('💳 PaymentCheckout init: User details:', {
-        //   userId: user.userId,
-        //   email: user.email,
-        //   agencyId: user.agencyId,
-        //   hasAgencyId: !!user.agencyId
-        // })
 
         // Determine if we need to create payment intent
         const shouldShowStripeCheckout =
@@ -312,13 +318,6 @@ export default function PaymentCheckout() {
           (fromSettings && subId === 'null' && subStatus === 'null')
 
         if (shouldShowStripeCheckout) {
-          // console.log('💳 PaymentCheckout init: Creating payment intent with:', {
-          //   planName,
-          //   userId: user.userId,
-          //   agencyId: agency,
-          //   isComingFromGrapes
-          // })
-          
           const paymentIntentResult = await createPaymentIntent({
             planName,
             userId: user.userId,
@@ -416,15 +415,9 @@ export default function PaymentCheckout() {
   }
 
   // Determine what UI to show
-  const shouldShowStripeCheckout =
-    !isFromSettings ||
-    (isFromSettings &&
-      subscriptionId === 'null' &&
-      subscriptionStatus === 'null')
+  const shouldShowStripeCheckout = !isFromSettings
 
-  const shouldShowUpdateButton =
-    isFromSettings &&
-    !(subscriptionId === 'null' && subscriptionStatus === 'null')
+  const shouldShowUpdateButton = isFromSettings
 
   if (isLoading) {
     return (
