@@ -44,20 +44,20 @@ export const exportEmailHtml = (
   let newInlineHTML = inlineHTML
 
   const idStyles = extractStyles(css, 'id')
-  const classStyles = extractStyles(html, 'class')
+  const classStyles = extractStyles(html, 'class')  
 
   let parsedHtml = juice(newInlineHTML || '')
 
-  return `
-    <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-    <html xmlns="http://www.w3.org/1999/xhtml">
-      <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <meta name="color-scheme" content="">
-        <meta name="supported-color-schemes" content="">
-        <style type="text/css">
-          /* Base styles */
+  return juice(`
+  <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+  <html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+      <meta name="color-scheme" content="">
+      <meta name="supported-color-schemes" content="">
+      <style type="text/css">
+                  /* Base styles */
           body {
             margin: 0 !important;
             padding: 0 !important;
@@ -160,25 +160,12 @@ export const exportEmailHtml = (
           
           /* General responsive styles */
           html, body, * { min-width: 0 !important; box-sizing: border-box !important; }
-          
-          ${css}
-        </style>
-      </head>
-      <body style="margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
-        <!--[if mso]>
-        <table role="presentation" width="100%">
-        <tr>
-        <td>
-        <![endif]-->
-        ${parsedHtml}
-        <!--[if mso]>
-        </td>
-        </tr>
-        </table>
-        <![endif]-->
-      </body>
-    </html>
-  `
+            ${css}
+          </style>
+        </head>
+          ${parsedHtml}
+      </html>
+`)
 }
 
 export const convertInternalCssToInline = (html: string, css: string) => {
