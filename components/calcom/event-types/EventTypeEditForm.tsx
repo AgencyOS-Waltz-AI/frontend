@@ -1,21 +1,21 @@
-import React, { useEffect, useState, useRef } from 'react'
+import { processSlug } from '@/components/calcom/utils/slugUtils'
+import Button from '@/components/ui/Button'
 import FormInput from '@/components/ui/Forms/FormInput'
 import FormTextArea from '@/components/ui/Forms/FormTextArea'
-import { FieldValues, useForm } from 'react-hook-form'
+import Label from '@/components/ui/Label'
+import { toast } from '@/hooks/use-toast'
+import { handleApiError } from '@/utils/utils'
 import { Check, ChevronDown, XCircle } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { FieldValues, useForm } from 'react-hook-form'
 import { calcomApi } from '../api/client'
 import {
   IEventType,
   IEventTypeEditFormProps,
   ILocationOption
 } from '../types/event'
-import { LOCATION_GROUPED_OPTIONS } from './constants'
-import { toast } from '@/hooks/use-toast'
-import { handleApiError } from '@/utils/utils'
-import Label from '@/components/ui/Label'
-import Button from '@/components/ui/Button'
 import { useCal } from '../UnifiedCalProvider'
-import { processSlug } from '@/components/calcom/utils/slugUtils'
+import { LOCATION_GROUPED_OPTIONS } from './constants'
 
 export default function EventTypeEditForm({
   event,

@@ -1,12 +1,12 @@
-import React from 'react'
-import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react'
 import Button from '@/components/ui/Button'
-import BookingCancellationForm from './BookingCancellationForm'
+import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react'
+import React from 'react'
 import {
   IMeetingScheduledConfirmationProps,
   TAttendee,
   THost
 } from '../types/booking'
+import BookingCancellationForm from './BookingCancellationForm'
 
 export default function MeetingScheduledConfirmation({
   booking,
@@ -128,17 +128,16 @@ export default function MeetingScheduledConfirmation({
                     <span className='flex-1 text-gray-900'>{cancelReason}</span>
                   </div>
                 )}
-                {rescheduleBooking &&
-                  booking?.reschedulingReason && (
-                    <div className='flex flex-col gap-2 sm:flex-row'>
-                      <span className='min-w-[164px] font-semibold text-gray-700'>
-                        Reschedule Reason
-                      </span>
-                      <span className='flex-1 text-gray-900'>
-                        {booking?.reschedulingReason}
-                      </span>
-                    </div>
-                  )}
+                {rescheduleBooking && booking?.reschedulingReason && (
+                  <div className='flex flex-col gap-2 sm:flex-row'>
+                    <span className='min-w-[164px] font-semibold text-gray-700'>
+                      Reschedule Reason
+                    </span>
+                    <span className='flex-1 text-gray-900'>
+                      {booking?.reschedulingReason}
+                    </span>
+                  </div>
+                )}
                 <div className='flex flex-col gap-2 sm:flex-row'>
                   <span className='min-w-[164px] font-semibold text-gray-700'>
                     What

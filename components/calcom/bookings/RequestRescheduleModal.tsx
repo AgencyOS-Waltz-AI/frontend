@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
-import FormTextArea from '@/components/ui/Forms/FormTextArea'
 import Button from '@/components/ui/Button'
+import FormTextArea from '@/components/ui/Forms/FormTextArea'
+import { useState } from 'react'
 import { IRequestRescheduleModalProps } from '../types/booking'
 
 const RequestRescheduleModal = ({
