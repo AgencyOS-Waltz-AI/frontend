@@ -3,9 +3,9 @@ import dropImageComponent from './components/image'
 import dropButtonComponent from './components/button'
 // import linkButtonComponent from './components/linkButton'
 
-const GrapejsDropers = (editorRef: React.RefObject<Editor | null>) => {
-  dropButtonComponent(editorRef)
-  dropImageComponent(editorRef)
+const GrapejsDropers = (editor: Editor) => {
+  dropButtonComponent(editor)
+  dropImageComponent(editor)
   // linkButtonComponent(editor)
 }
 

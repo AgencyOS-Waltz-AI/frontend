@@ -16,7 +16,7 @@ import { selfServiceCards } from '@/utils/constants'
 import { subscribeToPlan } from '@/lib/strip-service'
 import { useParams, useRouter } from 'next/navigation'
 import ModalContactUs from '@/components/settings/modals/ModalContactUs'
-import { getOneItem } from '@/lib/dexie'
+import { getOneItem, deleteItem } from '@/lib/dexie'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 export default function Pricing() {
@@ -131,6 +131,8 @@ export default function Pricing() {
         router.push(checkoutUrl)
       }
     } catch (error) {
+      deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+      deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
       setError({
         [card.title]:
           error instanceof Error ? error.message : 'Failed to subscribe'

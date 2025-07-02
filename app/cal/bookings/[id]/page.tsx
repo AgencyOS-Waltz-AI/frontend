@@ -1,10 +1,9 @@
-import Reschedule from '@/components/calcom/bookings/reschedule'
-import React from 'react'
+import ShowMeetingScheduledConfirmation from '@/components/calcom/bookings/ShowMeetingScheduledConfirmation'
 
 export default function page({ params }: { params: { id: string } }) {
   return (
     <div className='m-auto h-[calc(100vh-66px)] w-full'>
-      <Reschedule bookingId={params.id} />
+      <ShowMeetingScheduledConfirmation bookingUId={params.id} />
     </div>
   )
 }

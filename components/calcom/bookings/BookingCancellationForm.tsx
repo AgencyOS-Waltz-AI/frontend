@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
 import Button from '@/components/ui/Button'
 import FormTextArea from '@/components/ui/Forms/FormTextArea'
-import { IBookingCancellationFormProps } from '../types/booking'
 import Label from '@/components/ui/Label'
+import { useState } from 'react'
+import { IBookingCancellationFormProps } from '../types/booking'
 
 export default function BookingCancellationForm({
   onNevermind,

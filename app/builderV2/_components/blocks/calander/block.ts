@@ -17,7 +17,7 @@ export class CalendarBlock {
         order: 15
       })
     }
-    
+
     // Block
     this.editor.BlockManager.add('calendar-button', {
       label: `
@@ -28,7 +28,8 @@ export class CalendarBlock {
       category: 'Calander',
       content: { type: 'calendar-button' },
       attributes: {
-        class: 'fa fa-calendar'
+        class: 'fa fa-calendar',
+        style: 'font-size: 30px;'
       }
     })
   }

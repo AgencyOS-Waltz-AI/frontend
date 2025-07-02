@@ -1,34 +1,34 @@
+import { SearchIcon } from '@/app/(main)/crm/journey/_components/icons/SearchIcon'
+import { useCal } from '@/components/calcom/UnifiedCalProvider'
+import BinIcon from '@/components/icons/BinIcon'
+import Clock3 from '@/components/icons/Clock3'
+import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
-import { Switch } from '@/components/ui/switch'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuItem
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { toast } from '@/hooks/use-toast'
-import {
-  MoreVertical,
-  Copy as DuplicateIcon,
-  AlertCircle,
-  Plus,
-  Pen
-} from 'lucide-react'
-import EmptyEventTypes, { EmptyIcon } from './EmptyEventTypes'
-import Modal from '@/components/shared/Modal'
-import React, { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import FormInput from '@/components/ui/Forms/FormInput'
-import { SearchIcon } from '@/app/(main)/crm/journey/_components/icons/SearchIcon'
-import BinIcon from '@/components/icons/BinIcon'
-import { useCal } from '@/components/calcom/UnifiedCalProvider'
-import Clock3 from '@/components/icons/Clock3'
-import { calcomApi } from '../api/client'
+import { Switch } from '@/components/ui/switch'
+import { toast } from '@/hooks/use-toast'
 import { handleApiError } from '@/utils/utils'
+import {
+  AlertCircle,
+  Copy as DuplicateIcon,
+  MoreVertical,
+  Pen,
+  Plus
+} from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import React, { useEffect } from 'react'
+import { calcomApi } from '../api/client'
 import { IEventType, TCreateEventForm } from '../types/event'
-import { PreviewButton, CopyButton } from './constants'
 import { Loading } from '../ui/loading'
+import { CopyButton, PreviewButton } from './constants'
 import CreateEventTypeModal from './CreateEventTypeModal'
+import EmptyEventTypes, { EmptyIcon } from './EmptyEventTypes'
 
 export default function EventTypes() {
   const router = useRouter()

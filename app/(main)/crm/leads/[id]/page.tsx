@@ -50,7 +50,7 @@ const ContactProfile = () => {
     }
   }, [leadLoading])
 
-  if (isInitialLoading || isLoading) {
+  if (isLoading) {
     return (
       <div className='flex h-screen items-center justify-center'>
         <MainLoader />

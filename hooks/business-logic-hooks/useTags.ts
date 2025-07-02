@@ -17,7 +17,7 @@ export const useTags = (fetchAll: boolean = false, fromTagScreen: boolean = fals
   const [pageSize, setPageSize] = useState<number>(5)
   const [totalPages, setTotalPages] = useState<number>(1)
   const [searchTerm, setSearchTerm] = useState<string>('')
-  const [total, setTotal] = useState<number>(5)
+  const [totalResults, setTotalResults] = useState<number>(5)
   const [sortOrder, setSortOrder] = useState<{ id: string; desc: boolean }[]>([
     { id: 'createdAt', desc: false }
   ])
@@ -61,7 +61,7 @@ export const useTags = (fetchAll: boolean = false, fromTagScreen: boolean = fals
       })
       setTags(response.tags)
       setTotalPages(response.total_pages)
-      setTotal(response.total)
+      setTotalResults(response.total)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred')
     } finally {
@@ -87,6 +87,6 @@ export const useTags = (fetchAll: boolean = false, fromTagScreen: boolean = fals
     setSearchTerm,
     refetchTags: fetchTags,
     setFormattedDateRange,
-    total,
+    totalResults
   }
 }

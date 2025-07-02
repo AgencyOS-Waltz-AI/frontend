@@ -14,6 +14,7 @@ import moment from 'moment'
 export const useEmailCampaigns = (fetchAll: boolean = false) => {
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(5)
+  const [totalResults, setTotalResults] = useState<number>(5)
   const [totalPages, setTotalPages] = useState<number>(1)
   const [sortOrder, setSortOrder] = useState<SortingState>([
     {
@@ -59,6 +60,7 @@ export const useEmailCampaigns = (fetchAll: boolean = false) => {
         })
       }
       setEmailCampaigns(response?.campaigns)
+      setTotalResults(response?.totalCount)
       setTotalPages(
         Math.ceil(response?.totalCount / pageSize)
       )
@@ -165,6 +167,7 @@ export const useEmailCampaigns = (fetchAll: boolean = false) => {
     totalPages,
     setSortOrder,
     sortOrder,
-    isCampaignLoaded
+    isCampaignLoaded,
+    totalResults
   }
 }

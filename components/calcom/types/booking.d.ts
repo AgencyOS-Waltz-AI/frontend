@@ -1,6 +1,6 @@
 import { Dayjs } from 'dayjs'
-import { IEventType } from './event'
 import { ReactNode } from 'react'
+import { IEventType } from './event'
 
 export interface IBookingCancellationFormProps {
   bookingId?: string
@@ -64,7 +64,7 @@ export interface IEditLocationModalProps {
   open: boolean
   currentLocation: string
   onClose: () => void
-  onSubmit: (location: string) => void
+  onSubmit: (newLocation: string) => Promise<boolean>
 }
 
 export interface IApiBookingResponse {
@@ -359,4 +359,11 @@ export interface IBookingsPagination {
 export interface IPaginatedBookingsResponse {
   data: IAllBooking[]
   pagination: IBookingsPagination
+}
+
+export interface IAddGuestsModalProps {
+  open: boolean
+  onClose: () => void
+  onSubmit: (emails: string[]) => Promise<boolean>
+  currentEmails?: string[]
 }

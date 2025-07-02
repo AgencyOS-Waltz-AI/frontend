@@ -21,10 +21,12 @@ import {
 } from '@/lib/strip-service'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { selfServiceCards } from '@/utils/constants'
-import { getUserByEmail } from '@/lib/user-service'
+// import { getUserByEmail } from '@/lib/user-service'
 import Loader from '@/components/shared/Loader/Loader'
 import { useToast } from '@/hooks/use-toast'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { getOneItem } from '@/lib/dexie'
+import { deleteItem } from '@/lib/dexie'
 
 // Initialize Stripe
 const stripePromise = loadStripe(
@@ -57,16 +59,17 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
   planDetails,
   isYearly,
   agencyId,
-  isFromSettings,
-  subscriptionId,
-  subscriptionStatus,
-  clientSecret,
-  paymentIntentId,
+  // isFromSettings,
+  // subscriptionId,
+  // subscriptionStatus,
+  // clientSecret,
+  // paymentIntentId,
   onSuccess,
   onError
 }) => {
   const stripe = useStripe()
   const elements = useElements()
+  const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
   const [email, setEmail] = useState('')
 
@@ -107,13 +110,9 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
       }
 
       const user = getUserData()
-      // console.log('💳 Payment Checkout: getUserData returned:', user)
       if (!user) {
         throw new Error('User not found')
       }
-      // console.log('💳 Payment Checkout: User userId:', user.userId)
-      // console.log('💳 Payment Checkout: User email:', user.email)
-      // console.log('💳 Payment Checkout: User agencyId:', user.agencyId)
 
       let actualPlanNameToSend: string
 
@@ -143,24 +142,42 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
         if (error) {
           throw new Error(error.message)
         }
+      } else if (subscriptionResult.success) {
+        toast({
+          title: 'success',
+          description:
+            subscriptionResult.message || 'Plan updated successfully',
+          variant: 'success',
+          duration: 5000
+        })
+        const { createClient } = await import('@/utils/supabase/client')
+        const supabase = createClient()
+        await supabase.auth.updateUser({
+          data: {
+            has_subscription: true
+          }
+        })
+        await supabase.auth.refreshSession()
       }
-      if (
-        isFromSettings &&
-        subscriptionId === 'null' &&
-        subscriptionStatus === 'null'
-      ) {
-        const existingUser = localStorage.getItem('user')
-        const userByEmail = await getUserByEmail(user.email)
-        if (existingUser && userByEmail) {
-          const parsedUser = JSON.parse(existingUser)
-          parsedUser.userInfo.user.subscriptionStatus =
-            userByEmail.subscriptionStatus
-          parsedUser.userInfo.user.subscriptionId = userByEmail.subscriptionId
-          localStorage.setItem('user', JSON.stringify(parsedUser))
-        }
-      }
+      // if (
+      //   isFromSettings &&
+      //   subscriptionId === 'null' &&
+      //   subscriptionStatus === 'null'
+      // ) {
+      //   const existingUser = localStorage.getItem('user')
+      //   const userByEmail = await getUserByEmail(user.email)
+      //   if (existingUser && userByEmail) {
+      //     const parsedUser = JSON.parse(existingUser)
+      //     parsedUser.userInfo.user.subscriptionStatus =
+      //       userByEmail.subscriptionStatus
+      //     parsedUser.userInfo.user.subscriptionId = userByEmail.subscriptionId
+      //     localStorage.setItem('user', JSON.stringify(parsedUser))
+      //   }
+      // }
       onSuccess()
     } catch (error) {
+      deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+      deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
       onError(error instanceof Error ? error.message : 'Payment failed')
     } finally {
       setIsLoading(false)
@@ -254,6 +271,7 @@ export default function PaymentCheckout() {
     null
   )
   const [localUser, setLocalUser] = useState<User | null>(null)
+  const [isComingFromGrapes, setIsComingFromGrapes] = useState(false)
   const planNameFromSearch = searchParams.get('plan') || ''
   const redirectURL = searchParams.get('redirectURL') || ''
   const { toast } = useToast()
@@ -267,12 +285,13 @@ export default function PaymentCheckout() {
         const fromSettings = searchParams.get('fromSettings') === 'true'
         const subId = searchParams.get('subscriptionId')
         const subStatus = searchParams.get('subscriptionStatus')
-        const isComingFromGrapes =
-          searchParams.get('isComingFromGrapes') === 'true'
 
         if (!planName || !agency) {
           throw new Error('Missing required parameters')
         }
+        const savedData = await getOneItem('auth_data')
+        const isComingFromGrapes = savedData?.data?.isComingFromGrapes
+        setIsComingFromGrapes(isComingFromGrapes)
         setIsYearly(yearly)
         setAgencyId(agency || '')
         setIsFromSettings(fromSettings)
@@ -295,16 +314,9 @@ export default function PaymentCheckout() {
         setPlanDetails(plan)
         // Get user data
         const user = getUserData()
-        // console.log('💳 PaymentCheckout init: getUserData returned:', user)
         if (!user) {
           throw new Error('User not authenticated')
         }
-        // console.log('💳 PaymentCheckout init: User details:', {
-        //   userId: user.userId,
-        //   email: user.email,
-        //   agencyId: user.agencyId,
-        //   hasAgencyId: !!user.agencyId
-        // })
 
         // Determine if we need to create payment intent
         const shouldShowStripeCheckout =
@@ -312,13 +324,6 @@ export default function PaymentCheckout() {
           (fromSettings && subId === 'null' && subStatus === 'null')
 
         if (shouldShowStripeCheckout) {
-          // console.log('💳 PaymentCheckout init: Creating payment intent with:', {
-          //   planName,
-          //   userId: user.userId,
-          //   agencyId: agency,
-          //   isComingFromGrapes
-          // })
-          
           const paymentIntentResult = await createPaymentIntent({
             planName,
             userId: user.userId,
@@ -336,6 +341,8 @@ export default function PaymentCheckout() {
           setClientSecret(paymentIntentResult.clientSecret || '')
         }
       } catch (error) {
+        deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+        deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
         setError(
           error instanceof Error
             ? error.message
@@ -386,7 +393,8 @@ export default function PaymentCheckout() {
         router.push('/settings/workspace?tab=plans_and_billings')
       }
     } catch (error) {
-      // console.error('Error updating payment plan:', error)
+      deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+      deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
       toast({
         title: 'Error',
         description: 'Failed to update plan. Please try again.',
@@ -400,7 +408,9 @@ export default function PaymentCheckout() {
 
   const handlePaymentSuccess = () => {
     // Redirect based on context
-    if (isFromSettings) {
+    if (isComingFromGrapes){
+      router.push('/auth/payment-confirm')
+    } else if (isFromSettings) {
       router.push('/settings/workspace?tab=plans_and_billings')
     } else {
       router.push(`/agency/${agencyId}/invite-members`)
@@ -416,15 +426,9 @@ export default function PaymentCheckout() {
   }
 
   // Determine what UI to show
-  const shouldShowStripeCheckout =
-    !isFromSettings ||
-    (isFromSettings &&
-      subscriptionId === 'null' &&
-      subscriptionStatus === 'null')
+  const shouldShowStripeCheckout = !isFromSettings
 
-  const shouldShowUpdateButton =
-    isFromSettings &&
-    !(subscriptionId === 'null' && subscriptionStatus === 'null')
+  const shouldShowUpdateButton = isFromSettings
 
   if (isLoading) {
     return (

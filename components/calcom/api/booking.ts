@@ -1,7 +1,10 @@
-import { IApiBookingResponse, IPaginatedBookingsResponse } from '../types/booking'
-import { IApiResponse } from './api.types'
-import { calcomHeaders } from './api.constant'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
+import {
+  IApiBookingResponse,
+  IPaginatedBookingsResponse
+} from '../types/booking'
+import { calcomHeaders } from './api.constant'
+import { IApiResponse } from './api.types'
 
 export const bookingApi = {
   getAllBookings: async (
@@ -59,7 +62,9 @@ export const bookingApi = {
       throw new Error('Failed to cancel booking')
     }
   },
-  getBookingByUid: async (uid: string): Promise<IApiResponse<IApiBookingResponse>> => {
+  getBookingByUid: async (
+    uid: string
+  ): Promise<IApiResponse<IApiBookingResponse>> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.get(`/calcom/bookings/${uid}`, {
@@ -72,6 +77,66 @@ export const bookingApi = {
     } catch (error: unknown) {
       console.error('Error getting booking by UID:', error)
       throw new Error('Failed to fetch booking by UID')
+    }
+  },
+  updateBookingLocation: async (
+    uid: string,
+    newLocation: string
+  ): Promise<IApiResponse<unknown>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.put(
+        `/calcom/bookings/${uid}/update-edit-location`,
+        { newLocation },
+        { headers: calcomHeaders }
+      )
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error updating booking location:', error)
+      throw new Error('Failed to update booking location')
+    }
+  },
+  addGuests: async (
+    uid: string,
+    list: string[]
+  ): Promise<IApiResponse<unknown>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.put(
+        `/calcom/bookings/${uid}/add-guests`,
+        { guests: list },
+        { headers: calcomHeaders }
+      )
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error adding guests:', error)
+      throw new Error('Failed to add guests')
+    }
+  },
+  requestReschedule: async (
+    uid: string,
+    reason: string
+  ): Promise<IApiResponse<unknown>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.put(
+        `/calcom/bookings/${uid}/request-reschedule`,
+        { reason },
+        { headers: calcomHeaders }
+      )
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error requesting reschedule:', error)
+      throw new Error('Failed to request reschedule')
     }
   }
 }

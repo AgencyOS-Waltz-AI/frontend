@@ -28,7 +28,8 @@ interface LeadsTableCoreProps {
   initialSelectedEmails?: string[]
   onRowClick?: (lead: Lead) => void
   onSelectionChange?: (selectedEmails: string[]) => void
-  hidePagination?: boolean
+  hidePagination?: boolean,
+  totalResults?: number
 }
 
 export default function LeadsTableCore({
@@ -44,7 +45,8 @@ export default function LeadsTableCore({
   tableClassName,
   onSelectionChange,
   hidePagination = false,
-  initialSelectedEmails = []
+  initialSelectedEmails = [],
+  totalResults
 }: LeadsTableCoreProps) {
   const { crmState, crmDispatch } = useCRM()
   const navigate = useRouter()
@@ -294,6 +296,7 @@ export default function LeadsTableCore({
         visibleColumns={visibleColumns}
         filteredData={filteredData ?? []}
         visibleCount={visibleCount}
+        totalResults={totalResults}
         title='Leads'
         // title=""
         handleSelectAll={handleSelectAll}

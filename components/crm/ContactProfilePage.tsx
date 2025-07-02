@@ -91,20 +91,24 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
           createdAt: tag.createdAt || tag.emailCampaignTag.createdAt
         })
       }
-      
-      // Add email campaign activities if they exist
-      if (tag.emailCampaignTag && tag.emailCampaignTag.EmailCampaigns && tag.emailCampaignTag.EmailCampaigns.length > 0) {
-        console.log(tag.emailCampaignTag.EmailCampaigns, 'tag.emailCampaignTag.EmailCampaigns')
-        tag.emailCampaignTag.EmailCampaigns.forEach((campaign: any) => {
-          activities.push({
-            type: 'email_campaign',
-            subject: campaign.subject || 'Email Campaign',
-            description: `Email campaign "${campaign.name || 'Untitled'}" was sent`,
-            createdAt: campaign.createdAt || campaign.sentAt
-          })
-        })
-      }
     })
+
+    // Add detailed email delivery events only
+    if (leadData?.email_activity_timeline && leadData.email_activity_timeline.length > 0) {
+      leadData.email_activity_timeline.forEach((emailEvent: any) => {
+        // Only track delivered emails
+        if (emailEvent.event_type === 'delivered') {
+          activities.push({
+            type: 'email_delivered',
+            subject: emailEvent.subject,
+            description: `Email "${emailEvent.subject || 'Unknown Subject'}" was delivered`,
+            createdAt: emailEvent.timestamp,
+            campaignName: emailEvent.campaign_name,
+            emailSubject: emailEvent.subject
+          })
+        }
+      })
+    }
     
     // Sort activities by date (most recent first)
     activities.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())

@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { Provider } from '@supabase/supabase-js'
+import prisma from '@/prisma/prisma-client'
 
 /**
  * @deprecated Use client-side OAuth with signInWithGoogle from @/lib/auth-utils instead
@@ -73,3 +74,36 @@ export async function emailLoginTemp(email: string, password: string) {
     }
   }
 } 
+
+export async function emailLoginForPreSignup(email: string, password: string) {
+  const supabase = createClient()
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    })
+
+    if (error) {
+      return { success: false, error: error.message }
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        Agency: {
+          select: { SubAccount: true }
+        }
+      }
+    })
+
+    const subAccount = user?.Agency?.SubAccount
+    return subAccount
+  } catch (error) {
+    console.error('Login error:', error)
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Login failed' 
+    }
+  }
+}
