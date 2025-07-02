@@ -37,6 +37,13 @@ export type Lead = {
   leadToTag: any
   open_rate?: number
   click_rate?: number
+  email_activity_timeline?: Array<{
+    event_type: string
+    campaign_id: string
+    timestamp: string
+    subject: string
+    campaign_name: string
+  }>
 }
 interface LeadFormData {
   firstName?: string
