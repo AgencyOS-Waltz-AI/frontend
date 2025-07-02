@@ -117,6 +117,50 @@ export interface ResponseRenewSubscription {
   subscription_id: string
 }
 
+interface ProrationDetail {
+  description: string
+  amount: number
+  period_start: string
+  period_end: string
+}
+
+interface PlanFeatures {
+  credits: number
+  liveChat: boolean
+  abTesting: boolean
+  emailSupport: boolean
+  landingPages: number
+  'email-sending': number
+  'image-editing': number
+  'object-removal': number
+  'image-generation': number
+  'web-page-editing': number
+  standardTemplates: boolean
+  sender_email_limit: number
+  'web-page-generation': number
+  'web-page-generation-multi': number
+  'web-page-generation-landing': number
+}
+
+export interface ResponsePlanProrationData {
+  plan_name: string
+  plan_features: PlanFeatures
+  current_plan: string | null
+  has_proration: boolean
+  proration_details: ProrationDetail[]
+  total_proration_amount: number
+  proration_date: string
+  next_billing_date: string
+  invoice_total: number
+  invoice_subtotal: number
+}
+
+interface ResponsePlanProration {
+  status: string
+  data: ResponsePlanProrationData
+}
+
+
 export const createStripeCustomer = async (
   userId: string,
   userEmail: string
@@ -537,5 +581,27 @@ export const createSubscription = async ({
     }
     
     throw error instanceof Error ? error : new Error('Unknown error occurred')
+  }
+}
+
+
+export const getPlanProration = async (
+  userId: string,
+  planType: string,
+  period: 'monthly' | 'yearly'
+): Promise<ResponsePlanProration | null> => {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.get(`/stripe/plan-proration/${userId}`,
+      {
+        params: {
+          plan_type: planType,
+          period
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    throw new Error(`Fetching plan proration error: ${error}`)
   }
 }
