@@ -116,10 +116,10 @@ export default function TemplateCard({
         {title && (
           <TooltipProvider>
             <Tooltip>
-              <TooltipTrigger>
-                <div className='whitespace-wrap line-clamp-2 break-words text-left text-xs font-semibold text-[#646363] sm:text-sm md:text-base lg:text-lg'>
+              <TooltipTrigger className="overflow-hidden">
+                <p className='whitespace-wrap line-clamp-2 break-words text-left text-xs font-semibold text-[#646363] sm:text-sm md:text-base lg:text-lg'>
                   {title}
-                </div>
+                </p>
               </TooltipTrigger>
               <TooltipContent>
                 <p>{title}</p>
@@ -128,7 +128,7 @@ export default function TemplateCard({
           </TooltipProvider>
         )}
         {!hideActions && (
-          <div className='group relative cursor-pointer text-[#646363]'>
+          <div className='group relative cursor-pointer text-[#646363] self-center'>
             <Image
               src={'/images/dots-v.svg'}
               alt='dots'
