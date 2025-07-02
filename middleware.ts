@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 
 const publicRoutes: string[] = [
   '/agency/signin',
+  '/agency/update-email',
   '/agency/signup',
   '/agency/reset-password',
   '/agency/password-recovery',
