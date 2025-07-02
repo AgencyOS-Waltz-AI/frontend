@@ -277,6 +277,8 @@ export default function ChatGeneration({
   }, [isCancel])
 
   const chatContainerRef = useRef<HTMLDivElement>(null)
+  const isAnyModalOpen = isTextEditorOpen || isSettingsOpen || isResizeOpen || isAIBrushMode || isAIReplaceMode;
+
   const [selectedImage, setSelectedImage] = useState<ImageItem | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [imageLoadingStates, setImageLoadingStates] = useState<LoadingState>({})
@@ -748,6 +750,12 @@ export default function ChatGeneration({
     }
   }, [messages, setGalleryImages]);
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+    return () => clearTimeout(timeout);
+  }, [ isAnyModalOpen,messages]);
   return (
   <div>
     <div className={`flex ${isEditOpenMobileView ? 'hidden' : 'w-full'}`}>
@@ -758,6 +766,10 @@ export default function ChatGeneration({
           <div
             ref={chatContainerRef}
             className='scrollbar-hide flex flex-1 flex-col justify-end overflow-y-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            style={{
+              height: isAnyModalOpen ? 'calc(100vh - 350px)' : 'calc(100vh - 85px)',
+              marginBottom: isAIBrushMode|| isAIReplaceMode ? '200px' : '0'
+            }}
           >
             <div className='scrollbar-hide mx-auto max-w-[1136px] overflow-y-auto py-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
               {/* Messages */}
