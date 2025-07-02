@@ -171,49 +171,14 @@ export const getUserDataRegion = async (email: string) => {
 
 export const checkEmailStatus = async (email: string) => {
   try {
-    const regionResponse = await axios.get(
-      `${ENV.AWS_EMAIL_REGION_MAPPER_URL}?email=${email}`
-    )
+    const apiClient = await getAxiosApiClientByUser()
 
-    if (regionResponse?.data?.region) {
-      return {
-        success: false,
-        type: 'exists',
-        message: 'Email is already associated with an existing account'
-      }
-    }
+    const url = `/auth/check-email/${email}`
 
-    // Try both regions in parallel - US and EU
-    const regions = ['us-east-1', 'eu-west-1']
+    const response = await apiClient.get(url)
 
-    const promises = regions.map(async region => {
-      try {
-        const apiClient = await getAxiosApiClientByUser(email)
-        const url = `/auth/check-email/${email}`
-        const response = await apiClient.get(url)
-        return { success: true, data: response.data, region }
-      } catch (error) {
-        console.log(`Failed to check email in region ${region}:`, error)
-        return { success: false, error, region }
-      }
-    })
-
-    const results = await Promise.all(promises)
-
-    const invitedResult = results.find(
-      result => result?.data?.type === 'invited'
-    )
-    if (invitedResult) {
-      return invitedResult.data
-    }
-
-    const successfulResult = results.find(result => result.success)
-    if (successfulResult) {
-      return successfulResult.data
-    }
-
-    const firstError = results[0]?.error
-
+    return response.data
+  } catch (error: unknown) {
     // Type guard for axios error
     const isAxiosError = (
       err: unknown
@@ -229,13 +194,19 @@ export const checkEmailStatus = async (email: string) => {
       )
     }
 
-    if (isAxiosError(firstError)) {
+    if (isAxiosError(error)) {
+      // console.error('Error response:', error.response)
+      // console.error('Error config:', error.config)
+
       // Check if we got HTML instead of JSON (indicates wrong endpoint)
       if (
-        firstError.response?.data &&
-        typeof firstError.response.data === 'string' &&
-        firstError.response.data.includes('<!DOCTYPE html>')
+        error.response?.data &&
+        typeof error.response.data === 'string' &&
+        error.response.data.includes('<!DOCTYPE html>')
       ) {
+        // console.error(
+        //   'Received HTML response instead of JSON - API endpoint issue'
+        // )
         return {
           success: false,
           type: 'error',
@@ -245,10 +216,7 @@ export const checkEmailStatus = async (email: string) => {
       }
 
       // Handle network errors
-      if (
-        firstError.code === 'ECONNREFUSED' ||
-        firstError.code === 'ERR_NETWORK'
-      ) {
+      if (error.code === 'ECONNREFUSED' || error.code === 'ERR_NETWORK') {
         return {
           success: false,
           type: 'error',
@@ -262,12 +230,12 @@ export const checkEmailStatus = async (email: string) => {
         success: false,
         type: 'error',
         message:
-          firstError.response?.data &&
-          typeof firstError.response.data === 'object' &&
-          firstError.response.data !== null &&
-          'detail' in firstError.response.data &&
-          typeof firstError.response.data.detail === 'string'
-            ? firstError.response.data.detail
+          error.response?.data &&
+          typeof error.response.data === 'object' &&
+          error.response.data !== null &&
+          'detail' in error.response.data &&
+          typeof error.response.data.detail === 'string'
+            ? error.response.data.detail
             : 'Failed to check email status. Please try again.'
       }
     }
@@ -276,13 +244,6 @@ export const checkEmailStatus = async (email: string) => {
       success: false,
       type: 'error',
       message: 'An unexpected error occurred'
-    }
-  } catch {
-    // Handle any errors from the region mapper or other parts
-    return {
-      success: false,
-      type: 'error',
-      message: 'Failed to check email status. Please try again.'
     }
   }
 }

@@ -51,7 +51,6 @@ const processQueue = (error: unknown, token: string | null = null) => {
 const getAxiosApiClient = async (
   userRegion: string
 ): Promise<AxiosInstance> => {
-  console.log('Getting axios client for region', userRegion)
   if (apiClients[userRegion]) return apiClients[userRegion]
 
   const baseUrl = getRegionBasedBaseUrl(userRegion)
