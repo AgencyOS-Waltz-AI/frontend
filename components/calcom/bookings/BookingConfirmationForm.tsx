@@ -5,14 +5,20 @@ import Button from '@/components/ui/Button'
 import FormTextArea from '@/components/ui/Forms/FormTextArea'
 import Input from '@/components/ui/Input'
 import Label from '@/components/ui/Label'
+import BasePhoneInput from '@/components/ui/PhoneInput'
 import { cn } from '@/utils/utils'
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
+import { isValidPhoneNumber } from 'libphonenumber-js'
 import { Globe, MapPin, User, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { calcomApi } from '../api/client'
-import { IApiBookingResponse, IBookingConfirmationFormPropsFixed, IFormData } from '../types/booking'
+import {
+  IApiBookingResponse,
+  IBookingConfirmationFormPropsFixed,
+  IFormData
+} from '../types/booking'
 import { IBookingField } from '../types/event'
 import { getLocationText } from '../utils/commonUtils'
 
@@ -154,11 +160,6 @@ const BookingConfirmationForm = ({
 
   const handleInputChange = useCallback(
     (fieldName: string, value: string | string[]) => {
-      if (fieldName === 'phoneNumber') {
-        value = (value as string).startsWith('+')
-          ? '+' + (value as string).slice(1).replace(/[^\d]/g, '')
-          : (value as string).replace(/[^\d]/g, '')
-      }
       setFormData(prev => {
         const newData = {
           ...prev,
@@ -238,6 +239,12 @@ const BookingConfirmationForm = ({
     }
     if (formData.location === 'phone' && !formData.phoneNumber?.trim()) {
       newErrors.phoneNumber = 'Phone number is required.'
+    } else if (
+      formData.location === 'phone' &&
+      formData.phoneNumber &&
+      !isValidPhoneNumber(formData.phoneNumber)
+    ) {
+      newErrors.phoneNumber = 'Invalid phone number.'
     }
     if (
       formData.location === 'somewhereElse' &&
@@ -247,131 +254,153 @@ const BookingConfirmationForm = ({
     }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }, [bookingFields, formData, validateEmail, booking.singleEvent?.locations, setErrors])
+  }, [
+    bookingFields,
+    formData,
+    validateEmail,
+    booking.singleEvent?.locations,
+    setErrors
+  ])
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const isValid = validateForm()
-    if (!isValid) {
-      return
-    }
-
-    setIsSubmitting(true)
-    setError(null)
-
-    try {
-      // Create the time in the selected timezone
-      const combined = dayjs.tz(
-        selectedDate.format('YYYY-MM-DD') + ' ' + selectedSlot.format('HH:mm'),
-        selectedTimezone
-      )
-      const startFormatted = combined.format('YYYY-MM-DDTHH:mm:ss.SSSZ')
-
-      // Prepare extra location data
-      let extraLocationData = {}
-      if (formData.location === 'attendeeInPerson') {
-        extraLocationData = {
-          attendeeInPersonAddress: formData.attendeeInPersonAddress
-        }
-      } else if (formData.location === 'phone') {
-        extraLocationData = { phoneNumber: formData.phoneNumber }
-      } else if (formData.location === 'somewhereElse') {
-        extraLocationData = {
-          somewhereElseLocation: formData.somewhereElseLocation
-        }
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault()
+      const isValid = validateForm()
+      if (!isValid) {
+        return
       }
 
-      if (rescheduleBooking) {
-        const rescheduleBy = getUserData()?.email || formData.email
-        const response = await calcomApi.rescheduleBooking(
-          rescheduleBooking.uid,
-          {
-            start: startFormatted,
-            rescheduleBy,
-            reschedulingReason: formData.rescheduleReason || ''
-          }
+      setIsSubmitting(true)
+      setError(null)
+
+      try {
+        // Create the time in the selected timezone
+        const combined = dayjs.tz(
+          selectedDate.format('YYYY-MM-DD') +
+            ' ' +
+            selectedSlot.format('HH:mm'),
+          selectedTimezone
         )
-        onSubmit?.(response.data as IApiBookingResponse)
-      } else {
-        const bookingData = {
-          start: startFormatted,
-          attendee: {
-            name: formData.name,
-            email: formData.email,
-            timeZone:
-              selectedTimezone ||
-              Intl.DateTimeFormat().resolvedOptions().timeZone,
-            language: 'en'
-          },
-          eventTypeId: booking.singleEvent?.id,
-          bookingFieldsResponses: {
-            name: formData.name,
-            email: formData.email,
-            ...Object.fromEntries(
-              Object.entries(formData).filter(
-                ([key]) =>
-                  ![
-                    'name',
-                    'email',
-                    'guests',
-                    'location',
-                    'notes',
-                    'attendeeInPersonAddress',
-                    'phoneNumber',
-                    'somewhereElseLocation'
-                  ].includes(key)
-              )
-            ),
-            ...extraLocationData
-          },
-          guests: formData.guests.filter((g: string) => g.trim()),
-          metadata: {
-            title: formData.title || '',
-            description: formData.notes || '',
-            ...Object.fromEntries(
-              Object.entries(formData).filter(
-                ([key]) =>
-                  ![
-                    'name',
-                    'email',
-                    'guests',
-                    'location',
-                    'title',
-                    'attendeeInPersonAddress',
-                    'phoneNumber',
-                    'somewhereElseLocation'
-                  ].includes(key)
-              )
-            ),
-            ...extraLocationData
-          },
-          // Todo discuss with adeel about that phone number type. earlier we are using phone now we are using attendeePhone
-          location:
-            formData.location === 'attendeeInPerson'
-              ? {
-                  type: 'attendeeAddress',
-                  address: formData.attendeeInPersonAddress
-                }
-              : formData.location === 'somewhereElse'
-                ? {
-                    type: 'attendeeDefined',
-                    location: formData.somewhereElseLocation
-                  }
-                : formData.location === 'phone'
-                  ? { type: 'attendeePhone', phone: formData.phoneNumber }
-                  : { type: formData.location, address: formData.notes || '' }
+        const startFormatted = combined.format('YYYY-MM-DDTHH:mm:ss.SSSZ')
+
+        // Prepare extra location data
+        let extraLocationData = {}
+        if (formData.location === 'attendeeInPerson') {
+          extraLocationData = {
+            attendeeInPersonAddress: formData.attendeeInPersonAddress
+          }
+        } else if (formData.location === 'phone') {
+          extraLocationData = { phoneNumber: formData.phoneNumber }
+        } else if (formData.location === 'somewhereElse') {
+          extraLocationData = {
+            somewhereElseLocation: formData.somewhereElseLocation
+          }
         }
 
-        const response = await calcomApi.createBooking(bookingData)
-        onSubmit?.(response.data as IApiBookingResponse)
+        if (rescheduleBooking) {
+          const rescheduleBy = getUserData()?.email || formData.email
+          const response = await calcomApi.rescheduleBooking(
+            rescheduleBooking.uid,
+            {
+              start: startFormatted,
+              rescheduleBy,
+              reschedulingReason: formData.rescheduleReason || ''
+            }
+          )
+          onSubmit?.(response.data as IApiBookingResponse)
+        } else {
+          const bookingData = {
+            start: startFormatted,
+            attendee: {
+              name: formData.name,
+              email: formData.email,
+              timeZone:
+                selectedTimezone ||
+                Intl.DateTimeFormat().resolvedOptions().timeZone,
+              language: 'en'
+            },
+            eventTypeId: booking.singleEvent?.id,
+            bookingFieldsResponses: {
+              name: formData.name,
+              email: formData.email,
+              ...Object.fromEntries(
+                Object.entries(formData).filter(
+                  ([key]) =>
+                    ![
+                      'name',
+                      'email',
+                      'guests',
+                      'location',
+                      'notes',
+                      'attendeeInPersonAddress',
+                      'phoneNumber',
+                      'somewhereElseLocation'
+                    ].includes(key)
+                )
+              ),
+              ...extraLocationData
+            },
+            guests: formData.guests.filter((g: string) => g.trim()),
+            metadata: {
+              title: formData.title || '',
+              description: formData.notes || '',
+              ...Object.fromEntries(
+                Object.entries(formData).filter(
+                  ([key]) =>
+                    ![
+                      'name',
+                      'email',
+                      'guests',
+                      'location',
+                      'title',
+                      'attendeeInPersonAddress',
+                      'phoneNumber',
+                      'somewhereElseLocation'
+                    ].includes(key)
+                )
+              ),
+              ...extraLocationData
+            },
+            // Todo discuss with adeel about that phone number type. earlier we are using phone now we are using attendeePhone
+            location:
+              formData.location === 'attendeeInPerson'
+                ? {
+                    type: 'attendeeAddress',
+                    address: formData.attendeeInPersonAddress
+                  }
+                : formData.location === 'somewhereElse'
+                  ? {
+                      type: 'attendeeDefined',
+                      location: formData.somewhereElseLocation
+                    }
+                  : formData.location === 'phone'
+                    ? { type: 'attendeePhone', phone: formData.phoneNumber }
+                    : { type: formData.location, address: formData.notes || '' }
+          }
+
+          const response = await calcomApi.createBooking(bookingData)
+          onSubmit?.(response.data as IApiBookingResponse)
+        }
+      } catch (err) {
+        console.error('Booking Error:', err)
+        setError(
+          err instanceof Error ? err.message : 'Failed to create booking'
+        )
+      } finally {
+        setIsSubmitting(false)
       }
-    } catch (err) {
-      console.error('Booking Error:', err)
-      setError(err instanceof Error ? err.message : 'Failed to create booking')
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
+    },
+    [
+      validateForm,
+      selectedDate,
+      selectedSlot,
+      selectedTimezone,
+      formData,
+      rescheduleBooking,
+      onSubmit,
+      booking.singleEvent?.id
+    ]
+  )
 
   const renderField = (field: IBookingField) => {
     switch (field.type) {
@@ -523,23 +552,17 @@ const BookingConfirmationForm = ({
                 )}
                 {formData[field.name] === 'phone' && (
                   <div className='mt-2'>
-                    <Input
+                    <BasePhoneInput
                       id='phoneNumber'
                       name='phoneNumber'
-                      type='text'
-                      className='w-full rounded border px-3 py-2 text-base disabled:cursor-not-allowed disabled:opacity-50'
                       value={formData.phoneNumber || ''}
                       onChange={value =>
                         handleInputChange('phoneNumber', value)
                       }
                       placeholder='Enter phone number'
                       disabled={disableAllFields}
+                      error={errors.phoneNumber}
                     />
-                    {errors.phoneNumber && (
-                      <div className='mt-1 text-xs text-red-500'>
-                        {errors.phoneNumber}
-                      </div>
-                    )}
                   </div>
                 )}
                 {formData[field.name] === 'somewhereElse' && (

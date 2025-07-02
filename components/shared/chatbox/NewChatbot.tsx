@@ -331,7 +331,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
   flex flex-col
   ${
     isMobile
-      ? `w-[95vw] ${isExpanded ? 'h-[98dvh]' : 'h-[350px]'}`
+      ? `w-[95vw] ${isExpanded ? 'h-[98dvh]' : 'h-[98vh]'}`
       : isExpanded
         ? 'h-[640px] w-[786px]'
         : 'h-[350px] w-[420px]'

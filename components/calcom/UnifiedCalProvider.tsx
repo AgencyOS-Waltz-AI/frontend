@@ -1,23 +1,24 @@
 'use client'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { toast } from '@/hooks/use-toast'
+import { useRouter } from 'next/navigation'
 import React, {
   createContext,
-  useContext,
-  useState,
   ReactNode,
   useCallback,
-  useEffect
+  useContext,
+  useEffect,
+  useState
 } from 'react'
-import { toast } from '@/hooks/use-toast'
-import { calcomApi } from './api/client'
 import { bookingApi } from './api/booking'
-import { IEventType, ILocationOption, ITimezone } from './types/event'
+import { calcomApi } from './api/client'
 import { ISchedule } from './types/availability'
 import {
   IAllBooking,
-  IBookingsPagination,
-  IApiBookingResponse
+  IApiBookingResponse,
+  IBookingsPagination
 } from './types/booking'
-import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { IEventType, ILocationOption, ITimezone } from './types/event'
 import { sanitizeEmail } from './utils/commonUtils'
 
 //Todo - We will move this while implementation
@@ -55,8 +56,8 @@ export interface UnifiedCalContextProps {
   ) => Promise<void>
   isLoadingBookings: boolean
   cancelBooking: (uid: string, reason?: string) => Promise<void>
-  requestReschedule: (reason: string) => Promise<void>
-  updateBookingLocation: (location: string) => Promise<void>
+  requestReschedule: (uid: string, reason: string) => Promise<boolean>
+  updateBookingLocation: (uid: string, location: string) => Promise<boolean>
   // Add timezone related props
   timezones: ITimezone[]
   fetchTimezones: () => Promise<void>
@@ -64,6 +65,9 @@ export interface UnifiedCalContextProps {
   // Reschedule booking logic
   rescheduleBooking: IApiBookingResponse | null
   fetchBookingByUid: (uid: string) => Promise<void>
+  addGuestsToBooking: (uid: string, list: string[]) => Promise<boolean>
+  // Add modal loading state
+  isModalLoading: boolean
 }
 
 const UnifiedCalContext = createContext<UnifiedCalContextProps | undefined>(
@@ -91,7 +95,8 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   const [sanitizeUserName, setSanitizeUserName] = useState<string>('')
   const [rescheduleBooking, setRescheduleBooking] =
     useState<IApiBookingResponse | null>(null)
-
+  const [isModalLoading, setIsModalLoading] = useState<boolean>(false)
+  const router = useRouter()
   const fetchSingleEvent = async (id: number) => {
     try {
       setIsLoadingEvent(true)
@@ -256,15 +261,16 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const requestReschedule = async (reason: string) => {
+  const requestReschedule = async (uid: string, reason: string) => {
     try {
-      // TODO: Replace with actual API call
-      // await calcomApi.requestReschedule(id, reason)
+      setIsModalLoading(true)
+      await bookingApi.requestReschedule(uid, reason)
       toast({
         title: 'Success',
         description: 'Reschedule request sent successfully',
         variant: 'default'
       })
+      return true
     } catch (error) {
       console.error('Error requesting reschedule:', error)
       toast({
@@ -272,20 +278,31 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         description: 'Failed to request reschedule',
         variant: 'destructive'
       })
+      return false
+    } finally {
+      setIsModalLoading(false)
     }
   }
 
-  const updateBookingLocation = async (
-    location: string | ILocationOption[]
-  ) => {
+  const updateBookingLocation = async (uid: string, newLocation: string) => {
     try {
-      // TODO: Replace with actual API call
-      // await calcomApi.updateBookingLocation(id, location)
+      setIsModalLoading(true)
+      await bookingApi.updateBookingLocation(uid, newLocation)
+
+      // Update the booking state to reflect the new location
+      setBookings(prev =>
+        prev.map(booking =>
+          booking.uid === uid ? { ...booking, location: newLocation } : booking
+        )
+      )
+
       toast({
         title: 'Success',
         description: 'Booking location updated successfully',
         variant: 'default'
       })
+
+      return true
     } catch (error) {
       console.error('Error updating booking location:', error)
       toast({
@@ -293,6 +310,10 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         description: 'Failed to update booking location',
         variant: 'destructive'
       })
+
+      return false
+    } finally {
+      setIsModalLoading(false)
     }
   }
 
@@ -318,11 +339,35 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Error fetching booking by UID:', error)
       setRescheduleBooking(null)
+      router.back()
       toast({
         title: 'Error',
         description: 'Failed to fetch booking by UID',
         variant: 'destructive'
       })
+    }
+  }
+
+  const addGuestsToBooking = async (uid: string, list: string[]) => {
+    try {
+      setIsModalLoading(true)
+      await bookingApi.addGuests(uid, list)
+      toast({
+        title: 'Success',
+        description: 'Guests added successfully',
+        variant: 'default'
+      })
+      return true
+    } catch (error) {
+      console.error('Error adding guests:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to add guests',
+        variant: 'destructive'
+      })
+      return false
+    } finally {
+      setIsModalLoading(false)
     }
   }
 
@@ -358,7 +403,9 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         fetchTimezones,
         sanitizeUserName,
         rescheduleBooking,
-        fetchBookingByUid
+        fetchBookingByUid,
+        addGuestsToBooking,
+        isModalLoading
       }}
     >
       {children}

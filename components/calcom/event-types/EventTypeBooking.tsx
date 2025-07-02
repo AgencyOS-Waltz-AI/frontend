@@ -1,14 +1,9 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
-import dayjs from 'dayjs'
-import timezone from 'dayjs/plugin/timezone'
-import utc from 'dayjs/plugin/utc'
-import { Clock, MapPin, Globe, User, CalendarIcon } from 'lucide-react'
+import BookingConfirmationForm from '@/components/calcom/bookings/BookingConfirmationForm'
 import BookingDetails from '@/components/calcom/bookings/BookingDetails'
 import CalendarView from '@/components/calcom/bookings/CalendarView'
-import TimeSlots from '@/components/calcom/bookings/TimeSlots'
-import BookingConfirmationForm from '@/components/calcom/bookings/BookingConfirmationForm'
 import MeetingScheduledConfirmation from '@/components/calcom/bookings/MeetingScheduledConfirmation'
+import TimeSlots from '@/components/calcom/bookings/TimeSlots'
 import {
   IApiBookingResponse,
   IBooking
@@ -17,18 +12,23 @@ import {
   IEventType,
   IEventTypeBookingProps
 } from '@/components/calcom/types/event'
-import { BookingCalendarSkeleton } from '../ui/loading'
-import { useCal } from '../UnifiedCalProvider'
-import { calcomApi } from '../api/client'
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
-  SelectItem
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from '@/components/ui/select'
-import { getLocationText } from '../utils/commonUtils'
+import dayjs from 'dayjs'
+import timezone from 'dayjs/plugin/timezone'
+import utc from 'dayjs/plugin/utc'
+import { CalendarIcon, Clock, Globe, MapPin, User } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useState } from 'react'
+import { calcomApi } from '../api/client'
+import { BookingCalendarSkeleton } from '../ui/loading'
+import { useCal } from '../UnifiedCalProvider'
+import { getLocationText } from '../utils/commonUtils'
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)

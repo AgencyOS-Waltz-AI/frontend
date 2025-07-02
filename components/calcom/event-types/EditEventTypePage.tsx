@@ -1,24 +1,24 @@
 'use client'
 
-import { useParams, useSearchParams, useRouter } from 'next/navigation'
-import React, { useEffect, useRef } from 'react'
 import { useCal } from '@/components/calcom/UnifiedCalProvider'
+import { calcomApi } from '@/components/calcom/api/client'
 import EventTypeEditForm from '@/components/calcom/event-types/EventTypeEditForm'
-import { ChevronRight, AlertCircle, ArrowLeft } from 'lucide-react'
+import LimitsSettings from '@/components/calcom/limits/LimitsSettings'
+import { IEventType } from '@/components/calcom/types/event'
+import BinIcon from '@/components/icons/BinIcon'
+import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import { Switch } from '@/components/ui/switch'
-import LimitsSettings from '@/components/calcom/limits/LimitsSettings'
-import BinIcon from '@/components/icons/BinIcon'
-import { calcomApi } from '@/components/calcom/api/client'
 import { toast } from '@/hooks/use-toast'
 import { handleApiError } from '@/utils/utils'
-import Modal from '@/components/shared/Modal'
-import { IEventType } from '@/components/calcom/types/event'
-import { PreviewButton, CopyButton, TABS } from './constants'
+import { AlertCircle, ArrowLeft, ChevronRight } from 'lucide-react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import React, { useEffect, useRef } from 'react'
 import { Loading } from '../ui/loading'
 import EventAvailabilityTab, {
   EventAvailabilityTabRef
 } from './EventAvailabilityTab'
+import { CopyButton, PreviewButton, TABS } from './constants'
 
 export function EditEventTypePage() {
   const params = useParams()

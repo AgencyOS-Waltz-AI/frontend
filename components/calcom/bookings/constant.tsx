@@ -70,3 +70,5 @@ export const TAB_STATUS_MAP: Record<string, string> = {
   Past: 'past',
   Canceled: 'cancelled'
 }
+
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

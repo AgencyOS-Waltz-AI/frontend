@@ -14,6 +14,7 @@ import {
   type ReactNode
 } from 'react'
 import { useCRM } from './CRMContext'
+import { usePathname } from 'next/navigation'
 
 type FilterOperator =
   | 'equals'
@@ -49,12 +50,20 @@ export function FilterProvider({ children }: { children: ReactNode }) {
   const [selectedFilters, setSelectedFilters] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const { crmDispatch } = useCRM()
+  const pathname = usePathname()
 
   // Add function to load saved filters
   const loadSavedFilters = async () => {
     try {
       setIsLoading(true)
-      const response = await getStoredUniFiedFilters()
+      let response = null
+      if (
+        pathname &&
+        !(pathname.startsWith('/crm/email-campaigns') ||
+        pathname.startsWith('/crm/tags'))
+      ) {
+        response = await getStoredUniFiedFilters()
+      }
 
       if (response?.leadViewPreferences?.filters) {
         crmDispatch({

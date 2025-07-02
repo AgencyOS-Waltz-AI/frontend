@@ -43,14 +43,14 @@ import { User } from '../lib/types'
 import ImageModal from '../components/ImageModal'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import { MainLoader } from '@/components/ui/loading_'
-import {
-  Tooltip,
-  TooltipArrow,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger
-} from '@/components/ui/tooltip'
-import Link from 'next/link'
+// import {
+//   Tooltip,
+//   TooltipArrow,
+//   TooltipContent,
+//   TooltipProvider,
+//   TooltipTrigger
+// } from '@/components/ui/tooltip'
+// import Link from 'next/link'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { CREDIT_COSTS, Feature } from '../lib/constants'
 
@@ -62,15 +62,6 @@ const poppins = Poppins({ weight: ['400', '500', '600'], subsets: ['latin'] })
 const montserrat = Montserrat({ subsets: ['latin'] })
 const playfairDisplay = Playfair_Display({ subsets: ['latin'] })
 const raleway = Raleway({ subsets: ['latin'] })
-// const aspectRatios = [
-//   { label: '1:1', w: 25, h: 25 },
-//   { label: '9:16', w: 25, h: 45 },
-//   { label: '4:3', w: 44, h: 34 },
-//   { label: '3:2', w: 45, h: 30 },
-//   { label: '16:9', w: 25, h: 45 },
-//   { label: '3:4', w: 45, h: 34 },
-//   { label: '2:3', w: 45, h: 30 }
-// ]
 
 interface Message {
   text: string
@@ -117,12 +108,6 @@ interface AspectRatio {
   w: number
   h: number
 }
-
-// interface ImageQuality {
-//   id: string
-//   label: string
-//   credits: string
-// }
 
 export interface UserData {
   id: string
@@ -246,7 +231,9 @@ function GenerateImageComponent() {
     null
   )
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  let redoStackHistory: fabric.Object[] = []
+  // let redoStackHistory: fabric.Object[] = []
+  const [redoStackHistory, setRedoStackHistory] = useState<fabric.Object[]>([])
+  const [maskRedoStackHistory, setMaskRedoStackHistory] = useState<fabric.Object[]>([])
   let isRedoing = false
   const [isCropMode, setIsCropMode] = useState(false)
   const [activeObject, setActiveObject] = useState<CustomIText | null>(null)
@@ -265,7 +252,8 @@ function GenerateImageComponent() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isSaving, setIsSaving] = useState(false)
   const [isCancel, setIsCancel] = useState(false)
-
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [isCropDimensions, setIsCropDimensions] = useState({})
   const isMobile = useIsMobile()
 
   useEffect(() => {
@@ -297,6 +285,28 @@ function GenerateImageComponent() {
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null)
   const [isRetouchMode, setIsRetouchMode] = useState(false)
   const [canvasHasImage, setCanvasHasImage] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [isEraseSelected, setIsEraseSelected] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [isReplaceSelected, setIsReplaceSelected] = useState(false)
+  const [isCropSelected, setIsCropSelected] = useState(false)
+  const [isManageHistory, setIsManageHistory] = useState<{
+    undo: Array<{
+      imageSrc: string | undefined;
+      type: string;
+      objects: fabric.Object[];
+      maskCanvasObject: fabric.Object[];
+    }>;
+      // redo: fabric.Object[];
+      redo: Array<{
+        imageSrc: string | undefined;
+        type: string;
+        objects: fabric.Object[];
+        maskCanvasObject: fabric.Object[];
+      }>
+  }>({ undo: [], redo: [] });
+
+
 
   const [value, setValue] = useState<number>(467)
 
@@ -389,13 +399,13 @@ function GenerateImageComponent() {
     // setIsSaveImageModalOpen(false);
     // setIsCancelImageModalOpen(false);
     // If you have any canvas modes active, reset them
-    if (canvas) {
-      canvas.isDrawingMode = false
-    }
-    if (maskCanvas) {
-      maskCanvas.dispose()
-    }
-    setMaskCanvas(null)
+  //   if (canvas) {
+  //     canvas.isDrawingMode = false
+  //   }
+  //   if (maskCanvas) {
+  //     maskCanvas.dispose()
+  //   }
+  //   setMaskCanvas(null)
   }
 
   // When setting activeObject, use type assertion
@@ -562,11 +572,27 @@ function GenerateImageComponent() {
               selectable: false,
               evented: false
             })
-
+            setIsCropDimensions({
+            imageInitDimensions:{width: fixedWidth,
+            height: calculatedHeight,
+            backgroundColor: 'transparent',
+            selection: false},
+            imageDimensions:{
+              scaleX: scale,
+                scaleY: scale,
+                left: left,
+                top: top,
+                selectable: false,
+                evented: false
+          }
+          
+            })
             newCanvas.set('backgroundImage', fabricImage)
             newCanvas.on('object:added', () => {
               if (!isRedoing) {
-                redoStackHistory = []
+                setRedoStackHistory([])
+                setMaskRedoStackHistory([])
+                // redoStackHistory = []
               }
               isRedoing = false
             })
@@ -627,7 +653,7 @@ function GenerateImageComponent() {
       !imageDimensions
     )
       return
-
+      const maskCanvasObject = maskCanvas?.getObjects().map(obj => obj)
     if (maskCanvas) {
       maskCanvas.dispose()
       setMaskCanvas(null)
@@ -746,14 +772,19 @@ function GenerateImageComponent() {
         newMaskCanvas.renderAll()
       }
     })
-
+    if(maskCanvasObject?.length)
+      {
+       
+        maskCanvasObject.forEach((objData: fabric.Object) => {
+          newMaskCanvas?.add(objData)
+      })
+    }
     setMaskCanvas(newMaskCanvas)
     newMaskCanvas.renderAll()
   }
 
   const setupMainCanvas = () => {
     if (!canvas) return
-
     canvas.isDrawingMode = true
     const mainBrush = new fabric.PencilBrush(canvas)
     mainBrush.color = '#D1050F80' // Semi-transparent red
@@ -883,10 +914,18 @@ function GenerateImageComponent() {
     canvas.on('object:added', () => {
       // if we're not in a redo operation, clear the redo history
       if (!isRedoing) {
-        redoStackHistory = []
+        setRedoStackHistory([])
+        setMaskRedoStackHistory([])
       }
       // reset the flag every time an object is added
       isRedoing = false
+      if(isManageHistory?.redo?.length){
+        setIsManageHistory({
+          undo: [],
+          redo: []
+        });
+      }
+      
     })
     canvas.on('selection:cleared', () => setActiveObject(null))
 
@@ -897,25 +936,379 @@ function GenerateImageComponent() {
     }
   }, [canvas])
 
+
   const handleUndoHistory = () => {
-    if (!canvas) return
-    const objs = canvas.getObjects()
+    if (!canvas ) return
+    if(isManageHistory?.undo?.length){
+      const undoState = isManageHistory.undo.pop();
+      /* eslint-disable  @typescript-eslint/no-explicit-any */
+      const currentState = {
+        imageSrc: checkUrlType((canvas.backgroundImage as any)?._element?.src || '') || undefined,
+        type: checkStringType((canvas.backgroundImage as any)?._element?.src || '') || undefined,
+        objects: canvas.getObjects().map(obj => obj),
+        maskCanvasObject:maskCanvas?.getObjects().map(obj => obj),
+        canvasState: {
+          width: canvas.width,
+          height: canvas.height,
+          viewportTransform: [...(canvas.viewportTransform || [1, 0, 0, 1, 0, 0])],
+          imageObject: {
+            scaleX: (canvas.backgroundImage as fabric.Image).scaleX,
+            scaleY: (canvas.backgroundImage as fabric.Image).scaleY,
+            left: (canvas.backgroundImage as fabric.Image).left,
+            top: (canvas.backgroundImage as fabric.Image).top,
+            selectable: false,
+            evented: false
+          }
+        }
+      };
+      // Update history state
+      
+      setIsManageHistory({
+          undo: isManageHistory.undo.slice(0, -1), // Remove last item from undo
+          // @ts-expect-error external-lib-types: incorrect overload signature
+          redo: [currentState]
+      });
+
+      // Restore the background image from the previous state
+      if (undoState?.imageSrc) {
+        const img = document.createElement('img')
+        img.src = undoState.imageSrc;
+
+        
+        
+        img.onload = () => {
+         let  fabribImageObject = {
+            scaleX: (canvas.backgroundImage as fabric.Image).scaleX,
+            scaleY: (canvas.backgroundImage as fabric.Image).scaleY,
+            left: (canvas.backgroundImage as fabric.Image).left,
+            top: (canvas.backgroundImage as fabric.Image).top,
+            selectable: false,
+            evented: false
+          }
+          if(isCropSelected){
+            // @ts-expect-error external-lib-types: incorrect overload signature
+            fabribImageObject = undoState?.canvasState?.imageObject || {};
+            // @ts-expect-error external-lib-types: incorrect overload signature
+            if (undoState?.canvasState) {
+              canvas.setDimensions({
+                // @ts-expect-error external-lib-types: incorrect overload signature
+                width: undoState?.canvasState?.width,
+                // @ts-expect-error external-lib-types: incorrect overload signature
+                height: undoState?.canvasState?.height
+              });
+              // @ts-expect-error external-lib-types: incorrect overload signature
+              if (undoState?.canvasState?.viewportTransform) {
+                // @ts-expect-error external-lib-types: incorrect overload signature
+                canvas.setViewportTransform(undoState?.canvasState?.viewportTransform);
+              }
+            } 
+            
+          }
+          const fabricImage = new fabric.Image(img, {
+            ...fabribImageObject
+            
+          });
+          if(canvas.toObject()?.length)
+            {
+            undoState.objects.forEach(objData => {
+              canvas.remove(objData)  
+            });
+          }
+          if(maskCanvas?.toObject()?.length)
+            {
+            undoState?.maskCanvasObject?.forEach(objData => {
+              maskCanvas.remove(objData)  
+            });
+          }
+           // Restore canvas objects if any
+           if (undoState?.objects && Array.isArray(undoState?.objects) && undoState?.objects?.length) {
+            undoState?.objects?.forEach(objData => {
+              // fabric.util.enlivenObjects([objData], (objects) => {
+              //   objects.forEach(obj => canvas.add(obj));
+              // });
+              canvas.add(objData)            
+            });
+          }
+          if(undoState?.maskCanvasObject?.length)
+            {
+              undoState?.maskCanvasObject?.forEach(objData => {
+              maskCanvas?.add(objData)  
+            });
+          }
+          // if(isCropSelected){
+          //   const dimensions = await getImageDimensions(currentImageUrl) // Use currentImageUrl here
+    
+          //   // Calculate height while maintaining aspect ratio with fixed width of 467
+          //   // const fixedWidth = 467
+          //   const fixedWidth = value
+          //   const aspectRatio = dimensions.height / dimensions.width
+          //   const calculatedHeight = Math.round(fixedWidth * aspectRatio)
+    
+          //   // Set canvas dimensions
+          //   canvas.width = fixedWidth
+          //   canvas.height = calculatedHeight
+          //   canvas.style.width = `${fixedWidth}px`
+          //   canvas.style.height = `${calculatedHeight}px`
+    
+          //   const newCanvas = new fabric.Canvas(canvasRef.current!, {
+          //     width: fixedWidth,
+          //     height: calculatedHeight,
+          //     backgroundColor: 'transparent',
+          //     selection: false
+          //   })
+    
+          //   // Force dimensions after initialization
+          //   newCanvas.setDimensions(
+          //     {
+          //       width: fixedWidth,
+          //       height: calculatedHeight
+          //     },
+          //     {
+          //       cssOnly: false
+          //     }
+          //   )
+          // }
+          canvas.set('backgroundImage', fabricImage);
+          // let  fabribImageDimensions = {
+          //   scaleX: (canvas.backgroundImage as fabric.Image).scaleX,
+          //   scaleY: (canvas.backgroundImage as fabric.Image).scaleY,
+          //   left: (canvas.backgroundImage as fabric.Image).left,
+          //   top: (canvas.backgroundImage as fabric.Image).top,
+          //   selectable: false,
+          //   evented: false
+          // }
+          // if(isCropSelected){ 
+          //   const newCanvas = new fabric.Canvas(canvas!, {
+          //     ...isCropDimensions?.imageInitDimensions
+          // })
+            
+            // newCanvas.setDimensions({
+            //   width: isCropDimensions?.imageInitDimensions?.fixedWidth,
+            //   height: isCropDimensions?.imageInitDimensions?.calculatedHeight
+            // },
+            // {
+            //   cssOnly: false
+            // })
+            // if(isCropSelected){
+            //   canvas.setDimensions({
+            //     ...imageDimensions?.original
+            //   })
+            // }
+            
+            
+            // canvas.set('dimensions',newCanvas) 
+            
+          // }
+          
+          setBackgroundImage(fabricImage);
+          canvas.renderAll();
+          maskCanvas?.renderAll();
+        };
+      }
+
+     
+    }else {
+    
+      const objs = canvas.getObjects()
+
     if (objs.length > 0) {
-      // const last = objs.pop()!
-      // @ts-expect-error: canvas._objects.pop() may return undefined, but logic is safe
-      redoStackHistory = [...redoStackHistory, canvas._objects.pop()]
+      const canvasStateObject = [...redoStackHistory, canvas._objects.pop()] ;
+      const maskStateObjects = [...maskRedoStackHistory, maskCanvas?._objects.pop()];
       canvas.renderAll()
+      maskCanvas?.renderAll()
+      // @ts-expect-error external-lib-types: incorrect overload signature
+      setRedoStackHistory(canvasStateObject)
+      // @ts-expect-error external-lib-types: incorrect overload signature
+      setMaskRedoStackHistory(maskStateObjects)
+      setModifiedImage(null)
+      setIsCropSelected(false)
+      setIsManageHistory({
+        undo: [],
+        redo: []
+    });
     }
+    }
+    
+    
   }
 
   const handleRedoHistory = () => {
-    if (!canvas) return
-    if (redoStackHistory.length > 0) {
-      isRedoing = true
-      // @ts-expect-error: redoStackHistory.pop() may return undefined, but logic is safe
-      canvas.add(redoStackHistory.pop())
-      canvas.renderAll()
-    }
+      if (!canvas) return
+
+      if (isManageHistory?.redo?.length) {
+        const redoState = isManageHistory.redo.pop();
+        /* eslint-disable  @typescript-eslint/no-explicit-any */
+        const currentState = {
+          imageSrc: checkUrlType((canvas.backgroundImage as any)?._element?.src || ''),
+          type: checkStringType((canvas.backgroundImage as any)?._element?.src || ''),
+          objects: canvas.getObjects().map(obj => obj),
+          maskCanvasObject:maskCanvas?.getObjects().map(obj => obj),
+          canvasState: {
+            width: canvas.width,
+            height: canvas.height,
+            viewportTransform: [...(canvas.viewportTransform || [1, 0, 0, 1, 0, 0])],
+            imageObject: {
+              scaleX: (canvas.backgroundImage as fabric.Image).scaleX,
+              scaleY: (canvas.backgroundImage as fabric.Image).scaleY,
+              left: (canvas.backgroundImage as fabric.Image).left,
+              top: (canvas.backgroundImage as fabric.Image).top,
+              selectable: false,
+              evented: false
+            }
+          }
+        };
+        
+        // Update history state
+        setIsManageHistory({
+          // @ts-expect-error external-lib-types: incorrect overload signature
+            undo: [currentState],
+            redo: isManageHistory.redo.slice(0, -1) // Remove last item from redo
+        });
+
+        // Restore the background image from the redo state
+        // @ts-expect-error external-lib-types: incorrect overload signature
+        if (redoState.imageSrc) {
+          const img = document.createElement('img')
+          // @ts-expect-error external-lib-types: incorrect overload signature
+          img.src = redoState.imageSrc;
+          // @ts-expect-error external-lib-types: incorrect overload signature
+          setModifiedImage(redoState.imageSrc);
+           // setImageDimensions({
+            //   original: { width: cropWidth, height: cropHeight },
+            //   scaled: { width: scaledWidth, height: scaledHeight },
+            //   scale
+            // })
+            // let fabricObject = isCropSelected?{
+            //    ...imageDimensions.scale
+            // }:{
+            //   scaleX: (canvas.backgroundImage as fabric.Image).scaleX,
+            //   scaleY: (canvas.backgroundImage as fabric.Image).scaleY,
+            //   left: (canvas.backgroundImage as fabric.Image).left,
+            //   top: (canvas.backgroundImage as fabric.Image).top,
+            //   selectable: false,
+            //   evented: false
+            // }
+            let fabricImageObject = {
+              scaleX: (canvas.backgroundImage as fabric.Image).scaleX,
+                scaleY: (canvas.backgroundImage as fabric.Image).scaleY,
+                left: (canvas.backgroundImage as fabric.Image).left,
+                top: (canvas.backgroundImage as fabric.Image).top,
+                selectable: false,
+                evented: false
+            };
+            if(isCropSelected){
+              // @ts-expect-error external-lib-types: incorrect overload signature
+              fabricImageObject = redoState?.canvasState?.imageObject || '';
+              // @ts-expect-error external-lib-types: incorrect overload signature
+              if (redoState?.canvasState) {
+                canvas.setDimensions({
+                  // @ts-expect-error external-lib-types: incorrect overload signature
+                  width: redoState?.canvasState?.width,
+                  // @ts-expect-error external-lib-types: incorrect overload signature
+                  height: redoState?.canvasState?.height
+                });
+                // @ts-expect-error external-lib-types: incorrect overload signature
+                if (redoState?.canvasState?.viewportTransform) {
+                  // @ts-expect-error external-lib-types: incorrect overload signature
+                  canvas.setViewportTransform(redoState?.canvasState?.viewportTransform);
+                }
+              } 
+              
+            }
+          img.onload = () => {
+            
+            const fabricImage = new fabric.Image(img, {
+              ...fabricImageObject
+            });
+            // @ts-expect-error external-lib-types: incorrect overload signature
+            if (redoState.objects && Array.isArray(redoState.objects) && redoState.objects.length) {
+              // canvas.clear();
+              // canvas.set('backgroundImage', fabricImage);
+              if(redoState?.objects?.length){
+                redoState?.objects?.forEach(objData => {
+                  canvas.add(objData)  
+                });
+              }else {
+                // Clear all objects from canvas except background
+                const objects = canvas.getObjects();
+                objects?.forEach(obj => {
+                  canvas.remove(obj);
+                });
+              }
+              if(redoState?.maskCanvasObject?.length)
+            {
+            redoState?.maskCanvasObject?.forEach(objData => {
+              maskCanvas?.add(objData)  
+            });
+          }else {
+            maskCanvas?.getObjects().map(obj => {
+              
+              maskCanvas?.remove(obj);
+            })
+          }
+              
+            }else {
+              canvas.getObjects().map(obj => {
+                
+                canvas.remove(obj);
+              })
+              maskCanvas?.getObjects().map(obj => {
+                
+                maskCanvas?.remove(obj);
+              })
+            }
+            
+            // if(isCropSelected){
+            // canvas.setDimensions({
+            //   ...imageDimensions.scaled
+            // })}
+            // setImageDimensions({
+            //   original: { width: cropWidth, height: cropHeight },
+            //   scaled: { width: scaledWidth, height: scaledHeight },
+            //   scale
+            // })
+            canvas.set('backgroundImage', fabricImage);
+            setBackgroundImage(fabricImage);
+            
+            // Restore canvas objects if any
+            // if (redoState.objects && Array.isArray(redoState.objects)) {
+            //   canvas.clear();
+            //   canvas.set('backgroundImage', fabricImage);
+            //   redoState.objects.forEach(objData => {
+            //     fabric.util.enlivenObjects([objData], (objects) => {
+            //       objects.forEach(obj => canvas.add(obj));
+            //     });
+            //   });
+            // }
+            
+            canvas.renderAll();
+            maskCanvas?.renderAll();
+          };
+        }
+      }else {
+        if (redoStackHistory.length > 0) {
+          const canvasObjectState = redoStackHistory
+          const maskCanvasObject = maskRedoStackHistory
+          isRedoing = true
+          // @ts-expect-error external-lib-types: incorrect overload signature
+          canvas.add(canvasObjectState.pop())
+          // @ts-expect-error external-lib-types: incorrect overload signature
+          maskCanvas?.add(maskCanvasObject.pop())
+          canvas.renderAll()
+          maskCanvas?.renderAll()
+          setIsCropSelected(false)
+          setRedoStackHistory(canvasObjectState)
+          setMaskRedoStackHistory(maskCanvasObject)
+          setModifiedImage(null)
+          setIsManageHistory({
+            undo: [],
+            redo: []
+        });
+        }
+           
+      }
+
+      
   }
 
   const handleAddText = async (): Promise<void> => {
@@ -941,7 +1334,6 @@ function GenerateImageComponent() {
     setHasTextModifications(true)
   }
 
-  // Utility function for URL to base64 conversion
 
   const urlToBase64 = async (url: string): Promise<string> => {
     const response = await fetch(url)
@@ -1256,7 +1648,7 @@ function GenerateImageComponent() {
     if (activeObj && activeObj.isType('i-text')) {
       activeObj.set('textAlign', align)
       canvas.renderAll()
-      setTextAlignState(align) // <== add this
+      setTextAlignState(align)
     }
   }
 
@@ -1468,11 +1860,212 @@ function GenerateImageComponent() {
   //     img.onerror = () => reject(new Error('Failed to load image'))
   //   })
   // }
+  const applyCrop = () => {
+    if (!canvas || !backgroundImage) return
+    // setIsCropSelected(true);
 
-  const applyAIBrush = async () => {
-    if (!canvas || !maskCanvas || !backgroundImage) return
+    // const currentState = {
+    //   imageSrc: checkUrlType((canvas.backgroundImage as any)?._element?.src || ''),
+    //   type: checkStringType((canvas.backgroundImage as any)?._element?.src || ''),
+    //   objects: canvas.getObjects().map(obj => obj),
+    //   // objects: canvas._objects
+    //   canvasState: {
+    //     width: canvas.width,
+    //     height: canvas.height,
+    //     viewportTransform: [...(canvas.viewportTransform || [1, 0, 0, 1, 0, 0])],
+    //     imageObject:{
+    //       scaleX: (canvas.backgroundImage as fabric.Image).scaleX,
+    //       scaleY: (canvas.backgroundImage as fabric.Image).scaleY,
+    //       left: (canvas.backgroundImage as fabric.Image).left,
+    //       top: (canvas.backgroundImage as fabric.Image).top,
+    //       selectable: false,
+    //       evented: false
+    //     }
+    //   }
+
+    // };
+
+    // Update history state with current state
+    // setIsManageHistory({
+    //   ...isManageHistory,
+    //   undo: [currentState],
+    //   redo: []
+    // });
+
+    const objects = canvas
+      .getObjects()
+      .filter(obj => (obj as CropRect).data?.type !== 'cropRect')
+    const bg = canvas.backgroundImage as fabric.Image
+    const cropRect = canvas
+      .getObjects()
+      .find(obj => (obj as CropRect).data?.type === 'cropRect') as fabric.Rect
+
+    if (!bg || !cropRect) return
+
+    const imgElement = bg.getElement() as HTMLImageElement
+    const tempCanvas = document.createElement('canvas')
+    const ctx = tempCanvas.getContext('2d')
+    if (!ctx) return
+
+    // Calculate crop dimensions in original image coordinates
+    const scaleX = imgElement.naturalWidth / (bg.width! * (bg.scaleX || 1))
+    const scaleY = imgElement.naturalHeight / (bg.height! * (bg.scaleY || 1))
+
+    const cropX = (cropRect.left! - (bg.left || 0)) * scaleX
+    const cropY = (cropRect.top! - (bg.top || 0)) * scaleY
+    const cropWidth = cropRect.width! * cropRect.scaleX! * scaleX
+    const cropHeight = cropRect.height! * cropRect.scaleY! * scaleY
+
+    // Set temp canvas to cropped dimensions
+    tempCanvas.width = cropWidth
+    tempCanvas.height = cropHeight
 
     try {
+      // Draw cropped portion
+      ctx.drawImage(
+        imgElement,
+        cropX,
+        cropY,
+        cropWidth,
+        cropHeight,
+        0,
+        0,
+        cropWidth,
+        cropHeight
+      )
+
+
+      // Get cropped data URL
+      const croppedDataUrl = tempCanvas.toDataURL('image/png')
+
+      // Create new image with cropped dimensions
+      const croppedImg = document.createElement('img')
+      croppedImg.crossOrigin = 'anonymous'
+      croppedImg.src = croppedDataUrl
+
+      croppedImg.onload = () => {
+        // Calculate new dimensions that maintain aspect ratio and fit the screen
+        const maxWidth = window.innerWidth - 160 // 120px sidebar + 40px padding
+        const maxHeight = window.innerHeight - 120 // navbar + padding
+
+        const {
+          width: scaledWidth,
+          height: scaledHeight,
+          scale
+        } = calculateAspectRatioFit(cropWidth, cropHeight, maxWidth, maxHeight)
+
+        // Update canvas dimensions with scaled values
+        canvas.setDimensions({
+          width: scaledWidth,
+          height: scaledHeight
+        })
+        maskCanvas?.setDimensions({
+          width: scaledWidth,
+          height: scaledHeight
+        });
+        maskCanvas?.renderAll()
+        // Create new background image
+        const newBg = new fabric.Image(croppedImg, {
+          selectable: false,
+          evented: false,
+          left: 0,
+          top: 0,
+          scaleX: scale,
+          scaleY: scale
+        })
+
+        // Clear and set new background
+        canvas.clear()
+        canvas.set('backgroundImage', newBg)
+
+        // Re-add objects with adjusted positions and scaling
+        objects.forEach(obj => {
+          obj.set({
+            left: (obj.left! - cropRect.left!) * (scale / cropRect.scaleX!),
+            top: (obj.top! - cropRect.top!) * (scale / cropRect.scaleY!),
+            selectable: true,
+            evented: true
+          })
+          canvas.add(obj)
+        })
+        canvas.renderAll()
+        setBackgroundImage(newBg)
+        setImageDimensions({
+          original: { width: cropWidth, height: cropHeight },
+          scaled: { width: scaledWidth, height: scaledHeight },
+          scale
+        })
+
+        // Exit crop mode
+        setIsCropMode(false)
+        setActiveOption(null)
+        saveCanvasState()
+        setModifiedImage(croppedDataUrl)
+      }
+
+      croppedImg.onerror = error => {
+        console.error('Error loading cropped image:', error)
+        toast({
+          title: 'Error',
+          description: 'Failed to crop image. Please try again.',
+          variant: 'destructive'
+        })
+      }
+    } catch (error) {
+      console.error('Error during crop:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to crop image. Please try again.',
+        variant: 'destructive'
+      })
+    }
+  }
+
+  const cancelCrop = () => {
+    if (!canvas) return
+
+    // Remove crop rectangle
+    const cropRect = canvas
+      .getObjects()
+      .find(obj => (obj as CropRect).data?.type === 'cropRect')
+    if (cropRect) {
+      canvas.remove(cropRect)
+    }
+
+    // Re-enable all objects
+    canvas.getObjects().forEach(obj => {
+      obj.set({
+        selectable: true,
+        evented: true
+      })
+    })
+
+    setIsCropMode(false)
+    setActiveOption(null)
+    canvas.renderAll()
+  }
+  const applyAIBrush = async () => {
+    if (!canvas || !maskCanvas || !backgroundImage) return
+    setRedoStackHistory([])
+    setIsEraseSelected(true)
+    setIsCropSelected(false)
+    try {
+
+      const currentState = {
+        imageSrc: checkUrlType((canvas.backgroundImage as any)?._element?.src || '') || undefined,
+        type: checkStringType((canvas.backgroundImage as any)?._element?.src || ''),
+        objects: canvas.getObjects().map(obj => obj),
+        // objects: canvas._objects
+        maskCanvasObject:maskCanvas.getObjects().map(obj => obj)
+
+      };
+
+      // Update history state with current state
+      setIsManageHistory({
+        undo: [currentState],
+        redo: []
+      });
+
       const currentBg = canvas.backgroundImage as fabric.Image
       const currentImgElement = currentBg.getElement() as HTMLImageElement
 
@@ -1513,7 +2106,6 @@ function GenerateImageComponent() {
 
       // console.log('modified base64', base64Data)
       setModifiedImage(base64Data as string)
-
       // Create and load image
       const img = document.createElement('img')
       img.src = url
@@ -1535,10 +2127,12 @@ function GenerateImageComponent() {
         const currentObjects = canvas?.getObjects()
         const currentState = {
           objects: currentObjects.map(obj => obj.toJSON()),
-          backgroundImage: canvas.backgroundImage
+          backgroundImage: canvas.backgroundImage,
+          maskCanvasObject:maskCanvas.getObjects().map(obj => obj)
         }
         setUndoStack(prev => [...prev, JSON.stringify(currentState)])
         setRedoStack([])
+
         canvas.set('backgroundImage', fabricImage)
         canvas.renderAll()
         setBackgroundImage(fabricImage)
@@ -1560,17 +2154,19 @@ function GenerateImageComponent() {
   const cleanupCanvas = () => {
     // Clean up main canvas
     if (canvas) {
-      canvas.off('path:created')
-      canvas.isDrawingMode = false
+      // canvas.off('path:created')
+      // canvas.isDrawingMode = false
       const paths = canvas?.getObjects().filter(obj => obj.type === 'path')
       paths.forEach(path => canvas.remove(path))
       canvas.renderAll()
     }
-
     // Clean up mask canvas
     if (maskCanvas) {
-      maskCanvas.dispose()
-      setMaskCanvas(null)
+      const paths = maskCanvas?.getObjects().filter(obj => obj.type === 'path')
+      paths.forEach(path => maskCanvas.remove(path))
+      maskCanvas.renderAll()
+      // maskCanvas.dispose()
+      // setMaskCanvas(null)
     }
 
     // Reset states
@@ -1582,9 +2178,13 @@ function GenerateImageComponent() {
   }
 
   const handleAIBrushClick = async () => {
+    setIsManageHistory({
+      undo: [],
+      redo: []
+    });
     saveCanvasStateForUndo()
     cleanupPreviousOption()
-    await cleanupCanvas()
+    // await cleanupCanvas()
     closeAllOverlays()
     setIsAIBrushMode(!isAIBrushMode)
     setActiveOption('ai-brush')
@@ -1595,7 +2195,11 @@ function GenerateImageComponent() {
   }
 
   const handleAIReplaceClick = async () => {
-    await cleanupCanvas()
+    setIsManageHistory({
+      undo: [],
+      redo: []
+    });
+    // await cleanupCanvas()
     saveCanvasStateForUndo()
     closeAllOverlays()
     setIsAIReplaceMode(!isAIReplaceMode)
@@ -1629,6 +2233,37 @@ function GenerateImageComponent() {
 
   const applyAIReplace = async (prompt: string) => {
     if (!canvas || !maskCanvas) return
+    setIsReplaceSelected(true)
+    setIsCropSelected(false)
+
+    const currentState = {
+      imageSrc: checkUrlType((canvas.backgroundImage as any)?._element?.src || '') || undefined,
+      type: checkStringType((canvas.backgroundImage as any)?._element?.src || ''),
+      objects: canvas.getObjects().map(obj => obj),
+      maskCanvasObject:maskCanvas.getObjects().map(obj => obj),
+      // objects: canvas._objects
+
+    };
+    // Update history state with current state
+    setIsManageHistory({
+      ...isManageHistory,
+      undo: [currentState],
+      redo: []
+    });
+
+      const CanvesDimesion = {
+        width: canvas.width,
+        height: canvas.height,
+        viewportTransform: [...(canvas.viewportTransform || [1, 0, 0, 1, 0, 0])],
+        imageObject:{
+          scaleX: (canvas.backgroundImage as fabric.Image).scaleX,
+          scaleY: (canvas.backgroundImage as fabric.Image).scaleY,
+          left: (canvas.backgroundImage as fabric.Image).left,
+          top: (canvas.backgroundImage as fabric.Image).top,
+          selectable: false,
+          evented: false
+        }
+      }
     try {
       // Check if user has drawn anything on the mask canvas
       const maskObjects = maskCanvas.getObjects()
@@ -1644,7 +2279,6 @@ function GenerateImageComponent() {
 
       setReplaceText(prompt)
       // const maskImageData = maskCanvas.toDataURL()
-      const sourceImageUrl = modifiedImage || originalImageUrl
       // const getImgDimesions = await getImageDimensions(sourceImageUrl)
       // const resizedMaskData = await resizeBase64Image(
       //   maskImageData,
@@ -1665,7 +2299,7 @@ function GenerateImageComponent() {
       setIsGenerating(true)
       setIsCanvasLoading(true)
       const response = await replaceTextInImage(
-        sourceImageUrl,
+        checkUrlType((canvas.backgroundImage as any)?._element?.src || '') || '',
         // resizedMaskData,
         maskImageData,
         prompt
@@ -1678,28 +2312,77 @@ function GenerateImageComponent() {
         reader.onloadend = () => resolve(reader.result)
         reader.readAsDataURL(modifiedImageBlob)
       })
+// Function to get the image dimensions from base64
+// function getBase64ImageDimensions(base64String, callback) {
+//   const img = new Image();
+//   img.onload = function() {
+//       callback({
+//           width: img.width,
+//           height: img.height
+//       });
+//   };
+//   img.src = base64String;
+// }
 
+// // Assuming currentImageUrl is a base64 image string or URL
+// const currentImageUrl:any = base64Data; // Replace with your base64 string or URL
+
+// async function setCanvasDimensions(currentImageUrl) {
+//   // First, get the dimensions of the image
+//   const dimensions = await new Promise((resolve) => {
+//       getBase64ImageDimensions(currentImageUrl, resolve);
+//   });
+
+//   // Calculate height while maintaining the aspect ratio
+//   const fixedWidth = value;
+//   const aspectRatio = dimensions.height / dimensions.width;
+//   const calculatedHeight = Math.round(fixedWidth * aspectRatio);
+// }
+//          // Image will take full height
+
+            // const fabricImage = new fabric.Image(img, {
+            //   scaleX: scale,
+            //   scaleY: scale,
+            //   left: left,
+            //   top: top,
+            //   selectable: false,
+            //   evented: false
+            // })
       setModifiedImage(base64Data as string)
       const img = document.createElement('img')
       img.src = url
       await new Promise((resolve, reject) => {
         img.onload = () => {
           // Use existing canvas dimensions and scale
-          const currentBackgroundImage = canvas.backgroundImage as fabric.Image
+          const currentBg = canvas.backgroundImage as fabric.Image;
+          if (!currentBg) return;
 
+          const width=img.width;
+          const scale = value / width
+
+          // Image will be scaled proportionally
+          const left = 0 // Image will take full width
+          const top = 0
+          canvas.clear()
+
+          // Create new image with the same dimensions and position
           const fabricImage = new fabric.Image(img, {
-            scaleX: currentBackgroundImage.scaleX,
-            scaleY: currentBackgroundImage.scaleY,
-            left: currentBackgroundImage.left,
-            top: currentBackgroundImage.top,
+            scaleX: scale,
+            scaleY: scale,
+            left: left,
+            top: top,
             selectable: false,
             evented: false
           })
-
+            canvas.setDimensions({
+              width: CanvesDimesion?.width,
+              height: CanvesDimesion?.height
+            });
+          
           canvas.set('backgroundImage', fabricImage)
           canvas.renderAll()
           setBackgroundImage(fabricImage)
-          URL.revokeObjectURL(url)
+          // URL.revokeObjectURL(url)
           cleanupCanvas()
           resolve(null)
         }
@@ -1718,6 +2401,7 @@ function GenerateImageComponent() {
       setIsGenerating(false)
       setIsCanvasLoading(false)
       setIsRetouchMode(false)
+      setIsReplaceSelected(false)
     }
   }
 
@@ -1998,157 +2682,29 @@ function GenerateImageComponent() {
     }
   }
 
-  const applyCrop = () => {
-    if (!canvas || !backgroundImage) return
-
-    const objects = canvas
-      .getObjects()
-      .filter(obj => (obj as CropRect).data?.type !== 'cropRect')
-    const bg = canvas.backgroundImage as fabric.Image
-    const cropRect = canvas
-      .getObjects()
-      .find(obj => (obj as CropRect).data?.type === 'cropRect') as fabric.Rect
-
-    if (!bg || !cropRect) return
-
-    const imgElement = bg.getElement() as HTMLImageElement
-    const tempCanvas = document.createElement('canvas')
-    const ctx = tempCanvas.getContext('2d')
-    if (!ctx) return
-
-    // Calculate crop dimensions in original image coordinates
-    const scaleX = imgElement.naturalWidth / (bg.width! * (bg.scaleX || 1))
-    const scaleY = imgElement.naturalHeight / (bg.height! * (bg.scaleY || 1))
-
-    const cropX = (cropRect.left! - (bg.left || 0)) * scaleX
-    const cropY = (cropRect.top! - (bg.top || 0)) * scaleY
-    const cropWidth = cropRect.width! * cropRect.scaleX! * scaleX
-    const cropHeight = cropRect.height! * cropRect.scaleY! * scaleY
-
-    // Set temp canvas to cropped dimensions
-    tempCanvas.width = cropWidth
-    tempCanvas.height = cropHeight
-
-    try {
-      // Draw cropped portion
-      ctx.drawImage(
-        imgElement,
-        cropX,
-        cropY,
-        cropWidth,
-        cropHeight,
-        0,
-        0,
-        cropWidth,
-        cropHeight
-      )
-
-      // Get cropped data URL
-      const croppedDataUrl = tempCanvas.toDataURL('image/png')
-
-      // Create new image with cropped dimensions
-      const croppedImg = document.createElement('img')
-      croppedImg.crossOrigin = 'anonymous'
-      croppedImg.src = croppedDataUrl
-
-      croppedImg.onload = () => {
-        // Calculate new dimensions that maintain aspect ratio and fit the screen
-        const maxWidth = window.innerWidth - 160 // 120px sidebar + 40px padding
-        const maxHeight = window.innerHeight - 120 // navbar + padding
-
-        const {
-          width: scaledWidth,
-          height: scaledHeight,
-          scale
-        } = calculateAspectRatioFit(cropWidth, cropHeight, maxWidth, maxHeight)
-
-        // Update canvas dimensions with scaled values
-        canvas.setDimensions({
-          width: scaledWidth,
-          height: scaledHeight
-        })
-
-        // Create new background image
-        const newBg = new fabric.Image(croppedImg, {
-          selectable: false,
-          evented: false,
-          left: 0,
-          top: 0,
-          scaleX: scale,
-          scaleY: scale
-        })
-
-        // Clear and set new background
-        canvas.clear()
-        canvas.set('backgroundImage', newBg)
-
-        // Re-add objects with adjusted positions and scaling
-        objects.forEach(obj => {
-          obj.set({
-            left: (obj.left! - cropRect.left!) * (scale / cropRect.scaleX!),
-            top: (obj.top! - cropRect.top!) * (scale / cropRect.scaleY!),
-            selectable: true,
-            evented: true
-          })
-          canvas.add(obj)
-        })
-
-        canvas.renderAll()
-        setBackgroundImage(newBg)
-        setImageDimensions({
-          original: { width: cropWidth, height: cropHeight },
-          scaled: { width: scaledWidth, height: scaledHeight },
-          scale
-        })
-
-        // Exit crop mode
-        setIsCropMode(false)
-        setActiveOption(null)
-        saveCanvasState()
-        setModifiedImage(croppedDataUrl)
-      }
-
-      croppedImg.onerror = error => {
-        console.error('Error loading cropped image:', error)
-        toast({
-          title: 'Error',
-          description: 'Failed to crop image. Please try again.',
-          variant: 'destructive'
-        })
-      }
-    } catch (error) {
-      console.error('Error during crop:', error)
-      toast({
-        title: 'Error',
-        description: 'Failed to crop image. Please try again.',
-        variant: 'destructive'
-      })
+  function checkStringType(str: string) {
+    if (str.startsWith("http")) {
+      return "url";
+    } else if (str.startsWith("data:image")) {
+      return "base64";
+    } else if (str.startsWith("blob:")){
+      return "base64";
+    }else {
+      return "unknown"; // Handle any other cases
+    }
+  }
+  function checkUrlType(str: string) {
+    if (str.startsWith("http")) {
+      return str;
+    } else if (str.startsWith("data:image")) {
+      return str;
+    } else if (str.startsWith("blob:")){
+      return modifiedImage;
+    }else {
+      return "unknown"; // Handle any other cases
     }
   }
 
-  const cancelCrop = () => {
-    if (!canvas) return
-
-    // Remove crop rectangle
-    const cropRect = canvas
-      .getObjects()
-      .find(obj => (obj as CropRect).data?.type === 'cropRect')
-    if (cropRect) {
-      canvas.remove(cropRect)
-    }
-
-    // Re-enable all objects
-    canvas.getObjects().forEach(obj => {
-      obj.set({
-        selectable: true,
-        evented: true
-      })
-    })
-
-    setIsCropMode(false)
-    setActiveOption(null)
-    canvas.renderAll()
-  }
 
   useEffect(() => {
     const getUser = () => {
@@ -2276,6 +2832,7 @@ function GenerateImageComponent() {
           isOverallGenerating={isGenerating}
           handleAIReplaceClick={handleAIReplaceClick}
           handleAIBrushClick={handleAIBrushClick}
+          handleResizeClick={setupMaskCanvas}
           isRetouchMode={isRetouchMode}
           isAIBrushMode={isAIBrushMode}
           isAIReplaceMode={isAIReplaceMode}
@@ -2417,10 +2974,10 @@ function GenerateImageComponent() {
                       if (canvas) {
                         canvas.isDrawingMode = false
                       }
-                      if (maskCanvas) {
-                        maskCanvas.dispose()
-                      }
-                      setMaskCanvas(null)
+                      // if (maskCanvas) {
+                      //   maskCanvas.dispose()
+                      // }
+                      // setMaskCanvas(null)
                     }}
                     className='text-gray-400 hover:text-white'
                   >
@@ -2525,10 +3082,10 @@ function GenerateImageComponent() {
                       if (canvas) {
                         canvas.isDrawingMode = false
                       }
-                      if (maskCanvas) {
-                        maskCanvas.dispose()
-                      }
-                      setMaskCanvas(null)
+                      // if (maskCanvas) {
+                      //   maskCanvas.dispose()
+                      // }
+                      // setMaskCanvas(null)
                     }}
                     className='text-gray-400 hover:text-white'
                   >
@@ -3360,7 +3917,6 @@ function GenerateImageComponent() {
             )}
             {!galleryImagesLoading && galleryImages.length > 0 && (
               <>
-                <p className='text-white'>{galleryImages[0]?.prompt}</p>
                 <div className='mt-4 grid grid-cols-1 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
                   {galleryImages.map(image => (
                     <div key={image?.id} className='w-full'>

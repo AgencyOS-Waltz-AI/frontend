@@ -26,7 +26,6 @@ import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ProModal } from '@/components/shared/ProModal'
 import { WALTER_CHAT_MESSAGE_KEY } from '../chatbox/constants'
-import { useDynamicIsMobile } from '@/hooks/use-dynamic-is-mobile'
 
 const HeaderAuthControls = ({
   user,
@@ -45,7 +44,7 @@ const HeaderAuthControls = ({
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isPro = plan && plan.toLowerCase().includes('pro')
-  const isMobile = useDynamicIsMobile(isPro as boolean)
+  const isMobile = useIsMobile()
   const [proModalOpen, setProModalOpen] = useState(false)
   const redirectURL =
     typeof window !== 'undefined' ? window.location.pathname : ''
@@ -175,7 +174,8 @@ const HeaderAuthControls = ({
           </PopoverContent>
         </Popover>
       )}
-      <div className='hidden h-full items-center md:flex'>
+      {/* TODO: Hide Language Dropdown Until Multi-Language Support Is Available */}
+      {/* <div className='hidden h-full items-center md:flex'>
         <DropdownMenu>
           <DropdownMenuTrigger className='flex h-full items-center space-x-1 px-2 text-sm text-gray-700 hover:text-gray-900 md:px-0'>
             <span className='my-auto'>English</span>
@@ -187,7 +187,7 @@ const HeaderAuthControls = ({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+      </div> */}
 
       {!isMobile && (
         <div className='flex h-full items-center'>

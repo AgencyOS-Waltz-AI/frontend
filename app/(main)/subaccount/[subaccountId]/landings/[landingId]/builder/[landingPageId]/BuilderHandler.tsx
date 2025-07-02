@@ -187,6 +187,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           setDnsSetupModalOpen={setIsDnsSetupModalOpen}
           setDnsRecord={setDnsRecord}
           setSyncDomainDNSModalOpen={setIsSyncDomainDNSModalOpen}
+          setIsSyncDomainDNSModalOpen={setIsSyncDomainDNSModalOpen}
         />
       )}
 

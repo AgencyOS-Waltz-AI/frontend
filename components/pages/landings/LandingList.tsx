@@ -120,7 +120,9 @@ export default function LandingList({
         const allLanding = response?.landings
         const totalCount = response?.totalCount
         if (response?.landings) {
-          setlandings(allLanding)
+          setlandings(prevLandings => 
+            currentPage > 1 ? [...prevLandings, ...allLanding] : allLanding
+          )
           setTotalCount(totalCount || 0)
         } else setlandings([])
       } else {

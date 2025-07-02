@@ -47,7 +47,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     totalPages,
     sortOrder,
     setSortOrder,
-    total,
+    totalResults,
     setSearchTerm,
     refetchTags,
     setFormattedDateRange
@@ -212,8 +212,9 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
         {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
         <DataTable
           columns={tagColumns}
+          totalResults={totalResults}
           visibleColumns={tagColumns}
-          visibleCount={total}
+          visibleCount={totalResults}
           filteredData={tags}
           title='Tags'
           selectedData={selectedTags}
@@ -228,7 +229,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
             isPaginationClicked: false,
             setVisibleCount: () => {},
             setPaginationLoading: () => {},
-            visibleCount: total
+            visibleCount: totalResults
           }}
           sorting={sortOrder}
           setSorting={setSortOrder}

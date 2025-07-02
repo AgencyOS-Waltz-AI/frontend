@@ -37,6 +37,13 @@ export type Lead = {
   leadToTag: any
   open_rate?: number
   click_rate?: number
+  email_activity_timeline?: Array<{
+    event_type: string
+    campaign_id: string
+    timestamp: string
+    subject: string
+    campaign_name: string
+  }>
 }
 interface LeadFormData {
   firstName?: string
@@ -66,7 +73,13 @@ export const useLeads = () => {
   const [leads, setLeads] = useState<Lead[]>([])
 
   const [currentPage, setCurrentPage] = useState<number>(1)
-  const [pageSize, setPageSize] = useState<number>(5)
+  const [pageSize, setPageSize] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = sessionStorage.getItem('crmPageSize')
+      return stored ? parseInt(stored) : 5
+    }
+    return 5
+  })
   const [totalPages, setTotalPages] = useState<number>(1)
   const [searchCurrentPage, setSearchCurrentPage] = useState<number>(1)
   const [isPaginationClicked, setIsPaginationClicked] = useState<boolean>(false)
@@ -83,6 +96,7 @@ export const useLeads = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [isExporting, setIsExporting] = useState<boolean>(false)
+  const [totalResults, setTotalResults] = useState<number>(0)
   const [isSearchingInPopover, setIsSearchingInPopover] = useState(false)
   const [sortOrder, setSortOrder] = useState<SortingState>([
     {
@@ -222,6 +236,7 @@ export const useLeads = () => {
 
         setTotal(response.total || 0)
         setTotalPages(response.total_pages || 1)
+        setTotalResults(response.total || 0)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         console.error(`Error fetching leads: ${err.message}`)
@@ -325,30 +340,22 @@ export const useLeads = () => {
     [debouncedSearchTerm, searchCurrentPage, pageSize]
   )
 
-  // useEffect(() => {
-  //   if (
-  //     crmState?.leadsPaginationMeta.page !== currentPage ||
-  //     crmState?.leadsPaginationMeta.pageSize !== pageSize
-  //   ) {
-  //     // fetchLeads(true)
-  //   }
-  // }, [currentPage, pageSize])
+ 
 
   useEffect(() => {
     if (crmState?.pageType !== 'leads') return
-    
     if (
       crmState?.leadsPaginationMeta.page !== currentPage ||
       crmState?.leadsPaginationMeta.pageSize !== pageSize
     ) {
       fetchLeads(true)
     }
-    // if (debouncedSearchTerm === '') {
-    //   setIsLoading(true)
-    //   fetchLeads()
-    //   setSearchLoading(false)
-    //   setSearchLeadsResult([])
-    // }
+    if (debouncedSearchTerm === '') {
+      setIsLoading(true)
+      fetchLeads()
+      setSearchLoading(false)
+      setSearchLeadsResult([])
+    }
   }, [currentPage, pageSize, crmState?.pageType])
 
   // For search
@@ -359,14 +366,7 @@ export const useLeads = () => {
     }
   }, [debouncedSearchTerm, searchCurrentPage])
 
-  useEffect(() => {
-    if (debouncedSearchTerm === '') {
-      setIsLoading(true)
-      fetchLeads();
-      setSearchLoading(false)
-      setSearchLeadsResult([])
-    }
-  }, [debouncedSearchTerm])
+
 
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {
@@ -514,6 +514,7 @@ export const useLeads = () => {
     isExporting,
     fetchLeads,
     setIsSearchingInPopover,
-    setSearchLeadsResult
+    setSearchLeadsResult,
+    totalResults
   }
 }

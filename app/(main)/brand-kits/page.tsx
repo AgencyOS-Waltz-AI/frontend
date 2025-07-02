@@ -27,7 +27,8 @@ const BrandsKitPage = () => {
     filteredBrandKits,
     isBrandKitListEmpty,
     handleSearchChange,
-    extractMaxThreeColors
+    extractMaxThreeColors,
+    handleDeleteBrandKit
   } = useBrandKits()
 
   const { toast } = useToast()
@@ -125,6 +126,7 @@ const BrandsKitPage = () => {
               styleAssets={brandKit.styleAssets}
               colors={extractMaxThreeColors(brandKit)}
               brandKitList={brandKitList}
+              handleDeleteBrandKit={handleDeleteBrandKit}
             />
           ))}
         </div>

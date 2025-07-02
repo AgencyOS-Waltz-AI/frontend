@@ -72,7 +72,8 @@ interface DataTableProps<T extends BaseRecord> {
   tableType?: 'leads' | 'tags' | 'campaigns' | 'customFields'
   setIsSearchingInPopover?: (field: boolean) => void
   setSearchLeadsResult?: (field: []) => void
-  showPagination?: boolean
+  showPagination?: boolean,
+  totalResults?: number
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -123,7 +124,8 @@ export default function DataTable<T extends BaseRecord>({
   tableType = 'leads',
   setIsSearchingInPopover,
   showPagination = true,
-  setSearchLeadsResult
+  setSearchLeadsResult,
+  totalResults
 }: DataTableProps<T>) {
   return (
     <div className={cn('mt-4', className)}>
@@ -199,6 +201,7 @@ export default function DataTable<T extends BaseRecord>({
           setSearchTerm={setSearchTerm}
           visibleCount={visibleCount}
           tableType={tableType}
+          totalResults={totalResults}
         />
       )}
     </div>

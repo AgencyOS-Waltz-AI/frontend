@@ -1,11 +1,11 @@
-import React from 'react'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
-import { IEventType, TCreateEventForm } from '../types/event'
 import Label from '@/components/ui/Label'
+import React from 'react'
+import { IEventType, TCreateEventForm } from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
-import { processSlug, validateSlug } from '../utils/slugUtils'
 import { processDuration, validateDuration } from '../utils/durationUtils'
+import { processSlug, validateSlug } from '../utils/slugUtils'
 
 interface CreateEventTypeModalProps {
   show: boolean

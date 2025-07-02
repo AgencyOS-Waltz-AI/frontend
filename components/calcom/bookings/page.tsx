@@ -1,26 +1,12 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react'
 import Button from '@/components/ui/Button'
-import Pagination from '../ui/pagination'
-import { useRouter } from 'next/navigation'
-import RequestRescheduleModal from './RequestRescheduleModal'
-import EditLocationModal from './EditLocationModal'
-import { FILTERS, NoBookings, TAB_STATUS_MAP, TABS } from './constant'
-import { useCal } from '../UnifiedCalProvider'
-import { BookingListSkeleton } from '../ui/loading'
-import dayjs, { Dayjs } from 'dayjs'
-import timezone from 'dayjs/plugin/timezone'
-import utc from 'dayjs/plugin/utc'
 import {
-  SlidersHorizontal,
-  UserPlus,
-  Users,
-  MapPin,
-  RefreshCw,
-  Send,
-  X as LucideX
-} from 'lucide-react'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger
+} from '@/components/ui/select'
 import {
   Tooltip,
   TooltipArrow,
@@ -28,21 +14,35 @@ import {
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip'
+import dayjs, { Dayjs } from 'dayjs'
+import timezone from 'dayjs/plugin/timezone'
+import utc from 'dayjs/plugin/utc'
 import {
-  IAttendee,
-  IUser,
-  TFormatBookingDateParams,
+  X as LucideX,
+  MapPin,
+  RefreshCw,
+  Send,
+  SlidersHorizontal,
+  UserPlus
+} from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCal } from '../UnifiedCalProvider'
+import {
   IAllBooking,
+  IApiBookingResponse,
+  IAttendee,
   IBookingMetadata,
   ITransformedAttendee,
-  IApiBookingResponse
+  IUser,
+  TFormatBookingDateParams
 } from '../types/booking'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger
-} from '@/components/ui/select'
+import { BookingListSkeleton } from '../ui/loading'
+import Pagination from '../ui/pagination'
+import AddGuestsModal from './AddGuestsModal'
+import EditLocationModal from './EditLocationModal'
+import RequestRescheduleModal from './RequestRescheduleModal'
+import { FILTERS, NoBookings, TAB_STATUS_MAP, TABS } from './constant'
 
 // Add this function to transform the booking data
 const transformBookingData = (booking: IAllBooking) => {
@@ -115,6 +115,7 @@ const transformBookingData = (booking: IAllBooking) => {
     ],
     uid: apiBooking.uid,
     eventType: apiBooking.eventType,
+    location: apiBooking.location,
     rescheduledFromUid: booking.rescheduledFromUid || null,
     rescheduledByEmail: booking.rescheduledByEmail || null
   }
@@ -244,16 +245,29 @@ export function renderAttendeeNames(
 }
 
 export default function CalBookingsPage() {
-  const [activeTab, setActiveTab] = useState('Upcoming')
-  const [showFilters, setShowFilters] = useState(false)
+  const [activeTab, setActiveTab] = useState<string>('Upcoming')
+  const [showFilters, setShowFilters] = useState<boolean>(false)
   const [showEdit, setShowEdit] = useState<number | null>(null)
-  const [showPerPage, setShowPerPage] = useState(10)
-  const [page, setPage] = useState(1)
+  const [showPerPage, setShowPerPage] = useState<number>(10)
+  const [page, setPage] = useState<number>(1)
+  const [selectedValues, setSelectedValues] = useState<number | null>(null)
 
   // Modal state
-  const [showRescheduleModal, setShowRescheduleModal] = useState(false)
-  const [showLocationModal, setShowLocationModal] = useState(false)
-  const [currentLocation, setCurrentLocation] = useState('')
+  const [showRescheduleModal, setShowRescheduleModal] = useState<{
+    open: boolean
+    uid: string
+  }>({
+    open: false,
+    uid: ''
+  })
+  const [showLocationModal, setShowLocationModal] = useState<boolean>(false)
+  const [editLocationState, setEditLocationState] = useState<{
+    uid: string
+    location: string
+  } | null>(null)
+
+  const [showGuestsModal, setShowGuestsModal] = useState<boolean>(false)
+  const [guestsBookingUid, setGuestsBookingUid] = useState<string | null>(null)
 
   const router = useRouter()
   const filterBtnRef = useRef<HTMLButtonElement>(null)
@@ -267,13 +281,15 @@ export default function CalBookingsPage() {
     cancelBooking,
     requestReschedule,
     updateBookingLocation,
-    sanitizeUserName
+    sanitizeUserName,
+    addGuestsToBooking
   } = useCal()
 
   const transformedBookings = bookings.map(transformBookingData)
 
   const handleSelectAction = useCallback(
     (value: string, b: (typeof transformedBookings)[number]) => {
+      setSelectedValues(b.id)
       switch (value) {
         case 'reschedule':
           router.push(
@@ -281,13 +297,17 @@ export default function CalBookingsPage() {
           )
           break
         case 'request-reschedule':
-          break
-        case 'edit-location':
-          break
-        case 'add-guests':
+          setShowRescheduleModal({ open: true, uid: b.uid || '' })
           setShowEdit(null)
           break
-        case 'reassign':
+        case 'edit-location':
+          setEditLocationState({ uid: b.uid || '', location: b.location || '' })
+          setShowLocationModal(true)
+          setShowEdit(null)
+          break
+        case 'add-guests':
+          setGuestsBookingUid(b.uid || '')
+          setShowGuestsModal(true)
           setShowEdit(null)
           break
         default:
@@ -299,9 +319,53 @@ export default function CalBookingsPage() {
       sanitizeUserName,
       setShowEdit,
       setShowLocationModal,
-      setCurrentLocation
+      setEditLocationState,
+      setGuestsBookingUid,
+      setShowGuestsModal
     ]
   )
+
+  const handleBookingClick = (uid: string) => {
+    router.push(`/cal/bookings/${uid}`)
+  }
+
+  // Pagination handlers
+  const handlePerPageChange = useCallback((count: number) => {
+    setShowPerPage(count)
+    setPage(1)
+  }, [])
+
+  const handleEditLocationSubmit = async (newLocation: string) => {
+    if (editLocationState) {
+      return await updateBookingLocation(editLocationState.uid, newLocation)
+    }
+    return false
+  }
+
+  const handleAddGuestsSubmit = async (
+    newGuests: string[]
+  ): Promise<boolean> => {
+    if (guestsBookingUid) {
+      const result = await addGuestsToBooking(guestsBookingUid, newGuests)
+      if (result) {
+        setShowGuestsModal(false)
+        setGuestsBookingUid(null)
+        const skip = (page - 1) * showPerPage
+        fetchBookings(TAB_STATUS_MAP[activeTab], showPerPage, skip)
+      }
+      return !!result
+    }
+    return false
+  }
+
+  const handleRescheduleSubmit = async (reason: string) => {
+    if (showRescheduleModal.uid) {
+      const result = await requestReschedule(showRescheduleModal.uid, reason)
+      if (result) {
+        setShowRescheduleModal({ open: false, uid: '' })
+      }
+    }
+  }
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -425,7 +489,10 @@ export default function CalBookingsPage() {
               key={b.id}
               className={`relative flex flex-col justify-between border-t bg-white p-3 last:rounded-b-[inherit] md:p-4 lg:flex-row lg:items-start ${transformedBookings.length > 1 && '[&:last-child_.dropdown]:bottom-12'}`}
             >
-              <div className='mb-3 flex flex-1 flex-col gap-3 lg:mb-0 lg:flex-row lg:items-start lg:gap-6'>
+              <div
+                className='mb-3 flex flex-1 cursor-pointer flex-col gap-3 lg:mb-0 lg:flex-row lg:items-start lg:gap-6'
+                onClick={() => handleBookingClick(b.uid || '')}
+              >
                 {/* Date and Time Section */}
                 <div className='flex flex-col justify-between md:flex-row md:items-center lg:min-w-[140px] lg:flex-col lg:items-start'>
                   <div className='flex-1'>
@@ -550,6 +617,8 @@ export default function CalBookingsPage() {
                   </Button>
                   <div className='flex-1 lg:flex-none'>
                     <Select
+                      key={b.id}
+                      value={selectedValues?.toString() || ''}
                       onValueChange={value => handleSelectAction(value, b)}
                     >
                       <SelectTrigger className='focus:ring-none focus: flex h-9 w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#B7BCC2] px-3 py-[6px] text-xs text-gray-700 ring-transparent hover:bg-gray-100 focus:ring-0 md:px-4 md:py-[7px] md:text-sm lg:w-auto'>
@@ -569,6 +638,7 @@ export default function CalBookingsPage() {
                                 booking
                               </span>
                             </SelectItem>
+
                             <SelectItem
                               value='request-reschedule'
                               className='cursor-pointer pl-4 focus:bg-gray-100'
@@ -579,6 +649,7 @@ export default function CalBookingsPage() {
                             </SelectItem>
                           </>
                         )}
+
                         <SelectItem
                           value='edit-location'
                           className='cursor-pointer pl-4 focus:bg-gray-100'
@@ -587,20 +658,13 @@ export default function CalBookingsPage() {
                             <MapPin className='h-4 w-4' /> Edit location
                           </span>
                         </SelectItem>
+
                         <SelectItem
                           value='add-guests'
                           className='cursor-pointer pl-4 focus:bg-gray-100'
                         >
                           <span className='flex items-center gap-2'>
                             <UserPlus className='h-4 w-4' /> Add guests
-                          </span>
-                        </SelectItem>
-                        <SelectItem
-                          value='reassign'
-                          className='cursor-pointer pl-4 focus:bg-gray-100'
-                        >
-                          <span className='flex items-center gap-2'>
-                            <Users className='h-4 w-4' /> Reassign
                           </span>
                         </SelectItem>
                       </SelectContent>
@@ -615,15 +679,26 @@ export default function CalBookingsPage() {
 
       {/* Modals */}
       <RequestRescheduleModal
-        open={showRescheduleModal}
-        onClose={() => setShowRescheduleModal(false)}
-        onSubmit={requestReschedule}
+        open={showRescheduleModal.open}
+        onClose={() => setShowRescheduleModal({ open: false, uid: '' })}
+        onSubmit={handleRescheduleSubmit}
       />
       <EditLocationModal
         open={showLocationModal}
-        currentLocation={currentLocation}
-        onClose={() => setShowLocationModal(false)}
-        onSubmit={updateBookingLocation}
+        currentLocation={editLocationState?.location || ''}
+        onClose={() => {
+          setShowLocationModal(false)
+          setEditLocationState(null)
+        }}
+        onSubmit={handleEditLocationSubmit}
+      />
+      <AddGuestsModal
+        open={showGuestsModal}
+        onClose={() => {
+          setShowGuestsModal(false)
+          setGuestsBookingUid(null)
+        }}
+        onSubmit={handleAddGuestsSubmit}
       />
 
       {/* Pagination */}
@@ -633,10 +708,7 @@ export default function CalBookingsPage() {
           itemsPerPage={bookingsPagination?.itemsPerPage || showPerPage}
           currentPage={bookingsPagination?.currentPage || 1}
           onPageChange={setPage}
-          onPerPageChange={count => {
-            setShowPerPage(count)
-            setPage(1)
-          }}
+          onPerPageChange={handlePerPageChange}
         />
       </div>
     </div>

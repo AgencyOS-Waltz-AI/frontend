@@ -9,7 +9,6 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import React, { useEffect } from 'react'
-import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 
 interface PaginationProps {
   pageSize?: number
@@ -31,7 +30,8 @@ interface PaginationProps {
   setIsSearchingInPopover?: (field: boolean) => void
   setSearchTerm?: (field: string) => void
   setSearchLeadsResult?: (field: []) => void
-  tableType?: string
+  tableType?: string,
+  totalResults?: number
 }
 
 export const Pagination = ({
@@ -47,12 +47,10 @@ export const Pagination = ({
   setSearchLeadsResult,
   setSearchTerm,
   visibleCount,
-  tableType
+  tableType,
+  totalResults
 }: PaginationProps) => {
   const isMobile = useIsMobile()
-  const { total } = useLeads()
-  const displayTotal = tableType !== 'campaigns' ? total : 0
-  // console.log('---------------total', total)
   const handlePageSizeChange = (value: string) => {
     const newPageSize = parseInt(value)
     setPageSize?.(newPageSize)
@@ -61,6 +59,10 @@ export const Pagination = ({
     setPaginationLoading?.(true)
     setVisibleCount?.(newPageSize)
     setIsSearchingInPopover?.(true)
+
+    if (tableType == 'leads') {
+      sessionStorage.setItem('crmPageSize', value)
+    }
 
     // Reset search state completely
     if (setSearchTerm) {
@@ -83,7 +85,7 @@ export const Pagination = ({
     <div className='mt-4 flex flex-col gap-2'>
       {/* Results count for mobile */}
       <div className='text-sm text-[#5C6167] md:hidden'>
-        {displayTotal || visibleCount} Results
+        {totalResults} Results
       </div>
 
       <div
@@ -94,9 +96,9 @@ export const Pagination = ({
         {/* Left side: Results count and page size selector */}
         <div className='flex items-center gap-4'>
           <div className='hidden text-sm text-[#5C6167] md:block'>
-            {displayTotal || visibleCount} Results
+            {totalResults} Results
           </div>
-          <div className='flex relative items-center'>
+          <div className='relative flex items-center'>
             <span className='mr-2 text-sm font-semibold'>Show:</span>
             <Select
               defaultValue={pageSize?.toString() || '5'}
@@ -107,13 +109,13 @@ export const Pagination = ({
                 {/* <SelectValue placeholder='Page size' /> */}
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[1000]">
+              <SelectContent className='z-[1000]'>
                 {[5, 10, 15, 20, 25, 50, 100].map(value => (
                   <SelectItem
                     key={value}
                     value={value.toString()}
                     className='cursor-pointer hover:bg-[#FFCFC0] focus:bg-[#FFCFC0]'
-                    onMouseDown={(e) => e.stopPropagation()}
+                    onMouseDown={e => e.stopPropagation()}
                   >
                     {value}
                   </SelectItem>
