@@ -82,9 +82,6 @@ export const initialSignup = async (payload: {
     const formData = new FormData()
     formData.append('email', payload.email)
     formData.append('password', payload.password)
-    if (payload.dataStorageLocation) {
-      formData.append('dataStorageLocation', payload.dataStorageLocation)
-    }
     if (payload.agencyId) {
       formData.append('agencyId', payload.agencyId)
     }
@@ -92,10 +89,7 @@ export const initialSignup = async (payload: {
       formData.append('dataStorageLocation', payload.dataStorageLocation)
     }
 
-    const apiClient = await getAxiosApiClientByUser(
-      payload.email,
-      payload.dataStorageLocation
-    )
+    const apiClient = await getAxiosApiClientByUser(payload.email)
 
     const response = await apiClient.post('/auth/initial-signup', formData, {
       headers: {
@@ -103,7 +97,7 @@ export const initialSignup = async (payload: {
       }
     })
     return response.data
-  } catch {
+  } catch (error) {
     // console.error('Initial sign-up failed:', error)
     // Return a structured error response instead of throwing
     return {
@@ -122,7 +116,7 @@ export const completeSignup = async (data: FormData) => {
       formDataObj[key] = value
     })
     // console.log('📡 Auth Service: FormData contents:', formDataObj)
-
+    
     const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/auth/complete-signup', data, {
       headers: {
@@ -141,18 +135,12 @@ export const completeSignup = async (data: FormData) => {
   }
 }
 
-export const removeUserRegionFromLocalStorage = () => {
-  localStorage.removeItem(STORAGE_KEYS.USER_REGION)
-}
-
 export const setUserRegionOnLocalStorage = async (region: string) => {
   localStorage.setItem(STORAGE_KEYS.USER_REGION, region)
 }
 
 export const getUserRegionFromLocalStorage = () => {
-  return typeof localStorage !== 'undefined'
-    ? localStorage.getItem(STORAGE_KEYS.USER_REGION)
-    : null
+  return localStorage.getItem(STORAGE_KEYS.USER_REGION)
 }
 
 export const getUserDataRegion = async (email: string) => {
@@ -200,7 +188,7 @@ export const checkEmailStatus = async (email: string) => {
 
     const promises = regions.map(async region => {
       try {
-        const apiClient = await getAxiosApiClientByUser(email, region)
+        const apiClient = await getAxiosApiClientByUser(email)
         const url = `/auth/check-email/${email}`
         const response = await apiClient.get(url)
         return { success: true, data: response.data, region }
