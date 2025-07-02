@@ -100,6 +100,7 @@ export const Tbody = <T extends BaseRecord>({
   const [filteredData, setFilteredData] = useState<T[]>([])
   const [selectedOperator, setSelectedOperator] = useState<string>('')
   const [apiPopoverData, setApiPopoverData] = useState<T[]>([])
+  const [popoverPagination, setPopoverPagination] = useState({ currentPage: 1, totalPages: 1 })
   const [apisearchLoading, setAPISearchLoading] = useState(false)
   const [searchDebounceTimeout, setSearchDebounceTimeout] =
     useState<NodeJS.Timeout | null>(null)
@@ -352,18 +353,26 @@ export const Tbody = <T extends BaseRecord>({
     }
   }, [searchTerms, selectedOperator, currentFilterHeader, openPopovers])
 
-  const fetchPopoverData = async () => {
+
+  const fetchPopoverData = async (page=1) => {
     if (tableType === 'campaigns') {
       return
     }
     try {
       const filterPayload = {
         filters: [],
-        pagination: false
+        page: page ?? 1,
+        pageSize: 10,
       }
       setAPISearchLoading(true)
       const response = await getUniFiedFilters(filterPayload)
-      setApiPopoverData(response?.leads || [])
+      setApiPopoverData(prev => [...prev,...response?.leads || []])
+      if (response?.meta) {
+        setPopoverPagination({
+          currentPage: response.meta.current_page,
+          totalPages: response.meta.total_pages
+        })
+      }
     } catch (error) {
       setApiPopoverData([])
     } finally {
@@ -377,6 +386,7 @@ export const Tbody = <T extends BaseRecord>({
       fetchPopoverData()
     }
   }, [openPopovers])
+
 
   if (loading) {
     return (
@@ -634,7 +644,7 @@ export const Tbody = <T extends BaseRecord>({
                                     }
                                   }
 
-                                  if (apisearchLoading) {
+                                  if (apisearchLoading && popoverData.length === 0) {
                                     return (
                                       <div className='flex items-center justify-center py-2'>
                                         <span className='flex items-center gap-2 text-xs text-gray-400'>
@@ -698,23 +708,31 @@ export const Tbody = <T extends BaseRecord>({
                                           </span>
                                         </div>
                                       ))}
-                                      {popoverData.length > visibleCount && (
-                                        <div className='mt-2 flex justify-start'>
-                                          <button
-                                            type='button'
-                                            className='text-sm font-medium text-[#FE6434] hover:underline focus:outline-none'
-                                            onClick={() => {
-                                              setVisiblePopoverCounts(prev => ({
-                                                ...prev,
-                                                [columnId]:
-                                                  (prev[columnId] || 10) + 10
-                                              }))
-                                            }}
-                                          >
-                                            View more
-                                          </button>
-                                        </div>
-                                      )}
+                                      {popoverPagination.currentPage < popoverPagination.totalPages && (
+  <div className='mt-2 flex justify-start'>
+    {apisearchLoading ? (
+      <div className='flex items-center gap-2 text-sm font-medium text-[#FE6434]'>
+        <Loader2 className='h-4 w-4 animate-spin' />
+        Loading...
+      </div>
+    ) : (
+      <button
+        type='button'
+        className='text-sm font-medium text-[#FE6434] hover:underline focus:outline-none'
+        onClick={() => {
+          const newCount = (visiblePopoverCounts[columnId] || 10) + 10;
+          setVisiblePopoverCounts(prev => ({
+            ...prev,
+            [columnId]: newCount
+          }))
+          fetchPopoverData(popoverPagination.currentPage + 1);
+        }}
+      >
+        View more
+      </button>
+    )}
+  </div>
+)}
                                       {/* Footer bar */}
                                       <div className='mt-2 flex items-center justify-between rounded-b-xl border-t border-[#DBDEE1] bg-white px-4 py-3'>
                                         <span className='text-xs font-medium text-[#9BA2AB]'>{`${selectedEmails?.filter(email => visibleOptions.some(item => item.userEmail === email)).length || 0}/${popoverData.length || 0}`}</span>
