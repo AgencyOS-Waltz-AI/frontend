@@ -45,7 +45,8 @@ export default function CampaignsPage() {
     sortOrder,
     onDeleteCampaign,
     onRenameCampaign,
-    isCampaignLoaded
+    isCampaignLoaded,
+    totalResults
   } = useEmailCampaigns()
 
   const toggleSelect = (campaign: EmailCampaignData) => {
@@ -352,6 +353,7 @@ export default function CampaignsPage() {
         columns={campaignColumns}
         visibleColumns={campaignColumns}
         visibleCount={visibleCount}
+        totalResults={totalResults}
         filteredData={filteredData ?? []}
         title='Campaigns'
         selectedData={selectedCampaigns}

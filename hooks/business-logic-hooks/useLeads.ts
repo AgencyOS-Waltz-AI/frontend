@@ -96,6 +96,7 @@ export const useLeads = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [isExporting, setIsExporting] = useState<boolean>(false)
+  const [totalResults, setTotalResults] = useState<number>(0)
   const [isSearchingInPopover, setIsSearchingInPopover] = useState(false)
   const [sortOrder, setSortOrder] = useState<SortingState>([
     {
@@ -235,6 +236,7 @@ export const useLeads = () => {
 
         setTotal(response.total || 0)
         setTotalPages(response.total_pages || 1)
+        setTotalResults(response.total || 0)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         console.error(`Error fetching leads: ${err.message}`)
@@ -512,6 +514,7 @@ export const useLeads = () => {
     isExporting,
     fetchLeads,
     setIsSearchingInPopover,
-    setSearchLeadsResult
+    setSearchLeadsResult,
+    totalResults
   }
 }

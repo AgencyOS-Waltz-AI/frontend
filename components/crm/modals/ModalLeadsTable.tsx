@@ -31,7 +31,8 @@ export default function ModalLeadsTable({
     setPageSize,
     totalPages,
     setSortOrder,
-    sortOrder
+    sortOrder,
+    totalResults
   } = useLeads()
   const isMobile = useIsMobile()
   const { crmDispatch, crmState } = useCRM()
@@ -142,6 +143,7 @@ export default function ModalLeadsTable({
           </div>
         ) : (
           <LeadsTableCore
+            totalResults={totalResults}
             leads={fetchAllLeads ? allLeads : leads}
             hidePagination={fetchAllLeads}
             currentPage={currentPage}
