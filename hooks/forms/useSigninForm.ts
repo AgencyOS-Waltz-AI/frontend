@@ -6,14 +6,10 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useState } from 'react'
 import { useOTPForm } from './useOTPForm'
-import {
-  removeUserRegionFromLocalStorage,
-  signInWithEmail
-} from '@/lib/auth-service'
+import { signInWithEmail } from '@/lib/auth-service'
 import { DEFAULT_LANDING_ID, DEFAULT_SUBACCOUNT_ID } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
 import { useSearchParams } from 'next/navigation'
-import { createClient } from '@/utils/supabase/client'
 
 export const signinFormSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email' }),
@@ -46,7 +42,6 @@ export const useSigninForm = () => {
     setIsLoading(true)
 
     try {
-      removeUserRegionFromLocalStorage()
       const response = await signInWithEmail({
         email: inputData.email,
         password: inputData.password
@@ -54,16 +49,17 @@ export const useSigninForm = () => {
       if (response) {
         localStorage.setItem('user', JSON.stringify(response))
         localStorage.removeItem('logout_event')
-
+        
         // Set Supabase session for proper authentication
         if (response.userInfo?.session) {
+          const { createClient } = await import('@/utils/supabase/client')
           const supabase = createClient()
           const session = response.userInfo.session
-
+          
           // Handle both object and dict session formats
           const accessToken = session.access_token || session.accessToken
           const refreshToken = session.refresh_token || session.refreshToken
-
+          
           if (accessToken && refreshToken) {
             await supabase.auth.setSession({
               access_token: accessToken,

@@ -10,12 +10,6 @@ import React, {
 } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
-import {
-  getUserDataRegion,
-  getUserRegionFromLocalStorage
-} from '@/lib/auth-service'
-import { getRegionBasedWebsocketUrl } from '@/utils/urls'
-import { getUserFromLocalStorage } from '@/utils/storage'
 
 export interface WebSocketMessage {
   type:
@@ -78,15 +72,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       return
     }
 
-    const user = getUserFromLocalStorage()
-    const email = user?.userInfo.user.email
-    const region = await getUserDataRegion(email ?? '')
-    const wsUrl = getRegionBasedWebsocketUrl(region ?? '')
-    console.log('Websocket region and URL', {
-      region,
-      wsUrl
-    })
-
+    const wsUrl =
+      process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'ws://localhost:8000/ws'
     const ws = new WebSocket(wsUrl)
     wsRef.current = ws
 
@@ -169,10 +156,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     function hasValidToken(): boolean {
       try {
         const userInfo = JSON.parse(localStorage.getItem('user') || '{}')
-        return (
-          !!userInfo?.userInfo?.session?.access_token &&
-          !!userInfo?.userInfo?.user?.agencyId
-        )
+        return !!userInfo?.userInfo?.session?.access_token && !!userInfo?.userInfo?.user?.agencyId
       } catch {
         return false
       }

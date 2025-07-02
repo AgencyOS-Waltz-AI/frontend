@@ -1,29 +1,26 @@
-import { getUserRegionFromLocalStorage } from '@/lib/auth-service'
-import { createBrowserClient } from '@supabase/ssr'
-import type { SupabaseClient } from '@supabase/supabase-js'
-import {
-  getRegionBasedSupabaseAnonKey,
-  getRegionBasedSupabaseUrl
-} from '../urls'
+import { createBrowserClient } from '@supabase/ssr';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
-let supabaseInstance: SupabaseClient | null = null
+let supabaseInstance: SupabaseClient | null = null;
 
 export function createClient() {
   if (!supabaseInstance || supabaseInstance.auth.getSession() === null) {
-    const userRegion = getUserRegionFromLocalStorage()
-    const supabaseUrl = getRegionBasedSupabaseUrl(userRegion ?? '')
-    const supabaseAnonKey = getRegionBasedSupabaseAnonKey(userRegion ?? '')
-
-    supabaseInstance = createBrowserClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
+    // console.log("Creating a new Supabase browser client instance...");
+    
+    supabaseInstance = createBrowserClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
       }
-    })
+    );
   } else {
     // console.log("Reusing existing Supabase browser client instance.");
   }
 
-  return supabaseInstance
+  return supabaseInstance;
 }
