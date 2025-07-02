@@ -70,23 +70,27 @@ const GrapesJSTraitPanel: React.FC<GrapesJSTraitPanelProps> = ({ editor }) => {
         font-family: sans-serif;
         padding: 10px;
         width: 100%;
+        
       }
       
       /* Remove any default padding/margins */
       .gjs-trt-trait__wrp {
-        margin-bottom: 30px;
+        // margin-bottom: 30px;
         padding: 0;
+        width: 100%;
       }
       
       /* Trait item */
       .gjs-trt-trait {
         display: block;
+        width: 100% !important;
       }
       
       /* Trait label */
       .gjs-label-wrp {
         margin-bottom: 12px;
         text-align: left;
+        width: 100%;
       }
       
       .gjs-label {
@@ -95,6 +99,7 @@ const GrapesJSTraitPanel: React.FC<GrapesJSTraitPanelProps> = ({ editor }) => {
         color: white;
         text-align: left;
         display: block;
+        width: 100%;
       }
       
       /* Input field wrapper */
@@ -104,30 +109,52 @@ const GrapesJSTraitPanel: React.FC<GrapesJSTraitPanelProps> = ({ editor }) => {
       
       /* Input field */
       .gjs-field {
-        background-color: #1E1E1E !important;
+        // background-color: #1E1E1E !important;
+        background-color: transparent !important;
         border: none;
         border-radius: 8px;
         overflow: hidden;
+        width: 100%;
       }
       
       /* All types of inputs */
       .gjs-field input,
       .gjs-field select,
       .gjs-field textarea {
-        background-color: #1E1E1E;
-        color: #9ca3af;
+        // background-color: #1E1E1E;
+        background-color: #1D2126;
+        color: #FFFFFF;
         border: none;
         padding: 12px 16px;
         width: 100%;
-        height: 50px;
+        height: 40px;
         font-size: 14px;
         border-radius: 8px;
+      }
+
+      
+
+      .gjs-field-ghost-button {
+        position: relative;
+        top: -35px;
+        left: 18px;
+      }
+
+      
+      .gjs-field select {
+        background-image: url('data:image/svg+xml;utf8,<svg fill="none" height="18" viewBox="0 0 20 20" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M6 8l4 4 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 18px 18px;
+        padding-right: 36px;
+        appearance: none;
       }
       
       .gjs-field input::placeholder,
       .gjs-field select::placeholder,
       .gjs-field textarea::placeholder {
         color: #6b7280;
+        width: 100%;
       }
       
       /* Fix spacing for the entire trait panel */
@@ -145,7 +172,8 @@ const GrapesJSTraitPanel: React.FC<GrapesJSTraitPanelProps> = ({ editor }) => {
       
       /* Override any default paddings */
       .gjs-one-bg {
-        background-color: #141414 !important;
+        // background-color: #141414 !important;
+        background-color: #2D3239 !important;
       }
       
       .gjs-two-color {
@@ -154,12 +182,14 @@ const GrapesJSTraitPanel: React.FC<GrapesJSTraitPanelProps> = ({ editor }) => {
       
       /* Ensure proper spacing between traits */
       .gjs-trt-trait__wrp:not(:last-child) {
-        margin-bottom: 30px;
+        margin-bottom: 10px;
       }
+
+      
       
       /* Adjust the layout to match the image */
       .gjs-trt-trait__wrp {
-        padding: 0 40px;
+        padding: 0 0px;
       }
       
       /* Style for specific traits if needed */
