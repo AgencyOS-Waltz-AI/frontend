@@ -69,7 +69,8 @@ export default function UsersPage({
     setFilterField,
     loadMorePopover,
     setIsSearchingInPopover,
-    setSearchLeadsResult
+    setSearchLeadsResult,
+    totalResults
   } = useLeads()
 
   const {
@@ -429,6 +430,7 @@ export default function UsersPage({
       <div className={cn('mt-10', className)}>
         <DataTable
           columns={columns}
+          totalResults={totalResults}
           visibleColumns={visibleColumns}
           filteredData={filteredData ?? []}
           title='Contacts'

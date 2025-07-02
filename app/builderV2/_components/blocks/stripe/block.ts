@@ -35,7 +35,8 @@ export class StripeBlock {
       category: 'Payment Collection',
       content: '', // No content by default
       attributes: {
-        class: 'fa fa-credit-card'
+        class: 'fa fa-credit-card',
+        style: 'font-size: 30px;'
       },
       select: false,
       activate: false,

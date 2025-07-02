@@ -3917,7 +3917,6 @@ function GenerateImageComponent() {
             )}
             {!galleryImagesLoading && galleryImages.length > 0 && (
               <>
-                <p className='text-white'>{galleryImages[0]?.prompt}</p>
                 <div className='mt-4 grid grid-cols-1 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
                   {galleryImages.map(image => (
                     <div key={image?.id} className='w-full'>

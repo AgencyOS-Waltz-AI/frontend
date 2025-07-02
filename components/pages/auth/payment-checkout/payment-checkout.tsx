@@ -25,6 +25,8 @@ import { selfServiceCards } from '@/utils/constants'
 import Loader from '@/components/shared/Loader/Loader'
 import { useToast } from '@/hooks/use-toast'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { getOneItem } from '@/lib/dexie'
+import { deleteItem } from '@/lib/dexie'
 
 // Initialize Stripe
 const stripePromise = loadStripe(
@@ -174,6 +176,8 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
       // }
       onSuccess()
     } catch (error) {
+      deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+      deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
       onError(error instanceof Error ? error.message : 'Payment failed')
     } finally {
       setIsLoading(false)
@@ -267,6 +271,7 @@ export default function PaymentCheckout() {
     null
   )
   const [localUser, setLocalUser] = useState<User | null>(null)
+  const [isComingFromGrapes, setIsComingFromGrapes] = useState(false)
   const planNameFromSearch = searchParams.get('plan') || ''
   const redirectURL = searchParams.get('redirectURL') || ''
   const { toast } = useToast()
@@ -280,12 +285,13 @@ export default function PaymentCheckout() {
         const fromSettings = searchParams.get('fromSettings') === 'true'
         const subId = searchParams.get('subscriptionId')
         const subStatus = searchParams.get('subscriptionStatus')
-        const isComingFromGrapes =
-          searchParams.get('isComingFromGrapes') === 'true'
 
         if (!planName || !agency) {
           throw new Error('Missing required parameters')
         }
+        const savedData = await getOneItem('auth_data')
+        const isComingFromGrapes = savedData?.data?.isComingFromGrapes
+        setIsComingFromGrapes(isComingFromGrapes)
         setIsYearly(yearly)
         setAgencyId(agency || '')
         setIsFromSettings(fromSettings)
@@ -335,6 +341,8 @@ export default function PaymentCheckout() {
           setClientSecret(paymentIntentResult.clientSecret || '')
         }
       } catch (error) {
+        deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+        deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
         setError(
           error instanceof Error
             ? error.message
@@ -385,7 +393,8 @@ export default function PaymentCheckout() {
         router.push('/settings/workspace?tab=plans_and_billings')
       }
     } catch (error) {
-      // console.error('Error updating payment plan:', error)
+      deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
+      deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
       toast({
         title: 'Error',
         description: 'Failed to update plan. Please try again.',
@@ -399,7 +408,9 @@ export default function PaymentCheckout() {
 
   const handlePaymentSuccess = () => {
     // Redirect based on context
-    if (isFromSettings) {
+    if (isComingFromGrapes){
+      router.push('/auth/payment-confirm')
+    } else if (isFromSettings) {
       router.push('/settings/workspace?tab=plans_and_billings')
     } else {
       router.push(`/agency/${agencyId}/invite-members`)

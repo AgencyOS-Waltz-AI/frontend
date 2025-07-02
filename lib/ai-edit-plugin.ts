@@ -125,13 +125,13 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
       <div style="padding:15px;font-family:system-ui,sans-serif;">
         <h3 style="margin:0 0 15px;font-size:18px;">AI Edit</h3>
         <textarea id="ai-edit-instruction" style="width:100%;padding:12px;min-height:120px;border:1px solid #4F5D75;border-radius:4px;margin-bottom:15px;font-family:inherit;font-size:16px;color:#000;background-color:#fff;" placeholder="Describe how you want to edit this element..."></textarea>
-        <div id="ai-edit-examples" style="font-size:12px;color:#666;margin-bottom:10px;">
+        <div id="ai-edit-examples" style="font-size:12px;color:white;margin-bottom:10px;">
           Examples: "Make the background blue", "Change text to 'Hello World'", "Add a shadow effect", "Center this element"
         </div>
         <div id="ai-edit-status" style="margin-bottom:15px;color:#673AB7;display:none;"></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;">
-          <button id="ai-edit-cancel" style="padding:8px 12px;border:1px solid #ddd;background:#f5f5f5;border-radius:3px;cursor:pointer;">Cancel</button>
-          <button id="ai-edit-submit" style="padding:8px 12px;border:none;background:#673AB7;color:white;border-radius:3px;cursor:pointer;">Update For ${CREDIT_COSTS[Feature.WEB_PAGE_EDITING]} Credits</button>
+          <button id="ai-edit-cancel" style="padding:8px 12px;border:1px solid #ddd;background:#535c63;color:white;border-radius:3px;cursor:pointer;">Cancel</button>
+          <button id="ai-edit-submit" style="padding:8px 12px;border:none;background:#FE6434;color:white;border-radius:3px;cursor:pointer;">Update For ${CREDIT_COSTS[Feature.WEB_PAGE_EDITING]} Credits</button>
         </div>
       </div>
     `;

@@ -253,7 +253,13 @@ export default function CalBookingsPage() {
   const [selectedValues, setSelectedValues] = useState<number | null>(null)
 
   // Modal state
-  const [showRescheduleModal, setShowRescheduleModal] = useState<boolean>(false)
+  const [showRescheduleModal, setShowRescheduleModal] = useState<{
+    open: boolean
+    uid: string
+  }>({
+    open: false,
+    uid: ''
+  })
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false)
   const [editLocationState, setEditLocationState] = useState<{
     uid: string
@@ -291,8 +297,8 @@ export default function CalBookingsPage() {
           )
           break
         case 'request-reschedule':
-          // setShowRescheduleModal(true)
-          // setShowEdit(null)
+          setShowRescheduleModal({ open: true, uid: b.uid || '' })
+          setShowEdit(null)
           break
         case 'edit-location':
           setEditLocationState({ uid: b.uid || '', location: b.location || '' })
@@ -336,7 +342,9 @@ export default function CalBookingsPage() {
     return false
   }
 
-  const handleAddGuestsSubmit = async (newGuests: string[]): Promise<boolean> => {
+  const handleAddGuestsSubmit = async (
+    newGuests: string[]
+  ): Promise<boolean> => {
     if (guestsBookingUid) {
       const result = await addGuestsToBooking(guestsBookingUid, newGuests)
       if (result) {
@@ -348,6 +356,15 @@ export default function CalBookingsPage() {
       return !!result
     }
     return false
+  }
+
+  const handleRescheduleSubmit = async (reason: string) => {
+    if (showRescheduleModal.uid) {
+      const result = await requestReschedule(showRescheduleModal.uid, reason)
+      if (result) {
+        setShowRescheduleModal({ open: false, uid: '' })
+      }
+    }
   }
 
   // Close dropdowns on outside click
@@ -662,9 +679,9 @@ export default function CalBookingsPage() {
 
       {/* Modals */}
       <RequestRescheduleModal
-        open={showRescheduleModal}
-        onClose={() => setShowRescheduleModal(false)}
-        onSubmit={requestReschedule}
+        open={showRescheduleModal.open}
+        onClose={() => setShowRescheduleModal({ open: false, uid: '' })}
+        onSubmit={handleRescheduleSubmit}
       />
       <EditLocationModal
         open={showLocationModal}
