@@ -56,7 +56,7 @@ export interface UnifiedCalContextProps {
   ) => Promise<void>
   isLoadingBookings: boolean
   cancelBooking: (uid: string, reason?: string) => Promise<void>
-  requestReschedule: (reason: string) => Promise<void>
+  requestReschedule: (uid: string, reason: string) => Promise<boolean>
   updateBookingLocation: (uid: string, location: string) => Promise<boolean>
   // Add timezone related props
   timezones: ITimezone[]
@@ -261,16 +261,16 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const requestReschedule = async (reason: string) => {
+  const requestReschedule = async (uid: string, reason: string) => {
     try {
-      console.log('reason', reason)
-      // TODO: Replace with actual API call
-      // await calcomApi.requestReschedule(id, reason)
+      setIsModalLoading(true)
+      await bookingApi.requestReschedule(uid, reason)
       toast({
         title: 'Success',
         description: 'Reschedule request sent successfully',
         variant: 'default'
       })
+      return true
     } catch (error) {
       console.error('Error requesting reschedule:', error)
       toast({
@@ -278,6 +278,9 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         description: 'Failed to request reschedule',
         variant: 'destructive'
       })
+      return false
+    } finally {
+      setIsModalLoading(false)
     }
   }
 

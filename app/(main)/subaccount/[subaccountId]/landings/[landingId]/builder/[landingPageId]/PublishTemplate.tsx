@@ -32,6 +32,7 @@ interface PublishTemplateProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setDnsRecord: (record: any) => void;
   setSyncDomainDNSModalOpen: (open: boolean) => void;
+  setIsSyncDomainDNSModalOpen: (open: boolean) => void;
 }
 
 const PUBLISH_STEPS = {
@@ -71,6 +72,7 @@ export default function PublishTemplate({
   setDnsSetupModalOpen,
   setDnsRecord,
   setSyncDomainDNSModalOpen,
+  setIsSyncDomainDNSModalOpen
 }: PublishTemplateProps) {
   const publishedUrlsRef = useRef<{
     url: string | null
@@ -81,6 +83,7 @@ export default function PublishTemplate({
   })
   const { toast } = useToast()
   const userRef = useRef<User | null>(null)
+  const isCheckingCertificate = useRef(false)
   const formatClientName = (email: string | undefined) => {
     if (!email) return '';
     const username = email.split('@')[0];
@@ -127,9 +130,8 @@ export default function PublishTemplate({
   const [isDomainPublished, setIsDomainPublished] = useState(false)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [landingPageData, setLandingPageData] = useState<any>({})
-  const [isDnsSetupModalOpen, setIsDnsSetupModalOpen] = useState(false)
-  const [isSyncDomainDNSModalOpen, setIsSyncDomainDNSModalOpen] =
-    useState(false)
+  const [isDomainPendingValidation, setIsDomainPendingValidation] = useState(false);
+  const [isCheckingDnsStatus, setIsCheckingDnsStatus] = useState(false);
   const [isPublishing, setIsPublishing] = useState<boolean>(false)
   const [isShowDomainDropdown, setIsShowDomainDropdown] = useState(false)
   const [isPublishDisabled, setIsPublishDisabled] = useState(false)
@@ -164,29 +166,33 @@ export default function PublishTemplate({
     }
   }, [landingPageDetails?.name]);
 
-  const handleCustomDomainSelection = async () => {
+  const handleCustomDomainSelection = useCallback(async () => {
     if (domainData?.certAttached) {
       setIsPublishDisabled(false)
       return
     }
-
+  
+    if (isCheckingCertificate.current) return
+    isCheckingCertificate.current = true
+  
     setIsPublishDisabled(true)
     setIsStagingViewDisabled(true)
     try {
       const response = await landingPageService.updateCertificate({
         landing_page_id: landingPageDetails?.landingPageId || ''
       })
-      // console.log('response updateCertificate==>>', response)
+      
       const certStatus = response?.results?.[0]
-
+  
       if (!certStatus) {
         toast({
           variant: 'destructive',
           description: 'Invalid response format',
           duration: 3000
         })
+        return
       }
-
+  
       if (certStatus.certificate_status === 'ISSUED') {
         toast({
           description: 'Certificate is ready',
@@ -200,7 +206,6 @@ export default function PublishTemplate({
           duration: 3000
         })
       } else if (certStatus.error) {
-        // throw new Error(certStatus.error);
         toast({
           variant: 'destructive',
           description: certStatus.error || 'Certificate is still in review',
@@ -214,27 +219,34 @@ export default function PublishTemplate({
         description: 'Failed to check certificate status',
         duration: 3000
       })
+    } finally {
+      isCheckingCertificate.current = false
     }
-  }
+  }, [domainData?.certAttached, landingPageDetails?.landingPageId, toast])
 
   useEffect(() => {
+    // Only run this effect if we have a valid subdomain
+    if (!subDomain) return
+    
     if (subDomain === domainData?.allocatedDomain) {
-      setIsPublishDisabled(false);
-      setIsStagingViewDisabled(!publishedUrlsRef.current.url);
+      // For allocated domain, just enable publish
+      setIsPublishDisabled(false)
+      setIsStagingViewDisabled(!publishedUrlsRef.current.url)
     } else if (subDomain === domainData?.userDomain) {
+      // For custom domain, check certificate
       if (domainData?.certAttached) {
-        setIsPublishDisabled(false);
-        setIsStagingViewDisabled(!publishedUrlsRef.current.url);
+        setIsPublishDisabled(false)
+        setIsStagingViewDisabled(!publishedUrlsRef.current.url)
       } else {
-        setIsPublishDisabled(true);
-        setIsStagingViewDisabled(true);
-        handleCustomDomainSelection();
+        // Only call once when domain changes
+        handleCustomDomainSelection()
       }
     } else {
-      setIsPublishDisabled(false);
-      setIsStagingViewDisabled(!publishedUrlsRef.current.url);
+      // For new domains
+      setIsPublishDisabled(false)
+      setIsStagingViewDisabled(!publishedUrlsRef.current.url)
     }
-  }, [subDomain, domainData, handleCustomDomainSelection]);
+  }, [subDomain, domainData, handleCustomDomainSelection, publishedUrlsRef.current.url])
 
   // Add click outside handler for domain dropdown
   useEffect(() => {
@@ -308,21 +320,113 @@ export default function PublishTemplate({
       }
     } catch (error) {
       console.error('Error creating infrastructure:', error)
-      // const errorMessage = (error as { response?: { data: { detail:  string } } })?.response?.data?.detail || 'Failed to create infrastructure. Please try again.';
-      const errorMessage =
-        (error as { response?: { data: { message: string } } })?.response?.data
-          ?.message || 'Failed to create infrastructure. Please try again.'
-      // console.log('errorMessage', errorMessage)
+      
+      // Extract the actual error message from the response
+      let errorMessage = 'Failed to create infrastructure. Please try again.';
+      
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const errorResponse = (error as { response?: { data: any } })?.response?.data;
+      
+      if (errorResponse) {
+        // Try to extract the message about resources already being created
+        if (typeof errorResponse.detail === 'string' && errorResponse.detail.includes('Resources have already been created')) {
+          errorMessage = 'This domain has already been set up for this landing page.';
+        } else if (errorResponse.message) {
+          errorMessage = errorResponse.message;
+        } else if (errorResponse.detail) {
+          // If it's a structured error like the one in your example, extract just the meaningful part
+          const detailStr = String(errorResponse.detail);
+          if (detailStr.includes('Resources have already been created')) {
+            errorMessage = 'This domain has already been set up for this landing page.';
+          }
+        }
+      }
+      
       toast({
         variant: 'destructive',
-        // description: 'Failed to create infrastructure. Please try again.',
         description: errorMessage,
         duration: 3000
-      })
+      });
     } finally {
-      setIsReviewingDomain(false)
+      setIsReviewingDomain(false);
     }
   }
+
+  const checkDnsConfiguration = async () => {
+    setIsCheckingDnsStatus(true);
+    try {
+      // First, check certificate status
+      const certResponse = await landingPageService.updateCertificate({
+        landing_page_id: landingPageDetails?.landingPageId || ''
+      });
+      
+      const certStatus = certResponse?.results?.[0];
+      
+      // Extract DNS records from landingPageDetails.createdResources
+      let dnsRecords = null;
+      
+      // Parse createdResources if it's stored as a string
+      const createdResources = typeof landingPageDetails.createdResources === 'string' 
+        ? JSON.parse(landingPageDetails.createdResources)
+        : landingPageDetails.createdResources;
+      
+      if (createdResources?.resources?.dns_setup?.records) {
+        const records = createdResources.resources.dns_setup.records;
+        dnsRecords = {
+          validation: {
+            name: records[0].name,
+            value: records[0].value
+          },
+          distribution: {
+            name: records[1].name,
+            value: records[1].value
+          }
+        };
+      }
+      
+      // If we have certificate status info
+      if (certStatus) {
+        if (certStatus.certificate_status === 'ISSUED') {
+          toast({
+            description: 'Certificate is ready and domain is properly configured',
+            duration: 3000
+          });
+          setIsDomainPendingValidation(false);
+          return;
+        } else if (certStatus.certificate_status === 'PENDING_VALIDATION') {
+          toast({
+            variant: 'destructive',
+            description: certStatus.message || 'Certificate is still in review',
+            duration: 3000
+          });
+        } else if (certStatus.error) {
+          toast({
+            variant: 'destructive',
+            description: certStatus.error || 'Certificate validation failed',
+            duration: 3000
+          });
+        }
+      }
+      
+      // If we have DNS records, open the setup modal
+      if (dnsRecords) {
+        setDnsRecord(dnsRecords);
+        setDnsSetupModalOpen(true);
+      } else {
+        // If no records available, open the sync modal
+        setIsSyncDomainDNSModalOpen(true);
+      }
+    } catch (error) {
+      console.error('Error checking DNS configuration:', error);
+      toast({
+        variant: 'destructive',
+        description: 'Failed to check DNS configuration',
+        duration: 3000
+      });
+    } finally {
+      setIsCheckingDnsStatus(false);
+    }
+  };
 
   const handleCopyPage = async () => {
     try {
@@ -439,6 +543,7 @@ export default function PublishTemplate({
   }
 
   const handleSelectDomain = async (value: string) => {
+    setSubDomain(value)
     if (domainData?.allocatedDomain) {
       if (value === domainData.allocatedDomain) {
         setIsPublishDisabled(false)
@@ -575,6 +680,23 @@ export default function PublishTemplate({
       setIsPublishing(false)
     }
   }
+
+  // Add a debug log to see the values
+useEffect(() => {
+  console.log("Domain Data:", {
+    userDomain: domainData?.userDomain,
+    certAttached: domainData?.certAttached,
+    createdResources: landingPageDetails?.createdResources
+  });
+  
+  // Show DNS configuration message when:
+  // 1. We have a custom domain
+  // 2. Certificate is not attached (certAttached is false, not undefined/null)
+  const shouldShow = !!domainData?.userDomain && domainData?.certAttached === false;
+  console.log("Should show DNS config:", shouldShow);
+  
+  setIsDomainPendingValidation(shouldShow);
+}, [domainData?.userDomain, domainData?.certAttached, landingPageDetails?.createdResources]);
 
   useEffect(() => {
     setIsLoading(true)
@@ -810,6 +932,53 @@ export default function PublishTemplate({
               ) : (
                 ''
               )}
+              {/* DNS Configuration Checker - Show when domain needs validation */}
+{(isDomainPendingValidation || 
+  (domainData?.userDomain && !domainData?.certAttached) || 
+  (domainData?.userDomain && landingPageDetails?.createdResources)) && (
+  <div className='mb-4 rounded-md border border-amber-400/30 bg-amber-500/10 p-3'>
+    <div className='flex items-start gap-2'>
+      <svg 
+        width='20' 
+        height='20' 
+        viewBox='0 0 24 24' 
+        fill='none' 
+        xmlns='http://www.w3.org/2000/svg'
+        className='mt-0.5 text-amber-400'
+      >
+        <path 
+          d='M12 9V13M12 17H12.01M7.8 21H16.2C17.8802 21 18.7202 21 19.362 20.673C19.9265 20.3854 20.3854 19.9265 20.673 19.362C21 18.7202 21 17.8802 21 16.2V7.8C21 6.11984 21 5.27976 20.673 4.63803C20.3854 4.07354 19.9265 3.6146 19.362 3.32698C18.7202 3 17.8802 3 16.2 3H7.8C6.11984 3 5.27976 3 4.63803 3.32698C4.07354 3.6146 3.6146 4.07354 3.32698 4.63803C3 5.27976 3 6.11984 3 7.8V16.2C3 17.8802 3 18.7202 3.32698 19.362C3.6146 19.9265 4.07354 20.3854 4.63803 20.673C5.27976 21 6.11984 21 7.8 21Z' 
+          stroke='currentColor' 
+          strokeWidth='2' 
+          strokeLinecap='round' 
+          strokeLinejoin='round'
+        />
+      </svg>
+      <div className='flex-1'>
+        <p className='text-sm text-amber-400'>
+          Domain <span className='font-medium'>{domainData?.userDomain}</span> is pending DNS validation
+        </p>
+        <p className='mt-1 text-xs text-gray-300'>
+          Check your DNS configuration or reopen the setup guide to complete domain validation
+        </p>
+        <button 
+          onClick={checkDnsConfiguration}
+          disabled={isCheckingDnsStatus}
+          className='mt-2 rounded-md bg-amber-500/20 px-3 py-1 text-xs font-medium text-amber-400 hover:bg-amber-500/30'
+        >
+          {isCheckingDnsStatus ? (
+            <div className='flex items-center gap-1'>
+              <div className='h-3 w-3 animate-spin rounded-full border border-amber-400/30 border-t-amber-400'></div>
+              <span>Checking...</span>
+            </div>
+          ) : (
+            'Check DNS Configuration'
+          )}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
               <div className='mb-4'>
                 <div className='flex gap-2'>
                   <input

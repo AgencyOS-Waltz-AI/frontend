@@ -5,9 +5,8 @@ import { AddFieldFormData } from '@/context/crm-context/types'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import {} from './AddCustomFieldModal'
 
-
 interface CustomFieldSelectorProps {
-  selectedFields: ICustomField[] 
+  selectedFields: ICustomField[]
   onFieldSelect: (fields: ICustomField[]) => void
   fieldsList: ICustomField[]
   isLoading?: boolean
@@ -17,19 +16,28 @@ export function CustomFieldSelector({
   selectedFields,
   onFieldSelect,
   fieldsList = [],
-  isLoading = false,
+  isLoading = false
 }: CustomFieldSelectorProps) {
   const [isOpen, setIsOpen] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 })
+  const [dropdownPosition, setDropdownPosition] = useState({
+    top: 0,
+    left: 0,
+    width: 0
+  })
   const { crmState } = useCRM()
 
-  const filteredFields = useMemo(() => fieldsList?.filter(field =>
-    field?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    field?.type.toLowerCase().includes(searchQuery.toLowerCase())
-  ), [fieldsList, searchQuery])
+  const filteredFields = useMemo(
+    () =>
+      fieldsList?.filter(
+        field =>
+          field?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          field?.type.toLowerCase().includes(searchQuery.toLowerCase())
+      ),
+    [fieldsList, searchQuery]
+  )
 
   const handleFieldSelect = (field: AddFieldFormData) => {
     const isSelected = selectedFields.some(f => f.fieldId === field.fieldId)
@@ -37,7 +45,7 @@ export function CustomFieldSelector({
     if (isSelected) {
       onFieldSelect(selectedFields.filter(f => f.fieldId !== field.fieldId))
     } else {
-      onFieldSelect([...selectedFields, field as unknown as ICustomField ])
+      onFieldSelect([...selectedFields, field as unknown as ICustomField])
     }
   }
 
@@ -50,13 +58,19 @@ export function CustomFieldSelector({
   }
 
   const removeField = (fieldToRemove: ICustomField) => {
-    onFieldSelect(selectedFields.filter(field => field.fieldId !== fieldToRemove.fieldId))
+    onFieldSelect(
+      selectedFields.filter(field => field.fieldId !== fieldToRemove.fieldId)
+    )
   }
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node) &&
-          buttonRef.current && !buttonRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false)
       }
     }
@@ -94,9 +108,12 @@ export function CustomFieldSelector({
               {selectedFields?.slice(0, 3)?.map(field => (
                 <div
                   key={field.fieldId}
-                  className='flex items-center gap-1 rounded-lg bg-[#DBDEE1] px-2 py-1 '
+                  className='flex items-center gap-1 rounded-lg bg-[#DBDEE1] px-2 py-1'
                 >
-                  <span className='text-xs font-medium text-[#42474D] max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap' title={field?.name}>
+                  <span
+                    className='max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium text-[#42474D]'
+                    title={field?.name}
+                  >
                     {field?.name}
                   </span>
                   <button
@@ -121,11 +138,11 @@ export function CustomFieldSelector({
         </div>
         <ChevronDown className='mt-1 h-4 w-4 flex-shrink-0 text-gray-400' />
       </button>
-      
+
       {isOpen && (
-        <div 
+        <div
           ref={dropdownRef}
-          className="absolute left-0 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 shadow-lg z-[9999] overflow-visible"
+          className='absolute left-0 z-[9999] mt-1 w-full overflow-visible rounded-lg border border-gray-200 bg-white py-1 shadow-lg'
           style={{
             position: 'fixed',
             top: `${dropdownPosition.top}px`,
@@ -154,58 +171,74 @@ export function CustomFieldSelector({
                 </div>
               </div>
 
-              <div className='mt-1 max-h-[145px] overflow-auto'>
-                <button
-                  type='button'
-                  onClick={handleSelectAll}
-                  className='flex w-full items-center px-3 py-2 hover:bg-[#FFF0EB]'
-                >
-                  <div
-                    className={`mr-2 flex h-4 w-4 items-center justify-center rounded border ${
-                      selectedFields.length === fieldsList.length
-                        ? 'border-[#FFF0EB] bg-[#FFF0EB]'
-                        : 'border-gray-200'
-                    }`}
-                  >
-                    {selectedFields.length === fieldsList.length && (
-                      <div className='text-white bg-[#FE6434]'>
-                        <Minus size={14} />
-                      </div>
-                    )}
-                  </div>
-                  <span className='text-sm text-[#5C6167]-400'>Select All</span>
-                </button>
-
-                {filteredFields?.map(field => (
+              {fieldsList.length > 0 ? (
+                <div className='mt-1 max-h-[145px] overflow-auto'>
                   <button
-                    key={field.fieldId}
                     type='button'
-                    onClick={() => handleFieldSelect(field as unknown as AddFieldFormData)}
-                    className='flex w-full items-center px-3 py-2 hover:bg-gray-50'
+                    onClick={handleSelectAll}
+                    className='flex w-full items-center px-3 py-2 hover:bg-[#FFF0EB]'
                   >
                     <div
                       className={`mr-2 flex h-4 w-4 items-center justify-center rounded border ${
-                        selectedFields.some(f => f.fieldId === field.fieldId)
+                        selectedFields.length === fieldsList.length
                           ? 'border-[#FFF0EB] bg-[#FFF0EB]'
                           : 'border-gray-200'
                       }`}
                     >
-                      {selectedFields.some(f => f.fieldId === field.fieldId) && (
-                        <div className='text-white bg-[#FE6434]'>
-                          <Check size={14} />
+                      {selectedFields.length === fieldsList.length && (
+                        <div className='bg-[#FE6434] text-white'>
+                          <Minus size={14} />
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-col items-start">
-                      <span className='text-sm text-[#5C6167]-400'>{field.name}</span>
-                    </div>
+                    <span className='text-[#5C6167]-400 text-sm'>
+                      Select All
+                    </span>
                   </button>
-                ))}
-              </div>
+
+                  {filteredFields?.map(field => (
+                    <button
+                      key={field.fieldId}
+                      type='button'
+                      onClick={() =>
+                        handleFieldSelect(field as unknown as AddFieldFormData)
+                      }
+                      className='flex w-full items-center px-3 py-2 hover:bg-gray-50'
+                    >
+                      <div
+                        className={`mr-2 flex h-4 w-4 items-center justify-center rounded border ${
+                          selectedFields.some(f => f.fieldId === field.fieldId)
+                            ? 'border-[#FFF0EB] bg-[#FFF0EB]'
+                            : 'border-gray-200'
+                        }`}
+                      >
+                        {selectedFields.some(
+                          f => f.fieldId === field.fieldId
+                        ) && (
+                          <div className='bg-[#FE6434] text-white'>
+                            <Check size={14} />
+                          </div>
+                        )}
+                      </div>
+                      <div className='flex flex-col items-start'>
+                        <span className='text-[#5C6167]-400 text-sm'>
+                          {field.name}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className='px-3 py-2'>
+                  <div className='w-full text-center text-sm text-gray-500'>
+                    No custom fields found
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>
       )}
     </div>
   )
-} 
+}

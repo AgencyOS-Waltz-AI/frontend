@@ -1,10 +1,10 @@
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 import {
   IApiBookingResponse,
   IPaginatedBookingsResponse
 } from '../types/booking'
-import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
-import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
+import { IApiResponse } from './api.types'
 
 export const bookingApi = {
   getAllBookings: async (
@@ -117,6 +117,26 @@ export const bookingApi = {
     } catch (error: unknown) {
       console.error('Error adding guests:', error)
       throw new Error('Failed to add guests')
+    }
+  },
+  requestReschedule: async (
+    uid: string,
+    reason: string
+  ): Promise<IApiResponse<unknown>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.put(
+        `/calcom/bookings/${uid}/request-reschedule`,
+        { reason },
+        { headers: calcomHeaders }
+      )
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error requesting reschedule:', error)
+      throw new Error('Failed to request reschedule')
     }
   }
 }

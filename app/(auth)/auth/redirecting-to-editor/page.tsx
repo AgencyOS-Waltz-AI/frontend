@@ -3,11 +3,10 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { emailLoginTemp } from '@/app/(main)/agency/(auth)/actions'
+import { emailLoginForPreSignup } from '@/app/(main)/agency/(auth)/actions'
 import { deleteItem, getOneItem } from '@/lib/dexie'
 import { Suspense } from 'react'
-import { saveLandingPage } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
-import { createlandingPage,getLandingOfUser, createLanding } from '@/lib/landing-service'
+import { createlandingPage, getLandingOfUser, createLanding, saveLandingPage } from '@/lib/landing-service'
 
 function TempRedirectHandler() {
   const router = useRouter()
@@ -16,131 +15,50 @@ function TempRedirectHandler() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    //OPTIMIZATING THE BELOW CODE TO TAKE LESS TIME
-    // async function processRedirect() {
-    //   try {
-    //     setIsLoading(true)
-    //     const savedData = await getOneItem('auth_data')
-    //     const savedEditorContent = await getOneItem('grapesEditor_content')
-
-    //     if (!savedData || !savedData.data) {
-    //       setError('No login credentials found')
-    //       setIsLoading(false)
-    //       return
-    //     }
-
-    //     const { email, password } = savedData.data
-
-    //     if (!email || !password) {
-    //       setError('Missing email or password in stored credentials')
-    //       setIsLoading(false)
-    //       return
-    //     }
-
-    //     const subAccount = await emailLoginTemp(email, password)
-
-    //     if (!subAccount || !Array.isArray(subAccount) || !subAccount[0]?.id) {
-    //       setError('Failed to retrieve account information')
-    //       setIsLoading(false)
-    //       return
-    //     }
-
-    //     const subAccountId = subAccount[0].id
-
-    //     const [landing] = await Promise.all([getLandingOfUser(subAccountId)])
-
-    //     const finalLanding =
-    //       landing ||
-    //       (await createLanding(
-    //         {
-    //           id: uuidv4(),
-    //           name: `Landing ${new Date().toISOString()}`,
-    //           SubAccount: { connect: { id: subAccountId } }
-    //         },
-    //         email
-    //       ))
-
-    //     const createdLandingPage = await createlandingPage(
-    //       `Landing Page ${new Date().toISOString()}`,
-    //       finalLanding.id,
-    //       subAccountId,
-    //       email
-    //     )
-
-    //     const url = `/subaccount/${subAccountId}/landings/${finalLanding.id}/builder/${createdLandingPage?.landingPageId}`
-
-    //     setIsLoading(false)
-    //     router.push(url)
-
-    //     setTimeout(async () => {
-    //       try {
-    //         await saveLandingPage(
-    //           createdLandingPage?.landingPageId || '',
-    //           createdLandingPage?.Page[0].pageId || '',
-    //           savedEditorContent?.data
-    //         )
-
-    //         await Promise.all([
-    //           deleteItem('auth_data'),
-    //           deleteItem('grapesEditor_content')
-    //         ])
-    //       } catch (error) {
-    //         console.error('Background operation error:', error)
-    //       }
-    //     }, 0)
-    //   } catch (err) {
-    //     console.error('Error in redirect flow:', err)
-    //     setError(
-    //       err instanceof Error ? err.message : 'An unknown error occurred'
-    //     )
-    //     setIsLoading(false)
-    //   }
-    // }
-
     async function processRedirect() {
+      
       try {
         const savedData = await getOneItem('auth_data')
-
         if (!savedData || !savedData.data) {
           setError('No login credentials found')
           setIsLoading(false)
           return
         }
-
         const email = savedData.data.email
         const password = savedData.data.password
-
-        if (!email || !password) {
+        if (!email || !password) { 
           setError('Missing email or password in stored credentials')
           setIsLoading(false)
           return
         }
-
-        const subAccount = await emailLoginTemp(email, password)
+        const subAccount = await emailLoginForPreSignup(email, password)
         let landing = null
-
-        if (subAccount && Array.isArray(subAccount) && subAccount[0]?.id) {
+        if (subAccount && Array.isArray(subAccount) && subAccount[0]?.id) { 
           landing = await getLandingOfUser(subAccount[0].id)
           if (!landing) {
             landing = await createLanding(subAccount[0].id)
           }
-
           const createdLandingPage = await createlandingPage(
             `Landing Page ${new Date().toISOString()}`,
             landing.id,
           )
-
           const savedDate = await getOneItem('grapesEditor_content')
-
-          await saveLandingPage(
-            createdLandingPage?.landingPageId || '',
-            createdLandingPage?.Page[0].pageId || '',
-            savedDate?.data
-          )
+          // Check if Page array exists and has elements
+          if (createdLandingPage && createdLandingPage.Page && createdLandingPage.Page.length > 0) {
+            await saveLandingPage(
+              createdLandingPage.landingPageId || '',
+              createdLandingPage.Page[0].pageId || '',
+              savedDate?.data
+            )
+          } else {
+            console.error('Error: Missing Page data in createdLandingPage', createdLandingPage)
+            setError('Failed to create landing page structure')
+            setIsLoading(false)
+            return
+          }
           deleteItem('auth_data')
           deleteItem('grapesEditor_content')
-
-          const url = `/subaccount/${subAccount[0].id}/landings/${landing.id}/builder/${createdLandingPage?.landingPageId}`
+          const url = `/subaccount/${subAccount[0].id}/landings/${createdLandingPage?.landingId}/builder/${createdLandingPage?.landingPageId}`
           setIsLoading(false)
           router.push(url)
         }
@@ -152,7 +70,6 @@ function TempRedirectHandler() {
         setIsLoading(false)
       }
     }
-
     processRedirect()
   }, [router, searchParams])
 
@@ -174,6 +91,8 @@ function TempRedirectHandler() {
         <div className='flex flex-1 items-center justify-center'>
           <Image
             src='/images/loaderPrompt.png'
+            width={400}  // Added width property
+            height={300} // Added height property
             alt='Loading...'
             className='h-auto w-auto max-w-md animate-pulse'
           />
@@ -222,6 +141,8 @@ export default function TempRedirect() {
           <div className='flex flex-1 items-center justify-center'>
             <Image
               src='/images/loaderPrompt.png'
+              width={400}  // Added width property
+              height={300} // Added height property
               alt='Loading...'
               className='h-auto w-auto max-w-md animate-pulse'
             />

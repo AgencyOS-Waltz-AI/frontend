@@ -1,6 +1,6 @@
 import { Dayjs } from 'dayjs'
-import { IEventType } from './event'
 import { ReactNode } from 'react'
+import { IEventType } from './event'
 
 export interface IBookingCancellationFormProps {
   bookingId?: string

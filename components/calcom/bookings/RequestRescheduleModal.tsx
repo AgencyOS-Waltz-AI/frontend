@@ -2,13 +2,20 @@ import Button from '@/components/ui/Button'
 import FormTextArea from '@/components/ui/Forms/FormTextArea'
 import { useState } from 'react'
 import { IRequestRescheduleModalProps } from '../types/booking'
+import { useCal } from '../UnifiedCalProvider'
 
 const RequestRescheduleModal = ({
   open,
   onClose,
   onSubmit
 }: IRequestRescheduleModalProps) => {
+  const { isModalLoading } = useCal()
   const [reason, setReason] = useState('')
+
+  const handleSubmit = () => {
+    onSubmit(reason)
+  }
+
   if (!open) return null
   return (
     <div className='fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-12'>
@@ -44,16 +51,15 @@ const RequestRescheduleModal = ({
             variant='clear'
             className='font-medium'
             onClick={onClose}
+            disabled={isModalLoading}
           >
             Cancel
           </Button>
           <Button
             type='button'
-            className='rounded-full bg-orange-500 px-6 py-2 font-semibold text-white'
-            onClick={() => {
-              onSubmit(reason)
-              onClose()
-            }}
+            className='rounded-full bg-orange-500 px-6 py-2 font-semibold text-white hover:bg-orange-500'
+            onClick={handleSubmit}
+            disabled={isModalLoading}
           >
             Request Reschedule
           </Button>

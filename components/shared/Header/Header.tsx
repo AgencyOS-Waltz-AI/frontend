@@ -14,7 +14,7 @@ import ChatbotWrapper from '../chatbox/NewChatbotWrapper'
 import MobileSidebar from '../MobileSidebar'
 import { useChatbot } from '@/context/chatbot-context/chatbotContext'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
-import { useDynamicIsMobile } from '@/hooks/use-dynamic-is-mobile'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 // Helper function to check for OAuth cookie data
 const getOAuthUserData = (): User | null => {
@@ -55,7 +55,6 @@ export default function BuilderHeader() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [windowWidth, setWindowWidth] = useState(0)
   const [isLaptop, setIsLaptop] = useState(false)
-  const [isLargeScreen, setIsLargeScreen] = useState(false)
   const [isIPadMini, setIsIPadMini] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
   const { creditsSummary, fetchCreditsSummary } = useCredits()
@@ -177,8 +176,7 @@ export default function BuilderHeader() {
       setWindowWidth(width)
       // setIsMobile(width < 768)
       setIsTablet(width >= 768 && width <= 1024)
-      setIsLargeScreen(width >= 1280)
-      setIsLaptop(width >= 1024 && width <= 1279)
+      setIsLaptop(width >= 1024)
       setIsIPadMini(detectIPadMini())
     }
 
@@ -187,9 +185,10 @@ export default function BuilderHeader() {
     return () => window.removeEventListener('resize', checkDeviceType)
   }, [])
 
-  const isMobile = useDynamicIsMobile(isPro as boolean)
+  const isMobile = useIsMobile()
 
   const walterButtonStyles = `flex item-center gap-4 shadow-lg py-1 ${isMobile ? 'px-6' : 'px-4'} bg-white bg-opacity-10 border-2 border-white backdrop-blur-[4px]`
+  const absolutePositionBreakpoint = isPro ? 1024 : 1250
 
   return (
     <nav className='h-[64px] w-full border-b border-gray-200 bg-white'>
@@ -215,7 +214,7 @@ export default function BuilderHeader() {
             className={
               isMobile
                 ? 'order-3'
-                : windowWidth >= 1450
+                : windowWidth >= absolutePositionBreakpoint
                   ? 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform'
                   : 'order-2 mr-3 flex flex-1 justify-end'
             }
@@ -223,22 +222,18 @@ export default function BuilderHeader() {
             {!isChatbotOpen && (
               <button
                 onClick={() => setIsChatbotOpen(true)}
-                className={`${!isMobile ? `flex w-${isLargeScreen ? '[260px]' : isLaptop ? '[230px]' : 'auto'}` : 'mr-0'} items-center ${walterButtonStyles} z-50 justify-center rounded-full transition-transform hover:scale-105`}
+                className={`${!isMobile ? `flex w-${isLaptop ? '[260px]' : 'auto'}` : 'mr-0'} items-center ${walterButtonStyles} z-50 justify-center rounded-full transition-transform hover:scale-105`}
               >
                 <Image
                   src='/images/walter-logo.png'
                   alt='Chatbot'
                   width={32}
                   height={32}
-                  className={`${isLaptop ? 'max-h-6 min-h-4 min-w-4 max-w-6' : 'max-h-8 min-h-6 min-w-6 max-w-8'}`}
+                  className={`max-h-8 min-h-6 min-w-6 max-w-8`}
                   loading='eager'
                 />
-                {(isLargeScreen || isLaptop) && (
-                  <p
-                    className={`${isLargeScreen ? 'text-lg' : 'text-sm'} font-medium`}
-                  >
-                    How can I help you?
-                  </p>
+                {isLaptop && (
+                  <p className={`text-lg font-medium`}>How can I help you?</p>
                 )}
               </button>
             )}

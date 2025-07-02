@@ -16,7 +16,7 @@ const AddGuestsModal = ({
   const initialEmails = currentEmails.length ? currentEmails : ['']
   const [emails, setEmails] = useState<string[]>(initialEmails)
   const [showError, setShowError] = useState<boolean>(false)
-  const [wasOpen, setWasOpen] = useState(open)
+  const [wasOpen, setWasOpen] = useState<boolean>(open)
 
   // Memoize validation
   const hasValidationError = useMemo(() => {
@@ -58,7 +58,6 @@ const AddGuestsModal = ({
       console.error('Error adding guests:', error)
     }
   }
-
 
   useEffect(() => {
     if (wasOpen && !open) {

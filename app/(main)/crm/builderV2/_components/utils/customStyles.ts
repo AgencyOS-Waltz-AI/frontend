@@ -1,7 +1,7 @@
-import { Editor } from 'grapesjs';
+import { Editor } from 'grapesjs'
 
 export function addCustomStyles(editor: Editor) {
-  const styleEl = document.createElement('style');
+  const styleEl = document.createElement('style')
   styleEl.innerHTML = `
     /* Main editor panel styling */
     .gjs-pn-commands {
@@ -12,6 +12,7 @@ export function addCustomStyles(editor: Editor) {
       display: flex !important;
       align-items: center !important;
       width: 100% !important;
+      overflow-x: auto !important;
     }
     
     /* Upper bar buttons styling */
@@ -71,6 +72,8 @@ export function addCustomStyles(editor: Editor) {
       width: 100% !important;
       position: relative !important;
       padding: 0 15px !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
     }
     
     /* Left group - views and other buttons */
@@ -82,17 +85,13 @@ export function addCustomStyles(editor: Editor) {
     
     /* Center group - device buttons */
     .toolbar-center-group {
-      position: absolute !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
-      display: flex !important;
+      // display: flex !important;
       align-items: center !important;
-      z-index: 5 !important;
+      z-index: 10 !important;
     }
     
     /* Right group - contains editor icons and special buttons */
     .toolbar-right-group {
-      margin-left: auto !important;
       display: flex !important;
       align-items: center !important;
       justify-content: flex-end !important;
@@ -348,6 +347,7 @@ export function addCustomStyles(editor: Editor) {
       align-items: center !important;
       width: 100% !important;
       z-index: 1000 !important;
+      overflow-x: auto !important;
     }
     
     /* Fix buttons panel width */
@@ -396,6 +396,7 @@ export function addCustomStyles(editor: Editor) {
       .gjs-pn-commands {
         width: 100% !important;
         z-index: 1500 !important;
+        overflow-x: auto !important;
       }
     }
     
@@ -800,34 +801,35 @@ export function addCustomStyles(editor: Editor) {
         display: block !important;
       }
     }
-  `;
-  
-  document.head.appendChild(styleEl);
-  
+  `
+
+  document.head.appendChild(styleEl)
+
   // Apply styles to the canvas frame as well
   editor.on('load', () => {
     try {
-      const frameHead = editor.Canvas.getDocument().head;
-      const frameStyle = document.createElement('style');
-      frameStyle.innerHTML = styleEl.innerHTML;
-      frameHead.appendChild(frameStyle);
+      const frameHead = editor.Canvas.getDocument().head
+      const frameStyle = document.createElement('style')
+      frameStyle.innerHTML = styleEl.innerHTML
+      frameHead.appendChild(frameStyle)
     } catch (error) {
-      console.error('Error applying styles to canvas frame:', error);
+      console.error('Error applying styles to canvas frame:', error)
     }
-    
+
     // Initialize block categories to be closed by default except the first one
     setTimeout(() => {
-      const categories = document.querySelectorAll('.gjs-block-category');
+      const categories = document.querySelectorAll('.gjs-block-category')
       if (categories.length) {
         // Close all categories
         categories.forEach((category, index) => {
-          if (index !== 0) { // Keep first one open
-            category.classList.remove('gjs-open');
+          if (index !== 0) {
+            // Keep first one open
+            category.classList.remove('gjs-open')
           } else {
-            category.classList.add('gjs-open');
+            category.classList.add('gjs-open')
           }
-        });
+        })
       }
-    }, 100);
-  });
+    }, 100)
+  })
 }

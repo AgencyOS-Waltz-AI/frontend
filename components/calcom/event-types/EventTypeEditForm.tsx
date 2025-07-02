@@ -16,6 +16,7 @@ import {
 } from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
 import { LOCATION_GROUPED_OPTIONS } from './constants'
+import Link from 'next/link'
 
 export default function EventTypeEditForm({
   event,
@@ -445,6 +446,13 @@ export default function EventTypeEditForm({
               <span>{error}</span>
             </div>
           )}
+          <p className='mt-2 text-sm text-gray-400'>
+            Can&apos;t find the right conferencing app? Visit our{' '}
+            <Link href='/cal/connections' className='text-blue-500 underline'>
+              App Store
+            </Link>
+            .
+          </p>
         </div>
       </form>
     </div>

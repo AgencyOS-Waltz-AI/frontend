@@ -2,6 +2,8 @@ import { LOCATION_GROUPED_OPTIONS } from '@/components/calcom/event-types/consta
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Label from '@/components/ui/Label'
+import BasePhoneInput from '@/components/ui/PhoneInput'
+import { isValidPhoneNumber } from 'libphonenumber-js'
 import { Check, ChevronDown } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IEditLocationModalProps } from '../types/booking'
@@ -20,6 +22,7 @@ const EditLocationModal = ({
   const [address, setAddress] = useState<string>('')
   const [phone, setPhone] = useState<string>('')
   const [customLocation, setCustomLocation] = useState<string>('')
+  const [phoneError, setPhoneError] = useState<string>('')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const selectedOption = useMemo(() => {
@@ -47,22 +50,21 @@ const EditLocationModal = ({
     ]
   )
 
-  // Phone number formatting handler
-  const handlePhoneChange = useCallback(
-    (value: string) => {
-      let formatted = value
-      if (formatted.startsWith('+')) {
-        formatted = '+' + formatted.slice(1).replace(/[^\d]/g, '')
-      } else {
-        formatted = formatted.replace(/[^\d]/g, '')
-      }
-      setPhone(formatted)
-    },
-    [setPhone]
-  )
-
   const handleSubmit = async () => {
     if (!selectedLocation) return
+
+    // Validate phone number if phone location is selected
+    if (selectedLocation === 'phone') {
+      if (!phone) {
+        setPhoneError('Phone number is required')
+        return
+      }
+      if (!isValidPhoneNumber(phone)) {
+        setPhoneError('Invalid phone number')
+        return
+      }
+      setPhoneError('')
+    }
 
     let locationValue = ''
     switch (selectedLocation) {
@@ -109,6 +111,7 @@ const EditLocationModal = ({
       setAddress('')
       setPhone('')
       setCustomLocation('')
+      setPhoneError('')
     }
   }, [open])
 
@@ -194,14 +197,13 @@ const EditLocationModal = ({
         {selectedLocation === 'phone' && (
           <div className='mb-4'>
             <Label text='Phone Number' className='mb-1 block' />
-            <Input
+            <BasePhoneInput
               name='phone'
               id='phone'
-              type='text'
-              value={phone}
-              onChange={handlePhoneChange}
-              className='w-full rounded border px-3 py-2 text-base'
+              value={phone || ''}
+              onChange={value => setPhone(value)}
               placeholder='Enter phone number'
+              error={phoneError}
             />
           </div>
         )}
