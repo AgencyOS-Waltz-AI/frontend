@@ -350,12 +350,6 @@ export const useLeads = () => {
     ) {
       fetchLeads(true)
     }
-    if (debouncedSearchTerm === '') {
-      setIsLoading(true)
-      fetchLeads()
-      setSearchLoading(false)
-      setSearchLeadsResult([])
-    }
   }, [currentPage, pageSize, crmState?.pageType])
 
   // For search
