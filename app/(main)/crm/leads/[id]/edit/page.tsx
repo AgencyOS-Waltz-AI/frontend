@@ -136,7 +136,7 @@ export default function EditContactPage() {
     }
   }, [leadLoading])
 
-  if (isInitialLoading) {
+  if (isLoading) {
     return (
       <div className='flex h-screen items-center justify-center'>
         <MainLoader />
@@ -188,14 +188,6 @@ export default function EditContactPage() {
         variant: 'destructive'
       })
     }
-  }
-
-  if (isLoading) {
-    return (
-      <div className='flex h-screen items-center justify-center'>
-        <div className='h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
-      </div>
-    )
   }
 
   if (!leadData) {

@@ -122,7 +122,8 @@ export const useImageAssets = ({
   }, [agencyId, shouldFetchFolders])
 
   useEffect(() => {
-    if (selectedAssetId) {
+    const folder = assetFolders.find((f: AssetInfo) => f.assetId === selectedAssetId);
+    if (selectedAssetId && assetFolders.length > 0 && folder && folder.totalFiles > 0) {
       fetchAssetFilesList({
         asset_id: selectedAssetId,
         page: assetFileCurrentPage,

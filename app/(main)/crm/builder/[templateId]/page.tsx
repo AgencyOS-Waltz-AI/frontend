@@ -260,7 +260,6 @@ export default function BuilderPage({ params }: Props) {
       const saveResult = await saveWithComponentTypes()
 
       if (saveResult) {
-        localStorage.setItem('templateContent', '')
         toast({
           title: 'Success',
           description: 'Templates saved successfully!',
@@ -268,7 +267,7 @@ export default function BuilderPage({ params }: Props) {
           className: 'border-green-500'
         })
         hideLoader()
-        router.push(`/crm/email-campaigns/campaign-form/edit/${saveResult?.id}`)
+        router.push(`/crm/email-campaigns/campaign-form/${saveResult?.id}`)
       } else {
         hideLoader()
         throw new Error('Failed to save template')

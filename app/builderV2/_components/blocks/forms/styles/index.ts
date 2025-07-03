@@ -134,6 +134,8 @@ button {
 .next-step-btn, .submit-btn {
   background: #3498db;
   color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
 }
 
 .prev-step-btn:hover {

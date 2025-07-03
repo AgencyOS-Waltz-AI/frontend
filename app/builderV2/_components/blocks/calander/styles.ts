@@ -37,7 +37,7 @@ export class CalendarStyles {
         background-color: #2a2a33 !important;
         border: none !important;
         border-radius: 4px !important;
-        color: #e0e0e0 !important;
+        color: #FFFFFF !important;
         font-size: 14px !important;
         height: 38px !important;
         width: 100% !important;

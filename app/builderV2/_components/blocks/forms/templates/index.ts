@@ -18,7 +18,7 @@ export function createDefaultForm() {
                 {
                   tagName: 'span',
                   content: 'Step 1'
-                }
+                },
               ]
             }
           ]

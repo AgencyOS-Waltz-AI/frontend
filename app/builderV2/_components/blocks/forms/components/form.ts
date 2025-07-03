@@ -68,7 +68,22 @@ export function registerFormComponent(
             type: 'async-select-multiform',
             name: 'tag',
             label: 'Tags'
-          }
+          },
+          {
+            type: 'steps-list',
+            name: 'steps-list',
+            label: 'Steps',
+            value: ['Step 1'] // or dynamically set based on initial steps
+          },
+          {
+            type: 'ghost-button',
+            // name: 'add-step',
+            // label: 'Add Step',
+            text: 'Add New Step',
+            full: false,
+            command: 'add-form-step'
+          },
+          
         ],
         script: function () {
           const formEl = this.querySelector('form')
@@ -320,6 +335,504 @@ export function registerFormComponent(
     }
   })
 
+  // editor.TraitManager.addType('steps-list', {
+  //   createInput({ trait, component }) {
+  //     const container = document.createElement('div');
+  //     container.style.display = 'flex';
+  //     container.style.flexDirection = 'column';
+  //     container.style.gap = '8px';
+  
+  //     // Helper to render the list
+  //     const render = () => {
+  //       // Always get the latest steps from component attributes
+  //       let steps = component.get('attributes')?.['steps-list'] || [];
+  //       console.log({steps})
+  //       steps = Array.isArray(steps) ? steps : [];
+  
+  //       container.innerHTML = '';
+  //       steps.forEach((step: string, idx: number) => {
+  //         const row = document.createElement('div');
+  //         row.style.display = 'flex';
+  //         row.style.alignItems = 'center';
+  //         row.style.gap = '8px';
+  
+  //         const input = document.createElement('input');
+  //         input.type = 'text';
+  //         input.value = step;
+  //         input.style.flex = '1';
+  //         input.style.backgroundColor = '#1e1e1e'
+  //         input.readOnly = true
+  //         input.oninput = (e) => {
+  //           steps[idx] = input.value;
+  //           updateTrait(steps);
+  //         };
+  
+  //         // Lucide Trash SVG icon
+  //         const del = document.createElement('span');
+  //         del.innerHTML = `
+  //           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash" viewBox="0 0 24 24">
+  //             <path d="M3 6h18"/>
+  //             <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+  //             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+  //             <path d="M10 11v6"/>
+  //             <path d="M14 11v6"/>
+  //           </svg>
+  //         `;
+  //         del.style.cursor = 'pointer';
+  //         del.style.marginLeft = '8px';
+  //         del.style.display = 'flex';
+  //         del.style.alignItems = 'center';
+  //         del.style.color = '#ff4d4f';
+  //         del.title = 'Delete step';
+  
+  //         del.onclick = () => {
+
+            
+
+          
+
+  //           const stepName = steps[idx]; 
+  //           steps.splice(idx, 1);
+  //           const renumberedSteps = steps.map((_: any, i: number) => `Step ${i + 1}`);
+
+  //           updateTrait(renumberedSteps);
+  //           if (stepName) {
+  //             editor.runCommand('remove-form-step-by-name', { stepName });
+  //           }
+            
+  //         };
+  
+  //         row.appendChild(input);
+  //         row.appendChild(del);
+  //         container.appendChild(row);
+  //       });
+  //     };
+  //     // const render = () => {
+  //     //   // Always get the latest steps from component attributes
+  //     //   let steps = component.get('attributes')?.['steps-list'] || [];
+  //     //   steps = Array.isArray(steps) ? steps : [];
+      
+  //     //   container.innerHTML = '';
+      
+  //     //   steps.forEach((step: string, idx: number) => {
+  //     //     const row = document.createElement('div');
+  //     //     row.style.display = 'flex';
+  //     //     row.style.alignItems = 'center';
+  //     //     row.style.gap = '8px';
+  //     //     row.draggable = true;
+  //     //     row.style.cursor = 'grab';
+      
+  //     //     // Drag handle (3 dots)
+  //     //     const dragHandle = document.createElement('span');
+  //     //     dragHandle.innerHTML = '&#8942;&#8942;'
+  //     //     dragHandle.style.cursor = 'grab';
+  //     //     dragHandle.style.fontSize = '18px';
+  //     //     dragHandle.style.color = '#FFFFFF';
+  //     //     dragHandle.style.marginRight = '8px';
+  //     //     dragHandle.style.userSelect = 'none';
+  //     //     // Optionally, only allow drag from the handle:
+  //     //     dragHandle.addEventListener('mousedown', (e) => {
+  //     //       row.draggable = true;
+  //     //     });
+      
+  //     //     // Drag events (on row)
+  //     //     row.addEventListener('dragstart', (e) => {
+  //     //       e.dataTransfer?.setData('text/plain', idx.toString());
+  //     //       row.style.opacity = '0.5';
+  //     //     });
+  //     //     row.addEventListener('dragend', () => {
+  //     //       row.style.opacity = '1';
+  //     //     });
+  //     //     row.addEventListener('dragover', (e) => {
+  //     //       e.preventDefault();
+  //     //       row.style.background = '#333';
+  //     //     });
+  //     //     row.addEventListener('dragleave', () => {
+  //     //       row.style.background = 'transparent';
+  //     //     });
+  //     //     row.addEventListener('drop', (e) => {
+  //     //       e.preventDefault();
+  //     //       row.style.background = 'transparent';
+  //     //       const fromIdx = parseInt(e.dataTransfer?.getData('text/plain') || '-1', 10);
+  //     //       if (fromIdx === -1 || fromIdx === idx) return;
+  //     //       // Move the step
+  //     //       const newSteps = [...steps];
+  //     //       const [moved] = newSteps.splice(fromIdx, 1);
+  //     //       newSteps.splice(idx, 0, moved);
+  //     //       // Do NOT renumber here, just update order
+  //     //       updateTrait(newSteps);
+  //     //     });
+      
+  //     //     const input = document.createElement('input');
+  //     //     input.type = 'text';
+  //     //     input.value = step;
+  //     //     input.style.flex = '1';
+  //     //     input.style.backgroundColor = '#1D2126';
+  //     //     input.style.color = '#FFFFFF';
+  //     //     input.readOnly = true;
+  //     //     input.oninput = (e) => {
+  //     //       steps[idx] = input.value;
+  //     //       updateTrait(steps);
+  //     //     };
+      
+  //     //     // Trash icon SVG
+  //     //     const del = document.createElement('span');
+  //     //     del.innerHTML = `
+  //     //       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash" viewBox="0 0 24 24">
+  //     //         <path d="M3 6h18"/>
+  //     //         <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+  //     //         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+  //     //         <path d="M10 11v6"/>
+  //     //         <path d="M14 11v6"/>
+  //     //       </svg>
+  //     //     `;
+  //     //     del.style.cursor = 'pointer';
+  //     //     del.style.marginLeft = '8px';
+  //     //     del.style.display = 'flex';
+  //     //     del.style.alignItems = 'center';
+  //     //     del.style.color = '#ff4d4f';
+  //     //     del.title = 'Delete step';
+      
+  //     //     del.onclick = () => {
+  //     //       const stepName = steps[idx];
+  //     //       steps.splice(idx, 1);
+  //     //       // Renumber after delete only
+  //     //       const renumberedSteps = steps.map((_: any, i: number) => `Step ${i + 1}`);
+  //     //       updateTrait(renumberedSteps);
+  //     //       if (stepName) {
+  //     //         editor.runCommand('remove-form-step-by-name', { stepName });
+  //     //       }
+  //     //     };
+      
+  //     //     // Append in order: drag handle, input, delete icon
+  //     //     row.appendChild(dragHandle);
+  //     //     row.appendChild(input);
+  //     //     row.appendChild(del);
+  //     //     container.appendChild(row);
+  //     //   });
+  //     // };
+  
+  //     const updateTrait = (steps: string[]) => {
+  //       trait.set('value', [...steps]);
+  //       component.addAttributes({ 'steps-list': steps });
+  //       render();
+  //     };
+  
+  //     render();
+  //     // Listen for attribute changes to re-render the trait UI
+  //     component.on('change:attributes', render);
+  
+  //     return container;
+  //   }
+  // });
+
+
+  // editor.TraitManager.addType('steps-list', {
+  //   createInput({ trait, component }) {
+  //     const container = document.createElement('div');
+  //     container.style.display = 'flex';
+  //     container.style.flexDirection = 'column';
+  //     container.style.gap = '8px';
+  
+  //     const render = () => {
+  //       // Always get the latest steps from component attributes
+  //       let steps = component.get('attributes')?.['steps-list'] || [];
+  //       steps = Array.isArray(steps) ? steps : [];
+      
+  //       container.innerHTML = '';
+      
+  //       steps.forEach((step: string, idx: number) => {
+  //         const row = document.createElement('div');
+  //         row.style.display = 'flex';
+  //         row.style.alignItems = 'center';
+  //         row.style.gap = '8px';
+  //         row.draggable = true;
+  //         row.style.cursor = 'grab';
+      
+  //         // Drag handle (3 dots)
+  //         const dragHandle = document.createElement('span');
+  //         dragHandle.innerHTML = '&#8942;&#8942;'
+  //         dragHandle.style.cursor = 'grab';
+  //         dragHandle.style.fontSize = '18px';
+  //         dragHandle.style.color = '#FFFFFF';
+  //         dragHandle.style.marginRight = '8px';
+  //         dragHandle.style.userSelect = 'none';
+          
+  //         dragHandle.addEventListener('mousedown', (e) => {
+  //           row.draggable = true;
+  //         });
+      
+  //         // Drag events (on row)
+  //         row.addEventListener('dragstart', (e) => {
+  //           e.dataTransfer?.setData('text/plain', idx.toString());
+  //           row.style.opacity = '0.5';
+  //         });
+          
+  //         row.addEventListener('dragend', () => {
+  //           row.style.opacity = '1';
+  //         });
+          
+  //         row.addEventListener('dragover', (e) => {
+  //           e.preventDefault();
+  //           row.style.background = '#333';
+  //         });
+          
+  //         row.addEventListener('dragleave', () => {
+  //           row.style.background = 'transparent';
+  //         });
+          
+  //         row.addEventListener('drop', (e) => {
+  //           e.preventDefault();
+  //           row.style.background = 'transparent';
+  //           const fromIdx = parseInt(e.dataTransfer?.getData('text/plain') || '-1', 10);
+  //           if (fromIdx === -1 || fromIdx === idx) return;
+            
+  //           // Move the step in the array
+  //           const newSteps = [...steps];
+  //           const [moved] = newSteps.splice(fromIdx, 1);
+  //           newSteps.splice(idx, 0, moved);
+            
+  //           // Update trait and component
+  //           updateTrait(newSteps);
+            
+  //           // Call the reorder command to update the actual form DOM
+  //           editor.runCommand('reorder-form-steps', { newOrder: newSteps });
+  //         });
+      
+  //         const input = document.createElement('input');
+  //         input.type = 'text';
+  //         input.value = step;
+  //         input.style.flex = '1';
+  //         input.style.backgroundColor = '#1D2126';
+  //         input.style.color = '#FFFFFF';
+  //         input.readOnly = true;
+  //         input.oninput = (e) => {
+  //           steps[idx] = input.value;
+  //           updateTrait(steps);
+  //         };
+      
+  //         // Trash icon SVG
+  //         const del = document.createElement('span');
+  //         del.innerHTML = `
+  //           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash" viewBox="0 0 24 24">
+  //             <path d="M3 6h18"/>
+  //             <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+  //             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+  //             <path d="M10 11v6"/>
+  //             <path d="M14 11v6"/>
+  //           </svg>
+  //         `;
+  //         del.style.cursor = 'pointer';
+  //         del.style.marginLeft = '8px';
+  //         del.style.display = 'flex';
+  //         del.style.alignItems = 'center';
+  //         del.style.color = '#ff4d4f';
+  //         del.title = 'Delete step';
+      
+  //         del.onclick = () => {
+  //           const stepName = steps[idx];
+  //           steps.splice(idx, 1);
+  //           // Renumber after delete only
+  //           const renumberedSteps = steps.map((_: any, i: number) => `Step ${i + 1}`);
+  //           updateTrait(renumberedSteps);
+  //           if (stepName) {
+  //             editor.runCommand('remove-form-step-by-name', { stepName });
+  //           }
+  //         };
+      
+  //         // Append in order: drag handle, input, delete icon
+  //         row.appendChild(dragHandle);
+  //         row.appendChild(input);
+  //         row.appendChild(del);
+  //         container.appendChild(row);
+  //       });
+  //     };
+  
+  //     const updateTrait = (steps: string[]) => {
+  //       trait.set('value', [...steps]);
+  //       component.addAttributes({ 'steps-list': steps });
+  //       render();
+  //     };
+  
+  //     render();
+  //     // Listen for attribute changes to re-render the trait UI
+  //     component.on('change:attributes', render);
+  
+  //     return container;
+  //   }
+  // });
+
+  // rename functionality
+  // Replace the existing steps-list trait in your form.ts file with this updated version
+
+editor.TraitManager.addType('steps-list', {
+  createInput({ trait, component }) {
+    const container = document.createElement('div');
+    container.style.display = 'flex';
+    container.style.flexDirection = 'column';
+    container.style.gap = '8px';
+
+    // Helper to render the list
+    const render = () => {
+      // Always get the latest steps from component attributes
+      let steps = component.get('attributes')?.['steps-list'] || [];
+      steps = Array.isArray(steps) ? steps : [];
+
+      container.innerHTML = '';
+      steps.forEach((step: string, idx: number) => {
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.gap = '4px';
+
+        
+
+        const dragHandle = document.createElement('span');
+        dragHandle.innerHTML = `<img src="/images/drag-builder.png" alt="Delete"  style="display: block;" />`;
+        dragHandle.style.cursor = 'pointer';
+        dragHandle.style.marginLeft = '8px';
+        dragHandle.style.display = 'flex';
+        dragHandle.style.alignItems = 'center';
+        dragHandle.style.color = '#EB0004';
+        dragHandle.title = 'Drag step';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = step;
+        input.style.flex = '1';
+        input.style.backgroundColor = '#1D2126';
+        input.style.color = '#ffffff';
+        input.style.border = '1px solid #333';
+        input.style.borderRadius = '8px';
+        input.style.padding = '4px 8px';
+
+        // Handle input changes with debouncing
+        let timeoutId: NodeJS.Timeout;
+        input.oninput = (e) => {
+          clearTimeout(timeoutId);
+          timeoutId = setTimeout(() => {
+            const newValue = input.value.trim();
+            if (newValue && newValue !== step) {
+              // Update the steps array
+              const updatedSteps = [...steps];
+              updatedSteps[idx] = newValue;
+              
+              // Run the rename command
+              editor.runCommand('rename-form-step', {
+                oldStepName: step,
+                newStepName: newValue,
+                stepIndex: idx
+              });
+              
+              // Update the trait
+              updateTrait(updatedSteps);
+            }
+          }, 1000);
+        };
+
+        // Handle Enter key
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            input.blur(); // Trigger the blur event to save changes
+          }
+        };
+
+        // Handle blur (when user clicks away or tabs out)
+        input.onblur = () => {
+          const newValue = input.value.trim();
+          if (!newValue) {
+            // If empty, revert to original value
+            input.value = step;
+          } else if (newValue !== step) {
+            // Update the steps array
+            const updatedSteps = [...steps];
+            updatedSteps[idx] = newValue;
+            
+            // Run the rename command
+            editor.runCommand('rename-form-step', {
+              oldStepName: step,
+              newStepName: newValue,
+              stepIndex: idx
+            });
+            
+            // Update the trait
+            updateTrait(updatedSteps);
+          }
+        };
+
+        // Lucide Trash SVG icon
+        const del = document.createElement('span');
+        del.innerHTML = `<img src="/images/trash-builder.png" alt="Delete" width="18" height="18" style="display: block;" />`;
+        del.style.cursor = 'pointer';
+        del.style.marginLeft = '8px';
+        del.style.display = 'flex';
+        del.style.alignItems = 'center';
+        del.style.color = '#EB0004';
+        del.title = 'Delete step';
+
+        del.onclick = () => {
+          const stepName = steps[idx]; 
+          steps.splice(idx, 1);
+
+          updateTrait(steps);
+          if (stepName) {
+            editor.runCommand('remove-form-step-by-name', { stepName });
+          }
+        };
+        row.append(dragHandle)
+        row.appendChild(input);
+        row.appendChild(del);
+        container.appendChild(row);
+      });
+    };
+
+    const updateTrait = (steps: string[]) => {
+      trait.set('value', [...steps]);
+      component.addAttributes({ 'steps-list': steps });
+      render();
+    };
+
+    render();
+    // Listen for attribute changes to re-render the trait UI
+    component.on('change:attributes', render);
+
+    return container;
+  }
+});
+
+  editor.TraitManager.addType('ghost-button', {
+    createInput({ trait, component }) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.innerText = trait.get('text') || 'Orange Ghost'
+      button.style.background = 'transparent'
+      button.style.color = '#FE6434'
+      button.style.padding = '0px'
+      button.style.paddingTop = '-20px'
+      button.style.fontWeight = '700';
+      button.style.cursor = 'pointer'
+      button.style.margin = '4px 0'
+
+      button.addEventListener('mouseover', () => {
+        button.style.color = '#fff'
+      })
+      button.addEventListener('mouseout', () => {
+        button.style.background = 'transparent'
+        button.style.color = '#ff8800'
+      })
+
+      button.onclick = () => {
+        const command = trait.get('command')
+        if (typeof command === 'string') {
+          editor.runCommand(command, { component })
+        }
+      }
+
+      return button
+    }
+  })
+
   editor.TraitManager.addType('async-select-multiform', {
     createInput({ trait, component }) {
       const container = document.createElement('div')
@@ -378,17 +891,17 @@ export function registerFormComponent(
       const dropdownContainer = document.createElement('div')
       dropdownContainer.className = 'custom-dropdown'
       dropdownContainer.style.position = 'relative'
-      dropdownContainer.style.backgroundColor = '#1f2937'
+      dropdownContainer.style.backgroundColor = '#1D2126'
       dropdownContainer.style.color = '#fff'
       dropdownContainer.style.padding = '8px'
-      dropdownContainer.style.borderRadius = '4px'
+      dropdownContainer.style.borderRadius = '8px'
       dropdownContainer.style.cursor = 'pointer'
       dropdownContainer.style.userSelect = 'none'
-      dropdownContainer.style.border = '1px solid #374151'
+      // dropdownContainer.style.border = '1px solid #374151'
 
       const dropdownText = document.createElement('div')
       dropdownText.className = 'dropdown-text'
-      dropdownText.style.color = '#9ca3af'
+      dropdownText.style.color = '#FFFFFF'
       dropdownText.style.display = 'flex'
       dropdownText.style.alignItems = 'center'
       dropdownText.style.justifyContent = 'space-between'
@@ -400,7 +913,7 @@ export function registerFormComponent(
       arrow.innerHTML = '&#9662;' // ▼
       arrow.style.marginLeft = '8px'
       arrow.style.fontSize = '12px'
-      arrow.style.color = '#9ca3af'
+      arrow.style.color = '#FFFFFF'
 
       dropdownText.appendChild(textSpan)
       dropdownText.appendChild(arrow)

@@ -59,7 +59,7 @@ export function AddCustomFieldModal({
     console.log('selectedCustomFields', selectedCustomFields)
 
     // Now the type annotation matches the actual data structure
-    const newCustomFields: ICustomField[] = selectedCustomFields.map((field) => ({
+    const newCustomFields: ICustomField[] = selectedCustomFields.map(field => ({
       id: field.fieldId || '',
       name: field.name,
       type: field.type,
@@ -72,15 +72,15 @@ export function AddCustomFieldModal({
       createdAt: '',
       updatedAt: ''
     }))
-    
-    if(!isEdit){
+
+    if (!isEdit) {
       crmDispatch({
         type: 'SET_CUSTOM_FIELDS',
         payload: {
           custom_fields: newCustomFields || []
         }
       })
-    }else{
+    } else {
       crmDispatch({
         type: 'SET_CUSTOM_FIELDS',
         payload: {

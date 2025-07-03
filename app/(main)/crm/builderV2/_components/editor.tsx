@@ -13,6 +13,8 @@ import '@fortawesome/fontawesome-free/css/all.min.css'
 // Define extended Editor interface with custom properties
 import { CustomFieldOption } from '@/app/builderV2/_components/types'
 import { EditorProps } from './types'
+import { getSingleEmailCampaignTemplates } from '@/lib/crm-services';
+import { useParams } from 'next/navigation';
 
 interface PageComponent {
   type: string
@@ -55,7 +57,7 @@ export default function GrapesEditor({
   // Add change tracking state
   const [changeCount, setChangeCount] = useState(0)
   const [editorInitialized, setEditorInitialized] = useState(false)
-
+  const params = useParams()
   const { tags, isLoading } = useFetchTags()
   const fetchTagsCallback = useCallback(
     () => createFetchTagsCallback(tags),
@@ -138,60 +140,62 @@ export default function GrapesEditor({
     }
   }, [changeCount, editorInitialized])
 
-  const loadTemplateContent = useCallback(() => {
-    const templateContent = localStorage.getItem('templateContent')
-
-    if (!editorRef.current || templateContent === 'undefined') {
-      console.warn('Editor not initialized or no template content available')
-      return
+  const loadTemplateContent = useCallback(async () => {
+    if (!editorRef.current) {
+      console.warn('Editor not initialized');
+      return;
     }
-    // console.log(typeof templateContent, templateContent, 'templateConent')
-    const templateData = JSON.parse(
-      localStorage.getItem('templateContent') || '{}'
-    )
-
-    // console.log('Loading template data:', templateData)
-
-    // Ensure content is in the correct format
-    const content =
-      typeof templateData === 'string' ? JSON.parse(templateData) : templateData
-
-    const editor = editorRef?.current
-
-    editor?.loadProjectData({})
-    // console.log('Editor content loaded:', editor)
-    // console.log(content, 'content')
-
-    // console.log('Applying page content:', content)
-
-    editor?.Components.clear()
-
-    if (content) {
-      // Then load the new content
-      if (content?.pages) {
-        // console.log('Loading content from pages structure')
-        const mainPage = content?.pages.find((p: Page) => p.type === 'main')
-        if (mainPage?.frames?.[0]?.component) {
-          // console.log('Setting components from main page')
-          editor?.setComponents(mainPage.frames[0].component.components || [])
+  
+    try {
+      const editor = editorRef.current;
+      editor.loadProjectData({});
+      editor.Components.clear();
+  
+      // Check if we have a template ID in the URL params
+      const templateId = Array.isArray(params?.templateId) 
+      ? params?.templateId[0] 
+      : params?.templateId;
+      if (templateId) {
+        // Fetch template directly from API
+        const templateDetail = await getSingleEmailCampaignTemplates({
+          id: templateId as string
+        });
+  
+        if (templateDetail?.content?.templateContent) {
+          let content = templateDetail.content.templateContent;
+          
+          // Parse the content if it's a string
+          if (typeof content === 'string') {
+            content = JSON.parse(content);
+          }
+  
+          // Load the content into the editor
+          if (content) {
+            // Load styles if available
+            if (content.styles) {
+              editor.setStyle(content.styles);
+            }
+            
+            // Load pages and components
+            if (content.pages && Array.isArray(content.pages)) {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const mainPage = content.pages.find((p:any) => p.type === 'main');
+              if (mainPage?.frames?.[0]?.component) {
+                editor.setComponents(mainPage.frames[0].component.components || []);
+              }
+            } else if (content.components) {
+              editor.setComponents(content.components);
+            }
+          }
+        } else {
+          console.warn('No template content found in API response');
         }
-      } else if (content?.components) {
-        // console.log('Loading content from components directly')
-        editor?.setComponents(content.components)
       }
-
-      if (content?.styles) {
-        // console.log('Setting styles')
-        editor?.setStyle(content.styles)
-      }
-
-      // console.log('Content loaded successfully')
+      // No else clause - we don't fall back to localStorage
+    } catch (error) {
+      console.error('Error loading template content:', error);
     }
-
-    // editor?.setComponents(content)
-
-    // console.log('Template loaded successfully!')
-  }, [editorRef, compaignEdit])
+  }, [editorRef, compaignEdit, params?.templateId]);
 
   /* ───────────── initialise ONCE ───────────── */
   useEffect(() => {
