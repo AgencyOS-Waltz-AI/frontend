@@ -4,6 +4,9 @@ import { registerStepComponent } from './components/step'
 import { registerFieldComponents } from './components/field'
 import { registerAddStepCommand } from './commands/add-step'
 import { registerRemoveStepCommand } from './commands/remove-step'
+import { registerRemoveStepByNameCommand } from './commands/remove-form-step-by-id'
+import { registerReorderStepsCommand } from './commands/reorder-steps'
+import { registerRenameStepCommand } from './commands/rename-steps'
 import { addFormPanel } from './panels'
 import { createDefaultForm } from './templates'
 import { formStyles } from './styles'
@@ -51,6 +54,9 @@ export class customFormPlugin {
 
     registerAddStepCommand(this.editor)
     registerRemoveStepCommand(this.editor, this.stateManager)
+    registerRemoveStepByNameCommand(this.editor, this.stateManager)
+    registerReorderStepsCommand(this.editor, this.stateManager)
+    registerRenameStepCommand(this.editor)
     addFormPanel(this.editor)
     initializeFormNavigation(this.editor)
     updateFormButtons(this.editor)

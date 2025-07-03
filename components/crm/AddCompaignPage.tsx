@@ -542,10 +542,6 @@ export function AddCompaignPage({
                     type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
                     payload: false
                   })
-                  localStorage.setItem(
-                    'templateContent',
-                    JSON.stringify(templateDetail?.content?.templateContent)
-                  )
                   router.push(
                     edit
                       ? `/crm/builder/${templateDetail.id}?campaign=true`

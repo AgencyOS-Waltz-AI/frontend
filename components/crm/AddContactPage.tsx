@@ -165,7 +165,7 @@ export function AddContactPage({
     }
   }, [isLoading])
 
-  if (initialLoad) {
+  if (initialLoad || isLoading) {
     return (
       <div className='flex h-screen items-center justify-center'>
         <MainLoader />

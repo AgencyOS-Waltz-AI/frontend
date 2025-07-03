@@ -16,6 +16,7 @@ import {
 } from '@/context/settings-context/SettingsContext'
 import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
 import { useToast } from '@/hooks/use-toast'
+import useDebounce from '@/hooks/useDebounce'
 import { RoleName } from '@prisma/client'
 import axios from 'axios'
 import {
@@ -79,8 +80,9 @@ const AiDesignCenterPage = () => {
   const { settingsState } = useSettings()
   const { fetchUserUsage } = useSettingsActions()
   const { data: usageData } = settingsState.userUsage
-
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebounce(search, 500)
+
   const router = useRouter()
   const { toast } = useToast()
 
@@ -117,13 +119,13 @@ const AiDesignCenterPage = () => {
     imageEditingQuota && imageEditingQuota.remaining <= 0
 
   const filteredFolders = assetFolders?.filter(folder =>
-    folder?.assetName?.toLowerCase().includes(search.toLowerCase())
+    folder?.assetName?.toLowerCase().includes(debouncedSearch.toLowerCase())
   )
 
-  const filteredAssetFiles = assetFiles?.filter(asset =>
-    asset?.fileName?.toLowerCase().includes(search.toLowerCase())
-  )
-
+  // const filteredAssetFiles = assetFiles?.filter(asset =>
+  //   asset?.fileName?.toLowerCase().includes(search.toLowerCase())
+  // )
+  const filteredAssetFiles = assetFiles
   const agencyUserId = currentUser?.Agency?.AgencyUser[0]?.id ?? ''
   const currentUserAgencyId = currentUser?.Agency?.id ?? ''
 
@@ -134,6 +136,12 @@ const AiDesignCenterPage = () => {
   useEffect(() => {
     fetchUserUsage()
   }, [])
+
+  useEffect(() => {
+    if(filteredFolders.length > 0){
+      setSelectedAssetId(filteredFolders[0].assetId)
+    }
+  }, [filteredFolders])
 
   useEffect(() => {
     const getUser = () => {
@@ -332,7 +340,7 @@ const AiDesignCenterPage = () => {
         <div className='relative w-[320px]'>
           <input
             type='text'
-            placeholder='Search by asset, folder...'
+            placeholder='Search by folder'
             className='flex h-[48px] w-full items-center gap-2 rounded-full border border-gray-300 px-4 py-3 pl-10 text-sm focus:border-[#FE6434] focus:outline-none'
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -585,7 +593,7 @@ const AiDesignCenterPage = () => {
         <p className='mb-[16px] text-[18px] font-semibold'>
           Assets{' '}
           <span className='text-[#5C6167]'>
-            ({Array.isArray(filteredAssetFiles) ? filteredAssetFiles.length : 0}
+            ({Array.isArray(filteredFolders) && filteredFolders.length > 0 ? filteredFolders[0].totalFiles : 0}
             )
           </span>
         </p>
@@ -621,7 +629,7 @@ const AiDesignCenterPage = () => {
             <div className='flex items-center justify-center py-12'>
               <MainLoader />
             </div>
-          ) : filteredAssetFiles.length === 0 ? (
+          ) : filteredAssetFiles.length === 0 || filteredFolders.length ===  0 ? (
             <div className='flex items-center justify-center py-12 text-gray-500'>
               No images found
             </div>

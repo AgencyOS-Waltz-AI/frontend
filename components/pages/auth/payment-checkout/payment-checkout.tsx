@@ -17,6 +17,7 @@ import Image from 'next/image'
 import {
   createPaymentIntent,
   createSubscription,
+  getPlanProration,
   updateUserPlan
 } from '@/lib/strip-service'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
@@ -27,6 +28,7 @@ import { useToast } from '@/hooks/use-toast'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 import { getOneItem } from '@/lib/dexie'
 import { deleteItem } from '@/lib/dexie'
+import { ResponsePlanProrationData } from '@/lib/strip-service'
 
 // Initialize Stripe
 const stripePromise = loadStripe(
@@ -259,6 +261,7 @@ export default function PaymentCheckout() {
     (typeof selfServiceCards)[0] | null
   >(null)
   const [isYearly, setIsYearly] = useState(false)
+  const [isYearlyReady, setIsYearlyReady] = useState(false)
   const [agencyId, setAgencyId] = useState('')
   const [clientSecret, setClientSecret] = useState('')
   const [paymentIntentId, setPaymentIntentId] = useState('')
@@ -275,6 +278,9 @@ export default function PaymentCheckout() {
   const planNameFromSearch = searchParams.get('plan') || ''
   const redirectURL = searchParams.get('redirectURL') || ''
   const { toast } = useToast()
+  const [prorationData, setProrationData] = useState<ResponsePlanProrationData | null>(null)
+  const [isRedirecting, setIsRedirecting] = useState(false)
+  const [isProrationLoading, setIsProrationLoading] = useState(true)
 
   useEffect(() => {
     const initializePayment = async () => {
@@ -293,6 +299,7 @@ export default function PaymentCheckout() {
         const isComingFromGrapes = savedData?.data?.isComingFromGrapes
         setIsComingFromGrapes(isComingFromGrapes)
         setIsYearly(yearly)
+        setIsYearlyReady(true)
         setAgencyId(agency || '')
         setIsFromSettings(fromSettings)
         setSubscriptionId(subId)
@@ -357,17 +364,32 @@ export default function PaymentCheckout() {
   }, [searchParams])
 
   useEffect(() => {
+    if (!isYearlyReady) return;
     const userData = getUserData()
     if (userData) {
       setLocalUser(userData)
+      const fetchProration = async () => {
+        setIsProrationLoading(true)
+        const response = await getPlanProration(
+          userData.userId,
+          planNameFromSearch,
+          isYearly ? 'yearly' : 'monthly'
+        )
+        console.log("year", isYearly)
+        setProrationData(response?.data || null)
+        setIsProrationLoading(false)
+      }
+      fetchProration()
+    } else {
+      setIsProrationLoading(false)
     }
-  }, [getUserData])
+  }, [isYearly, planNameFromSearch, isYearlyReady])
 
   const { setIsRedirected } = useSubscription()
 
   const handleUpdatePlan = async () => {
     if (!localUser) {
-      // console.error('User not loaded yet.')
+
       return
     }
 
@@ -386,6 +408,7 @@ export default function PaymentCheckout() {
         variant: 'success',
         duration: 5000
       })
+      setIsRedirecting(true)
       if (redirectURL) {
         setIsRedirected(true)
         router.push(redirectURL)
@@ -407,7 +430,8 @@ export default function PaymentCheckout() {
   }
 
   const handlePaymentSuccess = () => {
-    // Redirect based on context
+    setIsRedirecting(true)
+ 
     if (isComingFromGrapes){
       router.push('/auth/payment-confirm')
     } else if (isFromSettings) {
@@ -425,16 +449,16 @@ export default function PaymentCheckout() {
     router.back()
   }
 
-  // Determine what UI to show
+
   const shouldShowStripeCheckout = !isFromSettings
 
   const shouldShowUpdateButton = isFromSettings
 
-  if (isLoading) {
+  if (isLoading || isProrationLoading) {
     return (
-      <div className='flex min-h-screen flex-col items-center justify-center'>
+      <div className='fixed inset-0 z-50 flex min-h-screen flex-col items-center justify-center bg-white bg-opacity-80'>
         <Loader />
-        <p className='text-gray-600'>Loading payment details...</p>
+        <p className='text-gray-600 mt-4'>Loading payment details...</p>
       </div>
     )
   }
@@ -498,7 +522,7 @@ export default function PaymentCheckout() {
       </div>
 
       <div className='flex h-full flex-col sm:flex-row sm:justify-center sm:gap-8'>
-        <div className='flex flex-col justify-center bg-gray-10 p-6 px-10 sm:w-1/2'>
+        <div className='flex flex-col justify-center bg-gray-10 p-6 px-10 sm:w-1/2' style={{ position: 'relative' }}>
           <h2 className='mb-1 text-regular font-medium text-gray-500'>
             {isFromSettings
               ? shouldShowStripeCheckout
@@ -517,35 +541,61 @@ export default function PaymentCheckout() {
             {currentPrice} per {interval} with {intervalText} billing
           </p>
 
-          <div>
-            <div className='mb-1 flex justify-between'>
-              <span className='text-base text-gray-900'>
-                Waltz-AI {planDetails.title} subscription
-              </span>
-              <span className='text-base text-gray-900'>{currentPrice}</span>
+          <div className='mt-6 text-sm text-gray-900'>
+            <div className='grid grid-cols-8 py-2 font-semibold'>
+              <span className='col-span-6'>Description</span>
+              <span className='col-span-1 text-center'>Qty</span>
+              <span className='col-span-1 text-right'>Amount</span>
             </div>
-            <div className=''>
-              <span className='text-sm text-gray-300'>
-                1 with {intervalText} invoicing
-              </span>
-            </div>
-            <div className='my-4 border-t'></div>
-
-            <div className='mb-1 flex justify-between text-base text-gray-900'>
-              <span>Subtotal</span>
-              <span>{currentPrice}</span>
-            </div>
-
-            <div className='flex items-center justify-between text-base text-gray-900'>
-              <span>Fee</span>
-              <span>$0.00</span>
-            </div>
-
-            <div className='my-4 border-t'></div>
-
-            <div className='flex justify-between text-base text-gray-900'>
-              <span>Total</span>
-              <span>{currentPrice}</span>
+            <div className='border-t border-gray-300'>
+                <div className='grid grid-cols-8 items-start border-t border-gray-200 py-2'>
+                  <div className='col-span-6'>
+                    <div className='font-medium'>{planDetails.title} {isYearly ? 'Yearly' : 'Monthly'}</div>
+                  </div>
+                  <div className='col-span-1 text-center'>1</div>
+                  <div className='col-span-1 text-right'>
+                    {prorationData?.invoice_total}
+                  </div>
+                </div>
+              {prorationData?.has_proration && prorationData?.proration_details?.[0] && (
+                <div className='grid grid-cols-8 items-start border-t border-gray-200 py-2'>
+                  <div className='col-span-6'>
+                    <div className='font-medium'>{prorationData.proration_details[0].description}</div>
+                    <div className='text-xs text-gray-500'>
+                      {prorationData.proration_details[0].period_start} – {prorationData.proration_details[0].period_end}
+                    </div>
+                  </div>
+                  <div className='col-span-1 text-center'>1</div>
+                  <div className='col-span-1 text-right'>
+                    {prorationData.proration_details[0].amount < 0 ? '-' : ''}${Math.abs(prorationData.proration_details[0].amount).toFixed(2)}
+                  </div>
+                </div>
+              )}
+              <div className='my-4 border-t'></div>
+              <div className='flex justify-between'>
+                <span>Subtotal</span>
+                <span>
+                  {prorationData?.invoice_subtotal !== undefined
+                    ? `$${prorationData.invoice_subtotal.toFixed(2)}`
+                    : ''}
+                </span>
+              </div>
+              <div className='flex justify-between'>
+                <span>Total</span>
+                <span>
+                  {prorationData?.invoice_total !== undefined
+                    ? `$${prorationData.invoice_total.toFixed(2)}`
+                    : ''}
+                </span>
+              </div>
+              <div className='mt-2 flex justify-between font-semibold'>
+                <span>Amount due</span>
+                <span>
+                  {prorationData?.invoice_total !== undefined
+                    ? `$${prorationData.invoice_total.toFixed(2)} USD`
+                    : ''}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -557,14 +607,10 @@ export default function PaymentCheckout() {
               disabled={isButtonLoading}
               onClick={handleUpdatePlan}
             >
-              {isButtonLoading ? (
-                <div className='mx-auto h-6 w-6 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
-              ) : (
-                'Upgrade Subscription'
-              )}
+              {prorationData?.has_proration === true ? 'Upgrade Subscription' : 'Downgrade Subscription'}
             </Button>
           )}
-        </div>
+                  </div>
 
         {shouldShowStripeCheckout && (
           <div className='mt-0 p-6 sm:w-1/2 md:mt-8'>

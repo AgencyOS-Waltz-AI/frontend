@@ -88,10 +88,6 @@ export default function TemplateCard({
                     type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
                     payload: false
                   })
-                  localStorage.setItem(
-                    'templateContent',
-                    JSON.stringify(data?.content?.templateContent)
-                  )
                   navigate.push(`/crm/builder/${id}`)
                 }}
                 className='flex w-44 flex-grow items-center justify-center gap-2 bg-[#FE6434] px-4 py-2 text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'

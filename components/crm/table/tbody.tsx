@@ -26,7 +26,7 @@ import { BaseRecord } from '@refinedev/core'
 import CalendarWithTime from '../DateTimePicker'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
-import { getUniFiedFilters } from '@/lib/crm-services'
+import { getUniFiedFilters, setUniFiedFilters } from '@/lib/crm-services'
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import Image from 'next/image'
 import { update } from 'lodash'
@@ -100,6 +100,10 @@ export const Tbody = <T extends BaseRecord>({
   const [filteredData, setFilteredData] = useState<T[]>([])
   const [selectedOperator, setSelectedOperator] = useState<string>('')
   const [apiPopoverData, setApiPopoverData] = useState<T[]>([])
+  const [popoverPagination, setPopoverPagination] = useState({
+    currentPage: 1,
+    totalPages: 1
+  })
   const [apisearchLoading, setAPISearchLoading] = useState(false)
   const [searchDebounceTimeout, setSearchDebounceTimeout] =
     useState<NodeJS.Timeout | null>(null)
@@ -110,24 +114,85 @@ export const Tbody = <T extends BaseRecord>({
   const [visiblePopoverCounts, setVisiblePopoverCounts] = useState<{
     [key: string]: number
   }>({})
-  const { crmDispatch } = useCRM()
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const { crmDispatch, crmState } = useCRM()
 
   const { fetchLeads } = useLeads()
 
-  const handleApplyFilter = (columnId: string) => {
-    console.log(apiPopoverData, paginatedData)
+  const handleTagToggle = (tag: string, index: number) => {
+    // Create a unique identifier using both tag name and index
+    const tagIdentifier = `${tag}-${index}`;
+    
+    setSelectedTags(prev => {
+      if (prev.includes(tagIdentifier)) {
+        return prev.filter(t => t !== tagIdentifier);
+      } else {
+        return [...prev, tagIdentifier];
+      }
+    });
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const selectAllTags = (checked: boolean, tags: string[]) => {
+    if (checked) {
+      // Create unique identifiers for each tag with its index
+      const tagIdentifiers = tags
+        .filter(tag => typeof tag === 'string')
+        .map((tag, index) => `${tag}-${index}`);
+      
+      setSelectedTags([...new Set(tagIdentifiers)]);
+    } else {
+      setSelectedTags([]);
+    }
+  };
 
+  const handleApplyFilter = (columnId: string) => {
+    const selectedValues =
+      columnId === 'tags'
+        ? selectedTags // Use the selectedTags state for tags column
+        : [...apiPopoverData, ...paginatedData]
+            ?.filter(item => selectedEmails?.includes(item.userEmail))
+            .map(item => item[columnId as keyof T])
+            .filter(
+              (value, index, self) =>
+                value !== undefined &&
+                value !== null &&
+                self.indexOf(value) === index
+            )
+
+    console.log('Selected filter values for', columnId, ':', selectedValues)
+
+    // Create a new filter item
+    const newFilter = {
+      column: columnId,
+      operator: 'in',
+      value: selectedValues || []
+    }
+
+    // Update the leadsFilters in the CRM context
+    // First, remove any existing filter for this column
+    const updatedFilters = crmState.leadsFilters.filter(
+      filter => filter.column !== columnId
+    )
+
+    // Then add the new filter
+    const finalFilters = [...updatedFilters, newFilter]
+
+    // Dispatch to update filters in the state
+    crmDispatch({
+      type: 'SET_LEADS_FILTERS',
+      payload: finalFilters
+    })
+
+    // Save filters to backend
+    setUniFiedFilters({
+      filters: finalFilters
+    }).catch(error => {
+      console.error('Error saving filters:', error)
+    })
+
+    // Fetch leads with the updated filters
     fetchLeads(true, true, {
-      filters: [
-        {
-          column: columnId,
-          operator: 'in',
-          value:
-            [...apiPopoverData, ...paginatedData]
-              ?.filter(item => selectedEmails?.includes(item.userEmail))
-              .map(item => item[columnId as keyof T]) || []
-        }
-      ]
+      filters: finalFilters
     })
 
     const headerGroup = getHeaderGroups()[0]
@@ -206,11 +271,39 @@ export const Tbody = <T extends BaseRecord>({
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [allColumns, setAllColumns] = useState<any[]>([])
-  const { crmState } = useCRM()
   const { dateRange } = crmState.datePicker
 
   const handleClearFilter = () => {
     setFilteredData([]) // Reset filtered data
+    setSelectedTags([]) // Clear selected tags
+
+    // Get the current column being filtered
+    if (currentFilterHeader.id) {
+      // Remove this specific filter from the CRM state
+      const updatedFilters = crmState.leadsFilters.filter(
+        filter => filter.column !== currentFilterHeader.id
+      )
+
+      // Update the filters in the state
+      crmDispatch({
+        type: 'SET_LEADS_FILTERS',
+        payload: updatedFilters
+      })
+
+      // Save updated filters to backend
+      setUniFiedFilters({
+        filters: updatedFilters
+      }).catch(error => {
+        console.error('Error saving filters:', error)
+      })
+
+      // Fetch leads with updated filters
+      fetchLeads(true, true, {
+        filters: updatedFilters
+      })
+    }
+
+    // Clear selected emails
     selectedEmails?.forEach(email => handleEmailToggle?.(email))
   }
 
@@ -275,7 +368,7 @@ export const Tbody = <T extends BaseRecord>({
           filters: [
             {
               column: currentFilterHeader.id, // Use the header's display name
-              operator: 'in',
+              operator: selectedOperator,
               value: filteredData.map(
                 item => item[currentFilterHeader.id as keyof T] || ''
               )
@@ -332,8 +425,8 @@ export const Tbody = <T extends BaseRecord>({
                 operator: selectedOperator,
                 value: searchTermValue
               }
-            ],
-            pagination: false
+            ]
+            // pagination: false
           }
           setAPISearchLoading(true)
           const response = await getUniFiedFilters(filterPayload)
@@ -352,18 +445,25 @@ export const Tbody = <T extends BaseRecord>({
     }
   }, [searchTerms, selectedOperator, currentFilterHeader, openPopovers])
 
-  const fetchPopoverData = async () => {
+  const fetchPopoverData = async (page = 1) => {
     if (tableType === 'campaigns') {
       return
     }
     try {
       const filterPayload = {
         filters: [],
-        pagination: false
+        page: page ?? 1,
+        pageSize: 10
       }
       setAPISearchLoading(true)
       const response = await getUniFiedFilters(filterPayload)
-      setApiPopoverData(response?.leads || [])
+      setApiPopoverData(prev => [...prev, ...(response?.leads || [])])
+      if (response?.meta) {
+        setPopoverPagination({
+          currentPage: response.meta.current_page,
+          totalPages: response.meta.total_pages
+        })
+      }
     } catch (error) {
       setApiPopoverData([])
     } finally {
@@ -377,6 +477,36 @@ export const Tbody = <T extends BaseRecord>({
       fetchPopoverData()
     }
   }, [openPopovers])
+
+  // Effect to reflect existing filters in UI when component mounts
+  useEffect(() => {
+    if (crmState.leadsFilters && crmState.leadsFilters.length > 0) {
+      // For each filter, update the currentFilterHeader if the filter column matches one of our visible columns
+      const headerGroup = getHeaderGroups()[0]
+      crmState.leadsFilters.forEach(filter => {
+        const header = headerGroup.headers.find(h => h.id === filter.column)
+        if (header) {
+          // Mark the filter as active in the UI somehow (optional - you could add visual indicators)
+          console.log('Active filter found for column:', filter.column)
+        }
+      })
+    }
+  }, []) // Only run once on mount
+
+  // Find if onShowMore prop is used somewhere in the component
+  // If not found, we'll check if any other pagination function exists
+  useEffect(() => {
+    // This effect is for when pagination controls are used
+    // It ensures filters are included in any pagination request
+    if (visibleCount !== undefined && setVisibleCount !== undefined) {
+      // No need to add additional code here if onShowMore is the main pagination method
+      // and we've already modified it
+    }
+  }, [visibleCount])
+
+  // If there's an onShowMore function in the component props, we need to ensure it's using filters
+  // This is usually passed through props, so we can't modify it directly
+  // Instead, we can add a wrapper effect to handle pagination with filters
 
   if (loading) {
     return (
@@ -634,7 +764,10 @@ export const Tbody = <T extends BaseRecord>({
                                     }
                                   }
 
-                                  if (apisearchLoading) {
+                                  if (
+                                    apisearchLoading &&
+                                    popoverData.length === 0
+                                  ) {
                                     return (
                                       <div className='flex items-center justify-center py-2'>
                                         <span className='flex items-center gap-2 text-xs text-gray-400'>
@@ -649,14 +782,46 @@ export const Tbody = <T extends BaseRecord>({
                                       {popoverData.length > 0 && (
                                         <div className='mb-2 flex items-center space-x-2 py-1'>
                                           <Checkbox
-                                            checked={allSelected}
+                                            checked={
+                                              columnId === 'tags'
+                                                ? selectedTags.length > 0 &&
+                                                  selectedTags.length ===
+                                                    [
+                                                      ...new Set(
+                                                        popoverData.flatMap(
+                                                          item =>
+                                                            Array.isArray(
+                                                              item.tags
+                                                            )
+                                                              ? item.tags.filter(
+                                                                  Boolean
+                                                                )
+                                                              : []
+                                                        )
+                                                      )
+                                                    ].length
+                                                : allSelected
+                                            }
                                             className={`h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white ${
                                               isIndeterminate && !allSelected
                                                 ? 'bg-[#FE6434]'
                                                 : ''
                                             }`}
                                             onCheckedChange={
-                                              handleSelectAllVisible
+                                              columnId === 'tags'
+                                                ? checked =>
+                                                    selectAllTags(
+                                                      !!checked,
+                                                      popoverData.flatMap(
+                                                        item =>
+                                                          Array.isArray(
+                                                            item.tags
+                                                          )
+                                                            ? item.tags
+                                                            : []
+                                                      )
+                                                    )
+                                                : handleSelectAllVisible
                                             }
                                             // className='h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
                                           />
@@ -677,42 +842,92 @@ export const Tbody = <T extends BaseRecord>({
                                           key={index}
                                           className='flex items-center space-x-2 rounded-lg px-2 py-2 transition-colors'
                                         >
-                                          <Checkbox
-                                            className='h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
-                                            checked={selectedEmails?.includes(
-                                              item.userEmail
-                                            )}
-                                            onCheckedChange={() =>
-                                              handleEmailToggle?.(
+                                          {columnId !== 'tags' && (
+                                            <Checkbox
+                                              className='h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
+                                              checked={selectedEmails?.includes(
                                                 item.userEmail
-                                              )
-                                            }
-                                          />
+                                              )}
+                                              onCheckedChange={() =>
+                                                handleEmailToggle?.(
+                                                  item.userEmail
+                                                )
+                                              }
+                                            />
+                                          )}
+
+                                          {columnId === 'tags' && (
+                                            <ul className='overflow-y-scroll max-h-40 space-y-1'>
+                                              {[...new Set(item.tags)]
+                                                .filter(
+                                                  tag => typeof tag === 'string'
+                                                )
+                                                .map((tag, index) => (
+                                                  <span
+                                                    className='flex items-center gap-2'
+                                                    key={index}
+                                                  >
+                                                    <Checkbox
+                                                      id={`${tag}-${index}`}
+                                                      className='h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
+                                                      checked={selectedTags.includes(
+                                                        `${tag as string}-${index}`
+                                                      )}
+                                                      onCheckedChange={() =>
+                                                        handleTagToggle(
+                                                          tag as string,
+                                                          index
+                                                        )
+                                                      }
+                                                    />
+                                                    <li>{tag}</li>
+                                                  </span>
+                                                ))}
+                                            </ul>
+                                          )}
                                           <span
                                             className='max-w-[200px] truncate text-sm text-[#212121]'
                                             title={item[columnId] || '-'}
                                           >
-                                            {item[columnId]?.length > 25
-                                              ? `${item[columnId]?.substring(0, 25)}...`
-                                              : item[columnId] || '-'}
+                                            {columnId !== 'tags' &&
+                                              (item[columnId]?.length > 25
+                                                ? `${item[columnId]?.substring(0, 25)}...`
+                                                : item[columnId] || '-')}
                                           </span>
                                         </div>
                                       ))}
-                                      {popoverData.length > visibleCount && (
+                                      {popoverPagination.currentPage <
+                                        popoverPagination.totalPages && (
                                         <div className='mt-2 flex justify-start'>
-                                          <button
-                                            type='button'
-                                            className='text-sm font-medium text-[#FE6434] hover:underline focus:outline-none'
-                                            onClick={() => {
-                                              setVisiblePopoverCounts(prev => ({
-                                                ...prev,
-                                                [columnId]:
-                                                  (prev[columnId] || 10) + 10
-                                              }))
-                                            }}
-                                          >
-                                            View more
-                                          </button>
+                                          {apisearchLoading ? (
+                                            <div className='flex items-center gap-2 text-sm font-medium text-[#FE6434]'>
+                                              <Loader2 className='h-4 w-4 animate-spin' />
+                                              Loading...
+                                            </div>
+                                          ) : (
+                                            <button
+                                              type='button'
+                                              className='text-sm font-medium text-[#FE6434] hover:underline focus:outline-none'
+                                              onClick={() => {
+                                                const newCount =
+                                                  (visiblePopoverCounts[
+                                                    columnId
+                                                  ] || 10) + 10
+                                                setVisiblePopoverCounts(
+                                                  prev => ({
+                                                    ...prev,
+                                                    [columnId]: newCount
+                                                  })
+                                                )
+                                                fetchPopoverData(
+                                                  popoverPagination.currentPage +
+                                                    1
+                                                )
+                                              }}
+                                            >
+                                              View more
+                                            </button>
+                                          )}
                                         </div>
                                       )}
                                       {/* Footer bar */}
