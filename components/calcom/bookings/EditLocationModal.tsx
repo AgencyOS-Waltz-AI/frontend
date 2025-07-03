@@ -1,4 +1,4 @@
-import { LOCATION_GROUPED_OPTIONS } from '@/components/calcom/event-types/constants'
+import { LOCATION_GROUPED_OPTIONS as STATIC_LOCATION_GROUPED_OPTIONS } from '@/components/calcom/event-types/constants'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Label from '@/components/ui/Label'
@@ -7,8 +7,13 @@ import { isValidPhoneNumber } from 'libphonenumber-js'
 import { Check, ChevronDown } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IEditLocationModalProps } from '../types/booking'
-import { ILocationOption } from '../types/event'
+import {
+  ILocationOption,
+  IConferencingIntegration,
+  IConferencingItem
+} from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
+import { calcomApi } from '../api/client'
 
 const EditLocationModal = ({
   open,
@@ -24,6 +29,56 @@ const EditLocationModal = ({
   const [customLocation, setCustomLocation] = useState<string>('')
   const [phoneError, setPhoneError] = useState<string>('')
   const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // --- Conferencing Options State ---
+  const [conferencingOptions, setConferencingOptions] = useState<
+    IConferencingIntegration[]
+  >([])
+
+  // Dynamically build location options
+  const LOCATION_GROUPED_OPTIONS = useMemo(() => {
+    const base = [...STATIC_LOCATION_GROUPED_OPTIONS]
+    if (conferencingOptions.length > 0) {
+      base.unshift({
+        group: 'Conferencing',
+        options: conferencingOptions
+      })
+    }
+    return base
+  }, [conferencingOptions])
+
+  useEffect(() => {
+    const fetchConferencing = async () => {
+      const res = await calcomApi.getConferencing()
+      if (res?.data?.data && Array.isArray(res.data.data)) {
+        const integrations = res.data.data
+        const zoom = integrations.find(
+          (item: IConferencingItem) => item.type === 'zoom_video'
+        )
+        if (zoom) {
+          setConferencingOptions([
+            {
+              value: 'integrations:zoom',
+              type: 'integrations:zoom',
+              integration: '',
+              text: 'Zoom Video',
+              icon: (
+                <img
+                  src='https://app.cal.com/app-store/zoomvideo/icon.svg'
+                  alt='Zoom'
+                  className='mr-2 h-4 w-4'
+                  style={{ display: 'inline' }}
+                />
+              )
+            }
+          ])
+        } else {
+          setConferencingOptions([])
+        }
+      }
+    }
+    fetchConferencing()
+  }, [])
 
   const selectedOption = useMemo(() => {
     for (const group of LOCATION_GROUPED_OPTIONS) {

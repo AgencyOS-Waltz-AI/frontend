@@ -10,13 +10,16 @@ import React, { useEffect, useRef, useState } from 'react'
 import { FieldValues, useForm } from 'react-hook-form'
 import { calcomApi } from '../api/client'
 import {
+  IConferencingIntegration,
+  IConferencingItem,
   IEventType,
   IEventTypeEditFormProps,
   ILocationOption
 } from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
-import { LOCATION_GROUPED_OPTIONS } from './constants'
+import { LOCATION_GROUPED_OPTIONS as STATIC_LOCATION_GROUPED_OPTIONS } from './constants'
 import Link from 'next/link'
+import { IGetConferencingResponse } from '../types/connection'
 
 export default function EventTypeEditForm({
   event,
@@ -54,6 +57,22 @@ export default function EventTypeEditForm({
       slug: event?.slug || ''
     }
   })
+
+  const [conferencingOptions, setConferencingOptions] = useState<
+    IConferencingIntegration[]
+  >([])
+
+  // Dynamically build location options
+  const LOCATION_GROUPED_OPTIONS = React.useMemo(() => {
+    const base = [...STATIC_LOCATION_GROUPED_OPTIONS]
+    if (conferencingOptions.length > 0) {
+      base.unshift({
+        group: 'Conferencing',
+        options: conferencingOptions
+      })
+    }
+    return base
+  }, [conferencingOptions])
 
   const handleLocationSelect = (idx: number, loc: ILocationOption) => {
     // Check if this location type is already selected
@@ -180,6 +199,39 @@ export default function EventTypeEditForm({
     },
     [sanitizeUserName, eventTypeId, updateEventType]
   )
+
+  useEffect(() => {
+    const fetchConferencing = async () => {
+      const res: IGetConferencingResponse = await calcomApi.getConferencing()
+      if (res?.data?.data && Array.isArray(res.data.data)) {
+        const integrations = res.data.data
+        const zoom = integrations.find(
+          (item: IConferencingItem) => item.type === 'zoom_video'
+        )
+        if (zoom) {
+          setConferencingOptions([
+            {
+              value: 'integrations:zoom',
+              type: 'integrations:zoom',
+              integration: '',
+              text: 'Zoom Video',
+              icon: (
+                <img
+                  src='https://app.cal.com/app-store/zoomvideo/icon.svg'
+                  alt='Zoom'
+                  className='mr-2 h-4 w-4'
+                  style={{ display: 'inline' }}
+                />
+              )
+            }
+          ])
+        } else {
+          setConferencingOptions([])
+        }
+      }
+    }
+    fetchConferencing()
+  }, [])
 
   useEffect(() => {
     if (event) {

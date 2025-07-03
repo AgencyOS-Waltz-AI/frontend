@@ -1,4 +1,4 @@
-import { Dayjs } from "dayjs"
+import { Dayjs } from 'dayjs'
 
 export interface ILocationOption {
   type: string
@@ -36,7 +36,7 @@ export interface IBookingField {
   sources: IBookingFieldSource[]
   views?: IBookingFieldView[]
   getOptionsAt?: string
-  label?:string
+  label?: string
   optionsInputs?: {
     attendeeInPerson?: IBookingFieldOptionsInput
     somewhereElse?: IBookingFieldOptionsInput
@@ -90,7 +90,7 @@ export interface IEventTypeUser {
     upId: string
     username: string
     organizationId: number | null
-    organization: Record<string,unknown>[] | null
+    organization: Record<string, unknown>[] | null
   }
 }
 
@@ -151,7 +151,7 @@ export interface IEventType {
   assignAllTeamMembers: boolean
   isRRWeightsEnabled: boolean
   rescheduleWithSameRoundRobinHost: boolean
-  recurringEvent: Record<string,unknown>[] | null
+  recurringEvent: Record<string, unknown>[] | null
   locations: ILocationOption[] | null
   bookingFields: IBookingField[] | null
   useEventTypeDestinationCalendarEmail: boolean
@@ -165,10 +165,10 @@ export interface IEventType {
   maxLeadThreshold: number | null
   useEventLevelSelectedCalendars: boolean
   customReplyToEmail: string | null
-  hashedLink: Record<string,unknown>[]
+  hashedLink: Record<string, unknown>[]
   users: IEventTypeUser[]
-  children: Record<string,unknown>[]
-  hosts: Record<string,unknown>[]
+  children: Record<string, unknown>[]
+  hosts: Record<string, unknown>[]
   safeDescription: string | null
   schedule: number
 }
@@ -338,4 +338,29 @@ export interface ICreateBookingData {
   bookingFieldsResponses: Record<string, unknown>
   guests: string[]
   location: ICalcomLocation
+}
+
+export interface IConferencingItem {
+  id: number
+  type: string
+  userId: number
+  invalid: boolean
+}
+
+export interface IConferencingResponse {
+  status: string
+  data: IConferencingItem[]
+}
+
+export interface IConferencingAuthUrlResponse {
+  url: string
+  status: string | null
+}
+
+export interface IConferencingIntegration {
+  value: string
+  type: string
+  integration: string
+  text: string
+  icon: React.ReactElement
 }

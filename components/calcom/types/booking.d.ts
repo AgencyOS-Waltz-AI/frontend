@@ -119,6 +119,7 @@ export interface IApiBookingResponse {
   reschedulingReason?: string
   rescheduledFromUid?: string | null
   rescheduledByEmail?: string | null
+  cancellationReason?: string | null
 }
 
 export interface IMeetingScheduledConfirmationProps {

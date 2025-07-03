@@ -12,3 +12,10 @@ export const getLocationText = (type: string) => {
   }
   return type
 }
+
+// Returns true if the given ISO date string is in the past, false otherwise
+export function isPastDate(dateString: string): boolean {
+  const inputDate = new Date(dateString)
+  const now = new Date()
+  return inputDate < now
+}
