@@ -17,7 +17,7 @@ const api = axios.create({
     'Content-Type': 'application/json',
     'ngrok-skip-browser-warning': true
   },
-  timeout: 60000,
+  timeout: 300000,
   withCredentials: true
 })
 
