@@ -51,7 +51,7 @@ export const useTags = (fetchAll: boolean = false, fromTagScreen: boolean = fals
 
       const response = await getPaginatedTags({
         agency_user_id: agencyUserId,
-        page: isDeleteOccur ? currentPage - 1 : currentPage,
+        page: isDeleteOccur ? currentPage > 1 ? currentPage - 1 : 1 : currentPage,
         items_per_page: fetchAll ? 60 : pageSize,
         search: searchTerm,
         sort_by: adjustedSortBy,
