@@ -26,8 +26,6 @@ export function ImportContactsContent() {
   } = useImport()
   const [loading, setIsLoading] = useState(false)
   const [taskId, setTaskId] = useState<string | null>(null)
-  const [isInitialLoading, setIsInitialLoading] = useState(true)
-  const { isLoading } = useLeads()
 
   const handleFileImport = async () => {
     if (!file || !columnMappings) {
@@ -78,21 +76,6 @@ export function ImportContactsContent() {
       setIsLoading(false)
     }
   }
-
-  useEffect(() => {
-    if (!isLoading) {
-      setIsInitialLoading(false)
-    }
-  }, [isLoading])
-
-  if (isInitialLoading) {
-    return (
-      <div className='flex h-screen items-center justify-center'>
-        <MainLoader />
-      </div>
-    )
-  }
-
   // If we have a taskId, show the processing step
   if (taskId) {
     return (
