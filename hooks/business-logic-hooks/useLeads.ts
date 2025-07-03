@@ -340,8 +340,6 @@ export const useLeads = () => {
     [debouncedSearchTerm, searchCurrentPage, pageSize]
   )
 
- 
-
   useEffect(() => {
     if (crmState?.pageType !== 'leads') return
     if (
@@ -368,8 +366,6 @@ export const useLeads = () => {
       setSearchLeadsResult([])
     }
   }, [debouncedSearchTerm])
-
-
 
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {

@@ -78,7 +78,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
   // console.log(crmState?.crm_columns_selected, 'crmState?.crm_columns_selected')
   return (
     <>
-      <div className='mt-6 flex items-center pb-2 gap-x-4'>
+      <div className='mt-6 flex items-center pb-2 sm:gap-x-2 gap-x-4'>
         <UnifiedFilter />
         <div className='flex gap-3'>
           <CRMFieldFilter
@@ -158,7 +158,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
                   setIsDatePickerOpen(!isDatePickerOpen)
                 }
               }}
-              className='flex h-[40px] items-center justify-between gap-[8px] rounded-lg border border-solid border-[#D3D6DA] bg-[#FFFFFF] px-4 py-3 text-xs font-normal md:min-w-[300px] lg:min-w-[360px] lg:text-sm'
+              className='flex items-center justify-between gap-[8px] rounded-lg border border-solid border-[#D3D6DA] bg-[#FFFFFF] px-4 py-3 text-xs font-normal md:min-w-[300px] lg:min-w-[360px] lg:text-sm'
             >
               <span>{formattedDateRange}</span>
               <ChevronDown className='h-4 w-4' />
@@ -170,7 +170,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
                     setIsDatePickerOpen(!isDatePickerOpen)
                   }
                 }}
-                className='z-10 absolute top-10'
+                className='z-10 absolute top-[60px] md:top-15 lg:left-0 md:left-[-50px] left-[-180px]'
               >
                 <CalendarWithTime title={title} />
               </div>
