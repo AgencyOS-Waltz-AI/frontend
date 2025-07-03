@@ -157,7 +157,7 @@ export const TableHeader = <T,>({
       }
     }
     if (tableType !== 'tags') fetchCustomFields()
-  }, [toggleColumnVisibility, crmDispatch])
+  }, [toggleColumnVisibility, crmDispatch, tableType])
 
   const handleToggleColumn = (columnKey: string) => {
     const updated = {

@@ -213,7 +213,6 @@ export default function BuilderPage() {
       const saveResult = await saveWithComponentTypes()
 
       if (saveResult) {
-        localStorage.setItem('templateContent', '')
         toast({
           title: 'Success',
           description: 'Templates saved successfully!',

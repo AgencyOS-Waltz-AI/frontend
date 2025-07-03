@@ -12,6 +12,8 @@ export const changeEmailFormSchema = z.object({
     .min(6, 'Password length should be at least 6 characters')
 })
 
+export type ChangeEmailFormData = z.infer<typeof changeEmailFormSchema>
+
 export const useChangeEmailForm = (
   successCb: () => void,
   errorCb: (error: string) => void
@@ -19,8 +21,14 @@ export const useChangeEmailForm = (
   const {
     register,
     formState: { errors, isSubmitting },
-    handleSubmit
+    handleSubmit,
+    watch,
+    reset
   } = useForm({
+    values: {
+      newEmail: "",
+      currentPassword: ""
+    },
     resolver: zodResolver(changeEmailFormSchema)
   })
 
@@ -49,6 +57,8 @@ export const useChangeEmailForm = (
     isSubmitting,
     isLoading,
     handleSubmit,
-    onSubmit
+    onSubmit,
+    watch,
+    reset
   }
 }

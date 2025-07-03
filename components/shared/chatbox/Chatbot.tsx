@@ -386,10 +386,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
         {/* Tool overlay */}
         {isDefaultFlow && (
             <div
-              className={`absolute left-0 right-0 ${
+              className={`absolute left-6 right-6 ${
                 isOverlayExpanded 
                   ? 'top-0 bottom-0 z-20' 
-                  : 'bottom-[170px] z-10 h-1/2'
+                  : 'bottom-[170px] top-20 z-10'
               } transition-all duration-300 ${
                 activeToolOverlay 
                   ? 'opacity-100 translate-y-0' 
