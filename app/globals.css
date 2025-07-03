@@ -793,3 +793,8 @@ body {
     @apply text-[13px] leading-[20px] font-semibold;
   }
 } 
+
+
+/* * {
+  border: 1px solid red
+} */

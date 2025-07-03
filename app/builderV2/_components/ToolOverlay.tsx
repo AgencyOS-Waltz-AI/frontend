@@ -15,11 +15,11 @@ const ToolOverlay: React.FC<ToolOverlayProps & { children?: React.ReactNode }> =
   children,
 }) => {
   return (
-    <div className="absolute inset-0 bg-[#1E1E1E] flex flex-col rounded-lg overflow-hidden shadow-lg border border-[#3A3A3C] transition-transform duration-300 ease-in-out">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#3A3A3C]">
+    <div className="absolute inset-0 flex flex-col rounded-xl overflow-hidden shadow-lg border border-[#3A3A3C] transition-transform duration-300 ease-in-out bg-[#2D3239]">
+      <div className="flex items-center justify-between px-4 py-3 border-[#3A3A3C]">
         <h3 className="text-white font-medium">{title}</h3>
         <div className="flex items-center space-x-2">
-          <button 
+          {/* <button 
             onClick={onExpand}
             className="text-gray-400 hover:text-white p-1 transition-colors duration-200"
             aria-label={isExpanded ? "Collapse" : "Expand"}
@@ -42,10 +42,10 @@ const ToolOverlay: React.FC<ToolOverlayProps & { children?: React.ReactNode }> =
                 </>
               )}
             </svg>
-          </button>
+          </button> */}
           <button 
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1 transition-colors duration-200"
+            className="text-gray-400 hover:text-white p-1 transition-colors duration-200 bg-[#1D2126] rounded-full"
             aria-label="Close"
             title="Close"
           >
@@ -56,7 +56,7 @@ const ToolOverlay: React.FC<ToolOverlayProps & { children?: React.ReactNode }> =
           </button>
         </div>
       </div>
-      <div className="flex-1 overflow-auto p-4 transition-all duration-300">
+      <div className="flex-1 overflow-auto transition-all duration-300">
         {children || (
           <div className="flex items-center justify-center h-full text-gray-400">
             {title} content goes here

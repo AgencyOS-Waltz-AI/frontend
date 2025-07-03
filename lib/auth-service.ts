@@ -322,6 +322,28 @@ export const resetPasswordByAccessToken = async (
   }
 }
 
+export const updateEmailByAccessToken = async (
+  accessToken: string,
+  refreshToken: string
+) => {
+  try {
+    const payload = {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    }
+
+    const apiClient = await getAxiosApiClientByUser()
+
+    const response = await apiClient.put(
+      `/auth/update-email-by-access-token`,
+      payload
+    )
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Error Updating Password')
+  }
+}
+
 export const sendResetPasswordEmail = async (email: string) => {
   try {
     const payload = {

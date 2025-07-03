@@ -102,7 +102,33 @@ export function ProcessingStep({ taskId }: ProcessingStepProps) {
     )
   }
 
-  const parsedDetails = JSON.parse(taskProgress.details) as ParsedDetails
+  let parsedDetails: ParsedDetails
+  try {
+    parsedDetails = JSON.parse(taskProgress.details) as ParsedDetails
+  } catch (error) {
+    console.error('Failed to parse task details:', error)
+    // Return early to prevent further errors
+    return (
+      <div className='space-y-6'>
+        <div className='rounded-lg border border-yellow-200 bg-yellow-50 p-4'>
+          <h4 className='mb-2 font-medium text-yellow-900'>
+            Import Status: {taskProgress.status}
+          </h4>
+          <p className='text-sm text-yellow-700'>
+            {taskProgress.error || 'Unable to display detailed progress information.'}
+          </p>
+        </div>
+        <div className='flex justify-end'>
+          <Button
+            onClick={handleContinue}
+            className='rounded-md bg-primary-500 px-6 py-2 text-white hover:bg-primary-600'
+          >
+            Continue to CRM
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
   const progress = {
     total: parsedDetails.processed_rows,

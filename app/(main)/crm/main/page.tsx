@@ -67,6 +67,7 @@ export default function CRMPage() {
   const hasData = leads.length > 0
 
   useEffect(() => {
+    fetchLeads(true, false, {filters: [], page: 1, pageSize: 5})
     const checkDomain = async () => {
       const currentUser = getAgencyUser()
       if (currentUser?.success && currentUser.agencyUserId?.agencyId) {

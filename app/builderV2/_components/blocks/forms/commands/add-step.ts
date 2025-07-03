@@ -34,7 +34,7 @@ export function registerAddStepCommand(editor: Editor) {
           tagName: 'div',
           attributes: {
             class: 'step',
-            'data-step': newStepNum
+            'data-step': newStepNum,
           },
           components: [
             {
@@ -121,6 +121,40 @@ export function registerAddStepCommand(editor: Editor) {
             }
           ]
         })
+
+        // const traits = formComponent.get('traits');
+        // // Find the index of the "Add New Step" button trait
+
+        // // Count existing step traits to determine the new step number
+        // const existingStepTraits = traits?.models || []
+        // const newStepIndex = existingStepTraits.length + 1 - 5;        
+
+        // // Insert the new step trait just before the "Add New Step" button
+        // formComponent.addTrait({
+        //   type: 'text',
+        //   name: `step_${newStepIndex}`,
+        //   label: `Step ${newStepIndex}`,
+        //   placeholder: `Step ${newStepIndex}`,
+        //   value: `Step ${newStepIndex}`
+        // }, { at: existingStepTraits.length - 1 });
+
+        const traits = formComponent.get('traits');
+        const stepsAttr = formComponent.getAttributes()['steps-list'] || [];
+        const steps = Array.isArray(stepsAttr) ? [...stepsAttr] : [];
+        const newStep = steps.length + 1;
+
+        // Add new step to the array
+        steps.push(`Step ${newStep}`);
+
+        // Update the trait and attribute
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const stepsTrait = traits?.models?.find((t: any) => t.get('name') === 'steps-list');
+        if (stepsTrait) {
+          stepsTrait.set('value', steps);
+        }
+        formComponent.addAttributes({ 'steps-list': steps });
+
+
 
         editor.select(formComponent)
         updateFormButtons(editor)
