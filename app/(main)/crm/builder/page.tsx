@@ -155,10 +155,10 @@ export default function BuilderPage() {
                 typeof trait === 'string'
                   ? trait
                   : {
-                      type: trait.type,
-                      name: trait.name,
-                      options: trait.options
-                    }
+                    type: trait.type,
+                    name: trait.name,
+                    options: trait.options
+                  }
               )
             }),
             ...(defaults.tagName && { tag: defaults.tagName }),
@@ -220,7 +220,13 @@ export default function BuilderPage() {
           className: 'border-green-500'
         })
         hideLoader()
-        router.push(`/crm/email-campaigns/campaign-form/${saveResult?.id}`)
+        const checkFromTempaltePage = localStorage.getItem("fromTempalatePage");
+        if (checkFromTempaltePage) {
+          router.push(`/crm/email-templates`)
+        } else {
+          router.push(`/crm/email-campaigns/campaign-form/${saveResult?.id}`)
+        }
+        localStorage.removeItem("fromTempalatePage")
       } else {
         hideLoader()
         throw new Error('Failed to save template')
@@ -244,7 +250,6 @@ export default function BuilderPage() {
       </div>
     )
   }
-
   return (
     <div className='h-screen w-full'>
       {isTemplateReady && (

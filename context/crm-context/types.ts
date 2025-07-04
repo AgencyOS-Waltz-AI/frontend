@@ -101,6 +101,7 @@ export interface CRMState {
   isShowingCopilotSidebar: boolean
   exportData: boolean
   isShowingTemplateNameModal: boolean
+  fromTempalatePage: boolean
   templateName: string
   isShowingCampaignTagModal: boolean
   isCampaTagTypeModal: string
@@ -209,6 +210,7 @@ export type CRMAction =
       payload: boolean
     }
   | { type: "SET_IS_SHOWING_TEMPLATE_NAME_MODAL"; payload: boolean }
+  | { type: "FROM_TEMPLATE_PAGE"; payload: boolean }
   | { type: "SET_IS_TEMPLATE_NAME"; payload: string }
   | {
       type: "SET_CAMPAIGN_TAG_MODAL"
