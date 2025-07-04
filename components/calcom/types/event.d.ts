@@ -358,6 +358,7 @@ export interface IConferencingAuthUrlResponse {
 }
 
 export interface IConferencingIntegration {
+  id?: number | null
   value: string
   type: string
   integration: string

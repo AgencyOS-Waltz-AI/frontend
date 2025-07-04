@@ -1,5 +1,6 @@
 import Button from '@/components/ui/Button'
-import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react'
+import { ArrowLeft, CheckCircle, ExternalLink, XCircle } from 'lucide-react'
+import Link from 'next/link'
 import React from 'react'
 import {
   IMeetingScheduledConfirmationProps,
@@ -199,7 +200,22 @@ export default function MeetingScheduledConfirmation({
                   <span className='min-w-[164px] font-semibold text-gray-700'>
                     Where
                   </span>
-                  <span className='flex-1 text-gray-900'>{location}</span>
+                  <span className='flex-1 text-gray-900'>
+                    {location.includes('zoom.us') ? (
+                      <div className='flex items-center gap-2'>
+                        <span>Zoom Video</span>
+                        <Link
+                          href={location}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                        >
+                          <ExternalLink className='h-4 w-4' />
+                        </Link>
+                      </div>
+                    ) : (
+                      location
+                    )}
+                  </span>
                 </div>
 
                 {metadata.notes && (
@@ -239,8 +255,8 @@ export default function MeetingScheduledConfirmation({
                         >
                           Reschedule
                         </Button>
-                      )}
-                      {mode === 'confirmed' && 'or'}
+                      )}{' '}
+                      {mode === 'confirmed' && 'or'}{' '}
                       <Button
                         variant='clear'
                         className='p-0 font-medium text-blue-600 hover:underline focus:outline-none'

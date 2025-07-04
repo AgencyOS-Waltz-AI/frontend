@@ -4,16 +4,12 @@ import Input from '@/components/ui/Input'
 import Label from '@/components/ui/Label'
 import BasePhoneInput from '@/components/ui/PhoneInput'
 import { isValidPhoneNumber } from 'libphonenumber-js'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, ExternalLink } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IEditLocationModalProps } from '../types/booking'
-import {
-  ILocationOption,
-  IConferencingIntegration,
-  IConferencingItem
-} from '../types/event'
+import { IConferencingIntegration, ILocationOption } from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
-import { calcomApi } from '../api/client'
 
 const EditLocationModal = ({
   open,
@@ -21,7 +17,7 @@ const EditLocationModal = ({
   onClose,
   onSubmit
 }: IEditLocationModalProps) => {
-  const { isModalLoading } = useCal()
+  const { isModalLoading, conferencingOptions } = useCal()
   const [selectedLocation, setSelectedLocation] = useState<string>('')
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false)
   const [address, setAddress] = useState<string>('')
@@ -29,11 +25,6 @@ const EditLocationModal = ({
   const [customLocation, setCustomLocation] = useState<string>('')
   const [phoneError, setPhoneError] = useState<string>('')
   const dropdownRef = useRef<HTMLDivElement>(null)
-
-  // --- Conferencing Options State ---
-  const [conferencingOptions, setConferencingOptions] = useState<
-    IConferencingIntegration[]
-  >([])
 
   // Dynamically build location options
   const LOCATION_GROUPED_OPTIONS = useMemo(() => {
@@ -47,40 +38,7 @@ const EditLocationModal = ({
     return base
   }, [conferencingOptions])
 
-  useEffect(() => {
-    const fetchConferencing = async () => {
-      const res = await calcomApi.getConferencing()
-      if (res?.data?.data && Array.isArray(res.data.data)) {
-        const integrations = res.data.data
-        const zoom = integrations.find(
-          (item: IConferencingItem) => item.type === 'zoom_video'
-        )
-        if (zoom) {
-          setConferencingOptions([
-            {
-              value: 'integrations:zoom',
-              type: 'integrations:zoom',
-              integration: '',
-              text: 'Zoom Video',
-              icon: (
-                <img
-                  src='https://app.cal.com/app-store/zoomvideo/icon.svg'
-                  alt='Zoom'
-                  className='mr-2 h-4 w-4'
-                  style={{ display: 'inline' }}
-                />
-              )
-            }
-          ])
-        } else {
-          setConferencingOptions([])
-        }
-      }
-    }
-    fetchConferencing()
-  }, [])
-
-  const selectedOption = useMemo(() => {
+  const selectedOption: IConferencingIntegration | undefined = useMemo(() => {
     for (const group of LOCATION_GROUPED_OPTIONS) {
       const option = group.options.find(opt => opt.type === selectedLocation)
       if (option) return option
@@ -122,6 +80,7 @@ const EditLocationModal = ({
     }
 
     let locationValue = ''
+    let credentialId = null
     switch (selectedLocation) {
       case 'attendeeInPerson':
         locationValue = address
@@ -132,13 +91,17 @@ const EditLocationModal = ({
       case 'somewhereElse':
         locationValue = customLocation
         break
+      case 'integrations:zoom':
+        locationValue = 'integrations:zoom'
+        credentialId = selectedOption?.id || null
+        break
       default:
         locationValue = selectedLocation
         break
     }
 
     try {
-      const success = await onSubmit(locationValue)
+      const success = await onSubmit(locationValue, credentialId)
       if (success) {
         onClose()
       }
@@ -185,7 +148,22 @@ const EditLocationModal = ({
         </Button>
         <div className='mb-1 text-lg font-semibold'>Edit location</div>
         <div className='mb-1 mt-4 text-xs text-gray-400'>CURRENT LOCATION</div>
-        <div className='mb-4 text-base font-medium'>{currentLocation}</div>
+        <div className='mb-4 text-base font-medium'>
+          {currentLocation.includes('zoom.us') ? (
+            <div className='flex items-center gap-2'>
+              <span>Zoom Video</span>
+              <Link
+                href={currentLocation}
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                <ExternalLink className='h-4 w-4' />
+              </Link>
+            </div>
+          ) : (
+            currentLocation
+          )}
+        </div>
         <div className='relative mb-6' ref={dropdownRef}>
           <div
             className='flex w-full cursor-pointer items-center rounded-md border border-gray-300 bg-white p-3'

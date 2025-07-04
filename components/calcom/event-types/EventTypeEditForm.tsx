@@ -6,20 +6,17 @@ import Label from '@/components/ui/Label'
 import { toast } from '@/hooks/use-toast'
 import { handleApiError } from '@/utils/utils'
 import { Check, ChevronDown, XCircle } from 'lucide-react'
+import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 import { FieldValues, useForm } from 'react-hook-form'
 import { calcomApi } from '../api/client'
 import {
-  IConferencingIntegration,
-  IConferencingItem,
   IEventType,
   IEventTypeEditFormProps,
   ILocationOption
 } from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
 import { LOCATION_GROUPED_OPTIONS as STATIC_LOCATION_GROUPED_OPTIONS } from './constants'
-import Link from 'next/link'
-import { IGetConferencingResponse } from '../types/connection'
 
 export default function EventTypeEditForm({
   event,
@@ -43,7 +40,7 @@ export default function EventTypeEditForm({
   const [slugError, setSlugError] = useState<string | null>(null)
 
   const dropdownRefs = useRef<(HTMLDivElement | null)[]>([])
-  const { sanitizeUserName } = useCal()
+  const { sanitizeUserName, conferencingOptions } = useCal()
 
   // Switch states
   const [autoTranslateDescriptionEnabled, setAutoTranslateDescriptionEnabled] =
@@ -57,10 +54,6 @@ export default function EventTypeEditForm({
       slug: event?.slug || ''
     }
   })
-
-  const [conferencingOptions, setConferencingOptions] = useState<
-    IConferencingIntegration[]
-  >([])
 
   // Dynamically build location options
   const LOCATION_GROUPED_OPTIONS = React.useMemo(() => {
@@ -89,7 +82,7 @@ export default function EventTypeEditForm({
               ...opt,
               value: loc.type,
               type: loc.type,
-              integration: ''
+              integration: loc.integration
             }
           : opt
       )
@@ -199,39 +192,6 @@ export default function EventTypeEditForm({
     },
     [sanitizeUserName, eventTypeId, updateEventType]
   )
-
-  useEffect(() => {
-    const fetchConferencing = async () => {
-      const res: IGetConferencingResponse = await calcomApi.getConferencing()
-      if (res?.data?.data && Array.isArray(res.data.data)) {
-        const integrations = res.data.data
-        const zoom = integrations.find(
-          (item: IConferencingItem) => item.type === 'zoom_video'
-        )
-        if (zoom) {
-          setConferencingOptions([
-            {
-              value: 'integrations:zoom',
-              type: 'integrations:zoom',
-              integration: '',
-              text: 'Zoom Video',
-              icon: (
-                <img
-                  src='https://app.cal.com/app-store/zoomvideo/icon.svg'
-                  alt='Zoom'
-                  className='mr-2 h-4 w-4'
-                  style={{ display: 'inline' }}
-                />
-              )
-            }
-          ])
-        } else {
-          setConferencingOptions([])
-        }
-      }
-    }
-    fetchConferencing()
-  }, [])
 
   useEffect(() => {
     if (event) {

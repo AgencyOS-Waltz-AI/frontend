@@ -18,7 +18,13 @@ import {
   IApiBookingResponse,
   IBookingsPagination
 } from './types/booking'
-import { IEventType, ILocationOption, ITimezone } from './types/event'
+import {
+  IConferencingIntegration,
+  IConferencingItem,
+  IEventType,
+  ILocationOption,
+  ITimezone
+} from './types/event'
 import { sanitizeEmail } from './utils/commonUtils'
 
 //Todo - We will move this while implementation
@@ -57,7 +63,11 @@ export interface UnifiedCalContextProps {
   isLoadingBookings: boolean
   cancelBooking: (uid: string, reason?: string) => Promise<void>
   requestReschedule: (uid: string, reason: string) => Promise<boolean>
-  updateBookingLocation: (uid: string, location: string) => Promise<boolean>
+  updateBookingLocation: (
+    uid: string,
+    location: string,
+    credentialId?: number | null
+  ) => Promise<boolean>
   // Add timezone related props
   timezones: ITimezone[]
   fetchTimezones: () => Promise<void>
@@ -68,6 +78,8 @@ export interface UnifiedCalContextProps {
   addGuestsToBooking: (uid: string, list: string[]) => Promise<boolean>
   // Add modal loading state
   isModalLoading: boolean
+  conferencingOptions: IConferencingIntegration[]
+  fetchConferencing: () => Promise<void>
 }
 
 const UnifiedCalContext = createContext<UnifiedCalContextProps | undefined>(
@@ -96,6 +108,10 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   const [rescheduleBooking, setRescheduleBooking] =
     useState<IApiBookingResponse | null>(null)
   const [isModalLoading, setIsModalLoading] = useState<boolean>(false)
+  const [conferencingOptions, setConferencingOptions] = useState<
+    IConferencingIntegration[]
+  >([])
+
   const router = useRouter()
   const fetchSingleEvent = async (id: number) => {
     try {
@@ -284,10 +300,14 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const updateBookingLocation = async (uid: string, newLocation: string) => {
+  const updateBookingLocation = async (
+    uid: string,
+    newLocation: string,
+    credentialId?: number | null
+  ) => {
     try {
       setIsModalLoading(true)
-      await bookingApi.updateBookingLocation(uid, newLocation)
+      await bookingApi.updateBookingLocation(uid, newLocation, credentialId)
 
       // Update the booking state to reflect the new location
       setBookings(prev =>
@@ -371,6 +391,51 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const fetchConferencing = async () => {
+    try {
+      setIsLoadingEvent(true)
+      setIsLoadingBookings(true)
+      const response = await calcomApi.getConferencing()
+      if (response?.data?.data && Array.isArray(response.data.data)) {
+        const integrations = response.data.data
+        const zoom = integrations.find(
+          (item: IConferencingItem) => item.type === 'zoom_video'
+        )
+        if (zoom) {
+          setConferencingOptions([
+            {
+              id: zoom.id,
+              value: 'integrations:zoom',
+              type: 'integrations:zoom',
+              integration: 'zoom',
+              text: 'Zoom Video',
+              icon: (
+                <img
+                  src='https://app.cal.com/app-store/zoomvideo/icon.svg'
+                  alt='Zoom'
+                  className='mr-2 h-4 w-4'
+                  style={{ display: 'inline' }}
+                />
+              )
+            }
+          ])
+        } else {
+          setConferencingOptions([])
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching conferencing:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch conferencing',
+        variant: 'destructive'
+      })
+    } finally {
+      setIsLoadingEvent(false)
+      setIsLoadingBookings(false)
+    }
+  }
+
   useEffect(() => {
     const user = getUserData()
     setSanitizeUserName(sanitizeEmail(user?.email || ''))
@@ -405,7 +470,9 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         rescheduleBooking,
         fetchBookingByUid,
         addGuestsToBooking,
-        isModalLoading
+        isModalLoading,
+        conferencingOptions,
+        fetchConferencing
       }}
     >
       {children}
