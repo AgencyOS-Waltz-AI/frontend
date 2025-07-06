@@ -281,7 +281,6 @@ export default function PaymentCheckout() {
   const [prorationData, setProrationData] = useState<ResponsePlanProrationData | null>(null)
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [isProrationLoading, setIsProrationLoading] = useState(true)
-
   useEffect(() => {
     const initializePayment = async () => {
       try {
@@ -554,7 +553,7 @@ export default function PaymentCheckout() {
                   </div>
                   <div className='col-span-1 text-center'>1</div>
                   <div className='col-span-1 text-right'>
-                    {prorationData?.invoice_total}
+                    {planNameFromSearch === 'promo' && isYearly== true ? '$499.90' : prorationData?.new_plan_price}
                   </div>
                 </div>
               {prorationData?.has_proration && prorationData?.proration_details?.[0] && (
@@ -575,40 +574,60 @@ export default function PaymentCheckout() {
               <div className='flex justify-between'>
                 <span>Subtotal</span>
                 <span>
-                  {prorationData?.invoice_subtotal !== undefined
-                    ? `$${prorationData.invoice_subtotal.toFixed(2)}`
-                    : ''}
+                  {planNameFromSearch === 'promo'&& isYearly== true 
+                    ? '$499.90'
+                    : prorationData?.sub_total !== undefined
+                      ? `$${Number(prorationData.sub_total).toFixed(2)}`
+                      : prorationData?.new_plan_price !== undefined
+                        ? `$${Number(prorationData.new_plan_price).toFixed(2)}`
+                        : ''}
                 </span>
               </div>
               <div className='flex justify-between'>
                 <span>Total</span>
                 <span>
-                  {prorationData?.invoice_total !== undefined
-                    ? `$${prorationData.invoice_total.toFixed(2)}`
-                    : ''}
+                  {planNameFromSearch === 'promo' && isYearly== true 
+                    ? '$499.90'
+                    : prorationData?.sub_total !== undefined
+                      ? `$${Number(prorationData.sub_total).toFixed(2)}`
+                      : prorationData?.new_plan_price !== undefined
+                        ? `$${Number(prorationData.new_plan_price).toFixed(2)}`
+                        : ''}
                 </span>
               </div>
               <div className='mt-2 flex justify-between font-semibold'>
                 <span>Amount due</span>
                 <span>
-                  {prorationData?.invoice_total !== undefined
-                    ? `$${prorationData.invoice_total.toFixed(2)} USD`
-                    : ''}
+               
+                   {planNameFromSearch === 'promo'&& isYearly== true 
+                    ? '$499.90'
+                    : prorationData?.sub_total !== undefined
+                      ? `$${Number(prorationData.sub_total).toFixed(2)}`
+                      : prorationData?.new_plan_price !== undefined
+                        ? `$${Number(prorationData.new_plan_price).toFixed(2)}`
+                        : ''}
                 </span>
               </div>
             </div>
           </div>
 
           {shouldShowUpdateButton && (
-            <Button
-              variant='orange'
-              size='default'
-              className='font-regular mt-7 w-full rounded-full text-base'
-              disabled={isButtonLoading}
-              onClick={handleUpdatePlan}
-            >
-              {prorationData?.has_proration === true ? 'Upgrade Subscription' : 'Downgrade Subscription'}
-            </Button>
+            <>
+              <Button
+                variant='orange'
+                size='default'
+                className='font-regular mt-7 w-full rounded-full text-base'
+                disabled={isButtonLoading}
+                onClick={handleUpdatePlan}
+              >
+                {prorationData?.has_proration === true ? 'Upgrade Subscription' : 'Downgrade Subscription'}
+              </Button>
+              {prorationData?.has_proration === false && (
+                <div className="mt-2 text-center text-gray-500 text-sm">
+                  {prorationData?.message||''}
+                </div>
+              )}
+            </>
           )}
                   </div>
 

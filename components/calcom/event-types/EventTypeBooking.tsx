@@ -22,7 +22,15 @@ import {
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
-import { CalendarIcon, Clock, Globe, MapPin, User } from 'lucide-react'
+import {
+  CalendarIcon,
+  Clock,
+  ExternalLink,
+  Globe,
+  MapPin,
+  User
+} from 'lucide-react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { calcomApi } from '../api/client'
@@ -249,7 +257,24 @@ export default function EventTypeBooking({
               },
               {
                 icon: <MapPin className='h-4 w-4 text-gray-400' />,
-                text: rescheduleBooking.location || ''
+                text: rescheduleBooking.location ? (
+                  rescheduleBooking.location.includes('zoom.us') ? (
+                    <div className='flex items-center gap-2'>
+                      <span>Zoom Video</span>
+                      <Link
+                        href={rescheduleBooking.location}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                      >
+                        <ExternalLink className='h-4 w-4' />
+                      </Link>
+                    </div>
+                  ) : (
+                    rescheduleBooking.location
+                  )
+                ) : (
+                  ''
+                )
               },
               {
                 icon: <Globe className='h-4 w-4 text-gray-400' />,

@@ -55,6 +55,7 @@ export const initialCRMState: CRMState = {
   exportData: false,
   templateName: "",
   isShowingTemplateNameModal: false,
+  fromTempalatePage: false,
   isShowingCampaignTagModal: false,
   isCampaTagTypeModal: "SET_INCLUDED_CAMPAIGN_TAGS",
   campaignIncludedTags: [] as Tag[],
@@ -324,6 +325,11 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
       return {
         ...state,
         isShowingTemplateNameModal: action.payload,
+      }
+    case "FROM_TEMPLATE_PAGE":
+      return {
+        ...state,
+        fromTempalatePage: action.payload,
       }
     case "SET_IS_TEMPLATE_NAME": {
       const newState = {

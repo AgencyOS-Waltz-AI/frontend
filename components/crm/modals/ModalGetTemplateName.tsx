@@ -10,10 +10,11 @@ import { useCRM } from '@/context/crm-context/CRMContext'
 // import { useIsMobile } from '@/hooks/use-mobile'
 
 interface IModalProps {
+  title?: string,
   onClose: () => void
 }
 
-export default function ModalGetCampaignName({ onClose }: IModalProps) {
+export default function ModalGetCampaignName({ title = "Campaign Name", onClose }: IModalProps) {
   const [value, setValue] = useState<string>('')
   const navigate = useRouter()
   const { crmDispatch } = useCRM()
@@ -80,7 +81,7 @@ export default function ModalGetCampaignName({ onClose }: IModalProps) {
     <div className='fixed inset-0 z-[999] flex items-end justify-center bg-black bg-opacity-50 md:items-center'>
       <div className='max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 sm:p-6 md:max-w-[600px] md:rounded-2xl'>
         <div className='mb-6 flex w-full items-center justify-between'>
-          <h3 className='text-xl font-semibold text-gray-900'>Campaign Name</h3>
+          <h3 className='text-xl font-semibold text-gray-900'>{title}</h3>
           <button
             className='rounded-full p-2 hover:bg-gray-100'
             onClick={onClose}
