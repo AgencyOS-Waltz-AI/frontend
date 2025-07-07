@@ -75,7 +75,7 @@ export interface CRMState {
   isTableLoading: boolean 
   isFilterLoading: boolean;
   isLoadingLeadsTable: boolean;
-  leadsPaginationMeta: PaginationMeta;
+  leadsPaginationMeta: LeadsMetaData;
   leadsFilters: FilterItem[];
   leads: Lead[]
   isAddingContact: boolean
@@ -129,14 +129,17 @@ export interface KeywordFilter {
   filter: string
 }
 
-export interface PaginationMeta {
-  page: number
-  pageSize: number
-  total: number
-  totalPages: number
-}
 
 export type SortOrder = 'asc' | 'desc'
+
+export type LeadsMetaData = {
+  current_page: number
+  limit: number
+  sort_by: string
+  sort_order: SortOrder
+  total: number
+  total_pages: number
+}
 
 export type CRMAction =
   | { type: 'SET_PAGE_TYPE'; payload: string }
@@ -147,7 +150,7 @@ export type CRMAction =
   | { type: "SET_IS_ADDING_CONTACT"; payload: boolean }
   | { type: "SET_IS_ADDING_FIELD"; payload: boolean }
   | { type: "SET_LEADS_FILTERS"; payload: FilterItem[] }
-  | { type: "SET_LEADS_PAGINATION_META"; payload: PaginationMeta }
+  | { type: "SET_LEADS_PAGINATION_META"; payload: LeadsMetaData }
   | { type: "SET_IS_LOADING_LEADS_TABLE"; payload: boolean }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   | { type: "ADD_CONTACT"; payload: any }

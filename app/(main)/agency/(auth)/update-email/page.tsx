@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { updateEmailByAccessToken } from '@/lib/auth-service'
 import Loader from '@/components/shared/Loader/Loader'
-
+import Image from 'next/image'
 const EmailChangeConfirmation = () => {
   const [message, setMessage] = useState<string | null>(null)
   const [isVerified, setIsVerified] = useState(false)
@@ -62,36 +62,25 @@ const EmailChangeConfirmation = () => {
           </h2>
         </div>
       ) : (
-        <div className='w-full max-w-md rounded-lg bg-white p-8 text-center shadow-lg'>
+        <div className='w-full max-w-md  rounded-lg bg-white p-8 text-center'>
           {/* Success Icon */}
           <div className='mb-4 flex justify-center'>
-            <svg
-              xmlns='http://www.w3.org/2000/svg'
-              className='h-12 w-12 text-green-400'
-              fill='none'
-              viewBox='0 0 24 24'
-              stroke='currentColor'
-            >
-              <path
-                stroke-linecap='round'
-                stroke-linejoin='round'
-                stroke-width='2'
-                d='M5 13l4 4L19 7'
-              />
-            </svg>
+          
+            
+            <Image src='/images/confirm.svg' alt='confirm' width={64} height={64} />
           </div>
 
           <h2 className='mb-2 text-2xl font-semibold text-gray-800'>
-            Email Verified Successfully
+            Congratulations! Your email was successfully verified
           </h2>
           <p className='mb-6 text-gray-600'>{message && message}</p>
 
           {isVerified && (
             <Link
               href='/agency/signin'
-              className='inline-block bg-orange-600 px-4 py-2 font-medium text-white transition hover:bg-orange-600 rounded-28'
+              className='inline-block rounded-28 bg-orange-600 px-4 py-2 font-medium text-white transition hover:bg-orange-600'
             >
-              Go to Login
+              Let&apos;s Sign In
             </Link>
           )}
         </div>

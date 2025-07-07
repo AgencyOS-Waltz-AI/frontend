@@ -80,7 +80,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
               <h4 className='font-semibold text-black'>From Scratch</h4>
             </div>
           </button>
-          <button
+          {/* <button
             className='w-[200px] cursor-pointer rounded-2xl border border-[#D3D6DA] bg-white'
             onClick={handleNavigate}
           >
@@ -95,7 +95,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
             <div className='rounded-b-2xl p-3 text-center'>
               <h4 className='font-semibold text-black'>With Template</h4>
             </div>
-          </button>
+          </button> */}
           <button
             className='w-[200px] cursor-pointer rounded-2xl border border-[#D3D6DA] bg-white'
             onClick={() => {

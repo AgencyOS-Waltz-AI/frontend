@@ -169,7 +169,7 @@ export default function UnifiedFilter({
 
       const currentFilters = crmState.leadsFilters || []
       const filtersPaylod = getFilterPayload()
-      const payload = {filters: [...filtersPaylod?.filters, ...currentFilters.filter(filter => filter.column !== filtersPaylod?.filters[0]?.column)]}
+      const payload = {filters: [...filtersPaylod?.filters, ...currentFilters.filter(filter => filter.column !== filtersPaylod?.filters[0]?.column)],page:1}
 
       crmDispatch({ type: 'SET_FILTER_LOADING', payload: true })
       setUniFiedFilters(payload)
@@ -201,7 +201,7 @@ export default function UnifiedFilter({
         type: 'SET_LEADS_FILTERS',
         payload: []
       });
-      await fetchLeads(true,true,{filters:[]}) 
+      await fetchLeads(true,true,{filters:[],page:1}) 
     } catch (err) {
       console.error('Error clearing filters:', err)
     } finally {
@@ -231,14 +231,10 @@ export default function UnifiedFilter({
     }
   }
 
-  // const appliedFilters = activeFilters.filter(
-  //   filter => filter.value && filter.value.trim() !== ''
-  // )
-
   const appliedFilters = crmState.leadsFilters.filter(
     filter =>
-      (typeof filter.value === 'string' && filter.value.trim() !== '') ||
-      (Array.isArray(filter.value) && filter.value.length > 0)
+      (typeof filter.value === 'string') ||
+      (Array.isArray(filter.value))
   )
   const visibleFilters = appliedFilters.slice(0, 3)
   const hasMoreFilters = appliedFilters.length > 3

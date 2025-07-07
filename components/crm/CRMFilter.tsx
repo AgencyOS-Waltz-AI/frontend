@@ -170,7 +170,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
                     setIsDatePickerOpen(!isDatePickerOpen)
                   }
                 }}
-                className='z-10 absolute top-[60px] md:top-15 lg:left-0 md:left-[-50px] left-[-180px]'
+                className='z-10 absolute top-[35px] md:top-[40px] md:top-15 lg:left-0 md:left-[-50px] left-[-50px]'
               >
                 <CalendarWithTime title={title} />
               </div>

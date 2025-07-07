@@ -50,6 +50,7 @@ export function FilterProvider({ children }: { children: ReactNode }) {
   const [selectedFilters, setSelectedFilters] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const { crmDispatch } = useCRM()
+  const { fetchLeads } = useLeads()
   const pathname = usePathname()
 
   // Add function to load saved filters
@@ -79,6 +80,13 @@ export function FilterProvider({ children }: { children: ReactNode }) {
             value: filter.value
           }))
 
+          fetchLeads(true,true,{
+            filters: savedActiveFilters.map(filter => ({
+              column: filter.id,
+              operator: filter.operator,
+              value: filter.value
+            })),
+          })
         // Update both states
         setActiveFilters(savedActiveFilters)
         setSelectedFilters(savedActiveFilters.map(filter => filter.id))

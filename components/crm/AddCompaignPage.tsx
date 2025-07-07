@@ -1,5 +1,4 @@
 'use client'
-
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import Button from '@/components/ui/Button'
@@ -82,6 +81,49 @@ const getEmailCreditsUsagePercentage = (credits: EmailCredits): number => {
   return (credits.emailUsed / credits.emailQuota) * 100
 }
 
+// Enhanced version with logarithmic scaling
+const calculateProgressBarWidth = (
+  creditsUsed: number,
+  totalCredits: number
+): number => {
+  if (creditsUsed === 0 || totalCredits === 0) return 0
+  
+  const actualPercentage = (creditsUsed / totalCredits) * 100
+  
+  // For very small percentages, use logarithmic scaling to make them more visible
+  if (actualPercentage < 5) {
+    // Map 0.001% to 1% and 5% to 5% using logarithmic scale
+    const minActual = 0.001 // Minimum actual percentage to show
+    const maxActual = 5     // Maximum percentage for special scaling
+    const minDisplay = 1    // Minimum display percentage
+    const maxDisplay = 5    // Maximum display percentage for scaling
+    
+    if (actualPercentage >= minActual) {
+      // Logarithmic interpolation
+      const logActual = Math.log(actualPercentage / minActual) / Math.log(maxActual / minActual)
+      return minDisplay + (maxDisplay - minDisplay) * logActual
+    }
+    
+    return minDisplay // Fallback for extremely small values
+  }
+  
+  return Math.min(100, actualPercentage)
+}
+
+const calculateRequiredCredits = (totalEmails: number): number => {
+  if (totalEmails === 0) return 0
+  const creditCost = totalEmails * 0.04
+  return Math.ceil(creditCost) // Round up to nearest whole number
+}
+
+const hasEnoughCredits = (
+  totalEmails: number,
+  availableCredits: number
+): boolean => {
+  const requiredCredits = calculateRequiredCredits(totalEmails)
+  return availableCredits >= requiredCredits
+}
+
 const getEmailCreditsMessage = (
   emailCredits: EmailCredits | null,
   totalEmailsToSend: number,
@@ -132,6 +174,23 @@ const getEmailCreditsMessage = (
       message: `You've used all ${creditsSummary?.total_used} credits this month. Request more credits or wait for the next billing cycle.`,
       variant: 'error',
       buttonText: 'Request More Credits',
+      buttonLink: '/settings/workspace?view=credits'
+    }
+  }
+
+  // Add credit calculation check
+  const requiredCredits = calculateRequiredCredits(totalEmailsToSend)
+  const availableCredits = creditsSummary?.remaining || 0
+
+  if (
+    totalEmailsToSend > 0 &&
+    !hasEnoughCredits(totalEmailsToSend, availableCredits)
+  ) {
+    return {
+      mainMessage: 'Insufficient Credits',
+      message: `You need ${requiredCredits} credits to send ${totalEmailsToSend} emails, but you only have ${availableCredits} credits remaining. Please add more credits to continue.`,
+      variant: 'error',
+      buttonText: 'Get More Credits',
       buttonLink: '/settings/workspace?view=credits'
     }
   }
@@ -458,13 +517,24 @@ export function AddCompaignPage({
 
   // Check if form should be disabled
   const isFormDisabled = useMemo(() => {
+    const requiredCredits = calculateRequiredCredits(totalEmailsToSend)
+    const availableCredits = creditsSummary?.remaining || 0
+
     return (
       !isEmailFeatureAvailable ||
       senderEmails.length === 0 ||
       creditsSummary?.remaining === 0 ||
-      creditUsage?.available === 0
+      creditUsage?.available === 0 ||
+      (totalEmailsToSend > 0 &&
+        !hasEnoughCredits(totalEmailsToSend, availableCredits))
     )
-  }, [emailCredits, senderEmails, isEmailFeatureAvailable])
+  }, [
+    emailCredits,
+    senderEmails,
+    isEmailFeatureAvailable,
+    totalEmailsToSend,
+    creditsSummary
+  ])
 
   const notification = getEmailCreditsMessage(
     emailCredits,
@@ -542,6 +612,10 @@ export function AddCompaignPage({
                     type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
                     payload: false
                   })
+                  localStorage.setItem(
+                    'templateContent',
+                    JSON.stringify(templateDetail?.content?.templateContent)
+                  )
                   router.push(
                     edit
                       ? `/crm/builder/${templateDetail.id}?campaign=true`
@@ -587,6 +661,17 @@ export function AddCompaignPage({
                   <div className='text-xs text-[#5C6167] lg:text-sm'>
                     The people who receive your campaign.
                   </div>
+                  {/* Add credit calculation display
+                  {totalEmailsToSend > 0 && (
+                    <div className='mt-2 rounded-lg bg-blue-50 p-3'>
+                      <div className='text-sm text-blue-800'>
+                        <strong>Credit Cost:</strong> {totalEmailsToSend} emails × 0.04 = {calculateRequiredCredits(totalEmailsToSend)} credits
+                      </div>
+                      <div className='text-xs text-blue-600'>
+                        Available credits: {creditsSummary?.remaining || 0}
+                      </div>
+                    </div>
+                  )} */}
                 </div>
 
                 <div>
@@ -611,9 +696,45 @@ export function AddCompaignPage({
                     ))}
                     <input
                       type='email'
-                      className='flex-1 border-none text-sm text-[#1D2126] outline-none'
-                      placeholder='Type email and press Enter...'
-                      onKeyDown={e => handleAddEmail(e, 'send')}
+                      className={`flex-1 border-none text-sm text-[#1D2126] outline-none ${
+                        Math.max(
+                          0,
+                          (creditsSummary?.remaining || 0) -
+                            Math.ceil(totalEmailsToSend * 0.04)
+                        ) <= 0
+                          ? 'cursor-not-allowed opacity-50'
+                          : ''
+                      }`}
+                      placeholder={
+                        Math.max(
+                          0,
+                          (creditsSummary?.remaining || 0) -
+                            Math.ceil(totalEmailsToSend * 0.04)
+                        ) <= 0
+                          ? 'Insufficient credits to add more emails'
+                          : 'Type email and press Enter...'
+                      }
+                      onKeyDown={e => {
+                        // Check if credits are insufficient
+                        if (
+                          Math.max(
+                            0,
+                            (creditsSummary?.remaining || 0) -
+                              Math.ceil(totalEmailsToSend * 0.04)
+                          ) <= 0
+                        ) {
+                          e.preventDefault()
+                          return
+                        }
+                        handleAddEmail(e, 'send')
+                      }}
+                      disabled={
+                        Math.max(
+                          0,
+                          (creditsSummary?.remaining || 0) -
+                            Math.ceil(totalEmailsToSend * 0.04)
+                        ) <= 0
+                      }
                       ref={sendToEmailInputRef}
                     />
                   </div>
@@ -733,6 +854,60 @@ export function AddCompaignPage({
                         />
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                {/* Email Cost and Recipients Progress Bar UI - Matching Figma Design */}
+                <div className='space-y-4'>
+                  {/* Recipients Count Header */}
+                  <div className='flex items-center justify-between'>
+                    <div className='flex items-center space-x-2'>
+                      <h3 className='text-lg font-medium text-gray-900'>
+                        {totalEmailsToSend} recipients
+                      </h3>
+                    </div>
+                    <div className='flex items-center text-[14px] font-normal text-[#5C6167]'>
+                      {Math.max(
+                        0,
+                        (creditsSummary?.remaining || 0) -
+                          Math.ceil(totalEmailsToSend * 0.04)
+                      )}{' '}
+                      credits remaining
+                      <div className='group relative ml-2'>
+                        <div className='mr-3 flex h-[17px] w-[17px] items-center justify-center rounded-full border-[2px] border-[#5C6167] bg-white'>
+                          <span className='text-sm font-medium text-[#5C6167]'>
+                            !
+                          </span>
+                        </div>
+                        {/* Tooltip - positioned to align with left edge of icon */}
+                        <div className='pointer-events-none absolute bottom-full right-2 z-10 mb-2 w-[360px] rounded-lg bg-[#353A41] px-3 py-2 text-[14px] text-[#FFFFFF] opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
+                          Each email costs 0.04 credits, and your total cost
+                          automatically rounds to the nearest whole number (no
+                          partial credits).
+                          {/* Arrow pointing down to the icon */}
+                          <div className='absolute right-3 top-full h-0 w-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800'></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Progress Bar */}
+                  <div className='space-y-2'>
+                    <div className='h-[8px] w-full rounded-full bg-[#DBDEE1]'>
+                      <div
+                        className='h-[8px] rounded-full bg-orange-500 transition-all duration-300 ease-in-out'
+                        style={{
+                          width: `${calculateProgressBarWidth(
+                            Math.ceil(totalEmailsToSend * 0.04),
+                            creditsSummary?.remaining || 0
+                          )}%`
+                        }}
+                      ></div>
+                    </div>
+                    <div className='text-[12px] font-normal text-[#9BA2AB]'>
+                      Send to as many recipients as you wish, within your credit
+                      limits. 
+                    </div>
                   </div>
                 </div>
 
