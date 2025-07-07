@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { TemplateBuildType } from '@/context/crm-context/types'
 import { X } from 'lucide-react'
+import { useIsMobile } from '@/hooks/use-mobile'
+import BackDrop from '@/components/ui/BackDrop'
 
 interface ModalCreateEmailCampaignProps {
   onClose: () => void
@@ -16,6 +18,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
 }) => {
   const router = useRouter()
   const { crmDispatch } = useCRM()
+  const isMobile = useIsMobile()
 
   const handleNavigate = () => {
     onClose()
@@ -25,6 +28,17 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
       payload: TemplateBuildType.PRE_BUILT
     })
     router.push('/crm/email-campaigns/templates')
+  }
+
+  if (isMobile) {
+    return (
+      <BackDrop
+        description='Email template builder is not supported on mobile devices. Please use a desktop or tablet device.'
+        buttonText='Go To CRM'
+        linkRoute='/crm/email-campaigns'
+        onButtonClick={onClose}
+      />
+    )
   }
 
   return (
