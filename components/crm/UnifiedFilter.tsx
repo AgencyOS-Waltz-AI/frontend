@@ -231,14 +231,10 @@ export default function UnifiedFilter({
     }
   }
 
-  // const appliedFilters = activeFilters.filter(
-  //   filter => filter.value && filter.value.trim() !== ''
-  // )
-
   const appliedFilters = crmState.leadsFilters.filter(
     filter =>
-      (typeof filter.value === 'string' && filter.value.trim() !== '') ||
-      (Array.isArray(filter.value) && filter.value.length > 0)
+      (typeof filter.value === 'string') ||
+      (Array.isArray(filter.value))
   )
   const visibleFilters = appliedFilters.slice(0, 3)
   const hasMoreFilters = appliedFilters.length > 3
