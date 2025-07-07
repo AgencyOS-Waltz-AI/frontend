@@ -77,12 +77,20 @@ export function FilterTag({ filterId, label, operator, value }: FilterTagProps) 
     }
   }
 
-  if ((typeof value === 'string' && !value.trim()) || (Array.isArray(value) && value.length === 0)) return null
+  // if ((typeof value === 'string' && !value.trim()) || (Array.isArray(value) && value.length === 0)) return null
 
   return (
-    <div className="inline-flex items-center gap-2 bg-primary-50 text-gray-700 px-3 py-1 rounded-lg text-sm">
+    <div className="inline-flex items-center gap-2 bg-primary-50 text-gray-700 px-3 py-1 rounded-lg text-sm mt-2">
       <span>
-        {label}: <span className="text-primary-500"> {value}</span>
+        {label}:{' '}
+        <span className='text-primary-500'>
+          {(typeof value === 'string' && !value.trim()) ||
+          (Array.isArray(value) && value.length === 0)
+            ? ''
+            : Array.isArray(value)
+              ? value.join(', ')
+              : value}
+        </span>
       </span>
       <button onClick={handleRemoveFilter} className="hover:bg-gray-200 text-primary-500 rounded-full p-0.5 transition-colors">
         <X className="w-3 h-3" />

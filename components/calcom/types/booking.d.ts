@@ -64,7 +64,10 @@ export interface IEditLocationModalProps {
   open: boolean
   currentLocation: string
   onClose: () => void
-  onSubmit: (newLocation: string) => Promise<boolean>
+  onSubmit: (
+    newLocation: string,
+    credentialId?: number | null
+  ) => Promise<boolean>
 }
 
 export interface IApiBookingResponse {
@@ -119,6 +122,7 @@ export interface IApiBookingResponse {
   reschedulingReason?: string
   rescheduledFromUid?: string | null
   rescheduledByEmail?: string | null
+  cancellationReason?: string | null
 }
 
 export interface IMeetingScheduledConfirmationProps {

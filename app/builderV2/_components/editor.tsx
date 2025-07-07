@@ -175,6 +175,24 @@ export default function GrapesEditor({
     }
   }, [customFields, editorRef.current])
 
+  useEffect(() => {
+    if (editorRef.current && editorInitialized) {
+      const cssString = editorRef.current.getCss() || '';
+      const frameHead = editorRef.current.Canvas.getDocument().head;
+      
+      if (!cssString.includes('custom-form-container')) {
+        const formStylesEl = document.createElement('style');
+        
+        import('./blocks/forms/styles').then(({ formStyles }) => {
+          formStylesEl.innerHTML = formStyles;
+          frameHead.appendChild(formStylesEl);
+          
+          editorRef.current?.setStyle(cssString + '\n' + formStyles);
+        });
+      }
+    }
+  }, [editorInitialized]);
+
   // Handle meaningful change with counter
   const handleMeaningfulChange = useCallback(async () => {
     if (!editorInitialized) return

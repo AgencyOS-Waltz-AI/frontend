@@ -28,6 +28,8 @@ interface PaginationProps {
   visibleCount?: number
   setPaginationLoading?: React.Dispatch<React.SetStateAction<boolean>>
   setIsSearchingInPopover?: (field: boolean) => void
+  handlePageChange?: (page: number) => void 
+  handlePageSizeChange?: (pageSize: number) => void
   setSearchTerm?: (field: string) => void
   setSearchLeadsResult?: (field: []) => void
   tableType?: string,
@@ -46,13 +48,16 @@ export const Pagination = ({
   setIsSearchingInPopover,
   setSearchLeadsResult,
   setSearchTerm,
+  handlePageChange = () => {},
+  handlePageSizeChange = () => {},
   visibleCount,
   tableType,
   totalResults
 }: PaginationProps) => {
   const isMobile = useIsMobile()
-  const handlePageSizeChange = (value: string) => {
+  const handlePageSizeChange1 = (value: string) => {
     const newPageSize = parseInt(value)
+    handlePageSizeChange?.(newPageSize)
     setPageSize?.(newPageSize)
     setCurrentPage(1)
     setIsPaginationClicked?.(true)
@@ -103,7 +108,7 @@ export const Pagination = ({
             <Select
               defaultValue={pageSize?.toString() || '5'}
               value={pageSize?.toString()}
-              onValueChange={handlePageSizeChange}
+              onValueChange={handlePageSizeChange1}
             >
               <SelectTrigger className='w-[60px] border border-[#D3D6DA] px-3 focus:outline-none focus:ring-0 focus:ring-offset-0'>
                 {/* <SelectValue placeholder='Page size' /> */}
@@ -139,6 +144,7 @@ export const Pagination = ({
               setCurrentPage(Math.max(currentPage - 1, 1))
               setIsPaginationClicked?.(true)
               setPaginationLoading?.(true)
+              handlePageChange?.(Math.max(currentPage - 1, 1))
             }}
           >
             <ChevronLeft className='h-4 w-4' />
@@ -201,6 +207,7 @@ export const Pagination = ({
                       setCurrentPage(page)
                       setIsPaginationClicked?.(true)
                       setPaginationLoading?.(true)
+                      handlePageChange?.(page)
                     }}
                   >
                     {page}
@@ -218,6 +225,7 @@ export const Pagination = ({
               setCurrentPage(Math.min(currentPage + 1, totalPages))
               setIsPaginationClicked?.(true)
               setPaginationLoading?.(true)
+              handlePageChange(Math.min(currentPage + 1, totalPages))
             }}
           >
             <ChevronRight className='h-4 w-4' />

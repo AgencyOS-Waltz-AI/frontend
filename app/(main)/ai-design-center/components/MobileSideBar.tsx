@@ -306,6 +306,9 @@ export default function MobileSidebar({
     return (
         <aside
             className={`fixed left-0 top-0 z-999 flex h-full w-full flex-col bg-white p-6 transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+            style={{
+                zIndex : 999
+            }}
         >
             <div className='mb-7 flex w-full items-center justify-between'>
                 <Link href='/' className='flex h-full w-fit items-center'>

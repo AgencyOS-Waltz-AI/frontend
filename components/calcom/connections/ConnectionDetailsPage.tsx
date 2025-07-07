@@ -1,39 +1,127 @@
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { IConnectionItem, IProps } from '../types/connection.ts'
-import CONNECTIONS from './connectionsData.tsx'
+import { calcomApi } from '@/components/calcom/api/client'
 import Button from '@/components/ui/Button.tsx'
 import ImageSkeleton from '@/components/ui/ImageSkeleton.tsx'
 import { ArrowLeft, CircleAlert } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState, useCallback, useMemo } from 'react'
+import {
+  IConnectionItem,
+  IGetConferencingResponse,
+  IImageStatusState,
+  IProps,
+  IStatusState
+} from '../types/connection.ts'
+import { IConferencingItem } from '../types/event'
+import CONNECTIONS from './connectionsData.tsx'
+import { CONNECTION_TYPE_MAP } from './constants'
 
 export default function ConnectionDetailsPage({ params }: IProps) {
   const { id } = params
   const router = useRouter()
-  const [isConnected, setIsConnected] = useState(false)
-  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set())
-  const [failedImages, setFailedImages] = useState<Set<number>>(new Set())
 
-  const connection = CONNECTIONS.find((conn: IConnectionItem) => conn.id === id)
+  // Unified state for loading and error
+  const [status, setStatus] = useState<IStatusState>({
+    connecting: false,
+    fetching: true,
+    error: null
+  })
 
-  const handleConnect = () => {
-    setIsConnected(true)
+  // Unified state for image loading and error
+  const [imageStatus, setImageStatus] = useState<IImageStatusState>({
+    loaded: new Set<number>(),
+    failed: new Set<number>()
+  })
+
+  const [conferencingItems, setConferencingItems] = useState<
+    IConferencingItem[]
+  >([])
+
+  // Memoize connection lookup
+  const connection = useMemo(
+    () => CONNECTIONS.find((conn: IConnectionItem) => conn.slug === id),
+    [id]
+  )
+
+  // Memoize conferencingType
+  const conferencingType = useMemo(() => CONNECTION_TYPE_MAP[id] || id, [id])
+
+  // Memoize isConnected
+  const isConnected = useMemo(
+    () =>
+      conferencingItems.some(
+        (item: IConferencingItem) => item.type === conferencingType
+      ),
+    [conferencingItems, conferencingType]
+  )
+
+  const handleConnect = async (): Promise<void> => {
+    setStatus(prev => ({ ...prev, connecting: true, error: null }))
+    try {
+      const origin = window.location.origin
+      const returnTo = `${origin}/cal/connections/${id}?success=true`
+      const onErrorReturnTo = `${origin}/cal/connections/${id}?success=false`
+      const res = await calcomApi.connectConferencingApp(
+        id,
+        returnTo,
+        onErrorReturnTo
+      )
+      const url: string | undefined = res.data?.url
+      if (url) {
+        window.location.href = url
+      } else {
+        setStatus(prev => ({ ...prev, error: 'No URL returned from server.' }))
+      }
+    } catch (e) {
+      const errorMsg =
+        e instanceof Error ? e.message : 'Failed to get auth URL.'
+      setStatus(prev => ({ ...prev, error: errorMsg }))
+    } finally {
+      setStatus(prev => ({ ...prev, connecting: false }))
+    }
   }
 
-  const handleDisconnect = () => {
-    setIsConnected(false)
-  }
-
-  const handleBack = () => {
+  // Memoize handleBack
+  const handleBack = useCallback((): void => {
     router.push('/cal/connections')
-  }
+  }, [router])
 
-  const handleImageLoad = (index: number) => {
-    setLoadedImages(prev => new Set([...prev, index]))
-  }
+  // Memoize handleImageLoad
+  const handleImageLoad = useCallback((index: number): void => {
+    setImageStatus(prev => ({
+      ...prev,
+      loaded: new Set([...prev.loaded, index])
+    }))
+  }, [])
 
-  const handleImageError = (index: number) => {
-    setFailedImages(prev => new Set([...prev, index]))
-  }
+  // Memoize handleImageError
+  const handleImageError = useCallback((index: number): void => {
+    setImageStatus(prev => ({
+      ...prev,
+      failed: new Set([...prev.failed, index])
+    }))
+  }, [])
+
+  useEffect(() => {
+    // Fetch conferencing connections on mount
+    const fetchConferencing = async (): Promise<void> => {
+      setStatus(prev => ({ ...prev, fetching: true }))
+      try {
+        const res: IGetConferencingResponse = await calcomApi.getConferencing()
+        setConferencingItems(res.data?.data || [])
+      } catch (e) {
+        setStatus(prev => ({
+          ...prev,
+          error:
+            e instanceof Error
+              ? e.message
+              : 'Failed to fetch conferencing status'
+        }))
+      } finally {
+        setStatus(prev => ({ ...prev, fetching: false }))
+      }
+    }
+    fetchConferencing()
+  }, [id])
 
   // Connection not found state
   if (!connection) {
@@ -85,16 +173,15 @@ export default function ConnectionDetailsPage({ params }: IProps) {
             {connection.screenshots.map((src: string, idx: number) => (
               <div key={idx} className='relative flex-shrink-0'>
                 {/* Skeleton - shown while loading */}
-                {!loadedImages.has(idx) && !failedImages.has(idx) && (
-                  <ImageSkeleton />
-                )}
+                {!imageStatus.loaded.has(idx) &&
+                  !imageStatus.failed.has(idx) && <ImageSkeleton />}
 
                 {/* Actual Image */}
                 <img
                   src={src}
                   alt={`${connection.name} screenshot ${idx + 1}`}
                   className={`flex-shrink-0 rounded-lg transition-opacity duration-300 ${
-                    loadedImages.has(idx)
+                    imageStatus.loaded.has(idx)
                       ? 'opacity-100'
                       : 'absolute inset-0 opacity-0'
                   }`}
@@ -103,7 +190,7 @@ export default function ConnectionDetailsPage({ params }: IProps) {
                 />
 
                 {/* Error state - shown if image fails to load */}
-                {failedImages.has(idx) && (
+                {imageStatus.failed.has(idx) && (
                   <div className='flex aspect-video flex-shrink-0 items-center justify-center rounded-lg border bg-gray-100'>
                     <div className='text-center text-gray-500'>
                       <div className='mx-auto mb-2 h-8 w-8'>
@@ -128,16 +215,15 @@ export default function ConnectionDetailsPage({ params }: IProps) {
             {connection.screenshots.map((src: string, idx: number) => (
               <div key={idx} className='relative w-80 flex-shrink-0'>
                 {/* Skeleton - shown while loading */}
-                {!loadedImages.has(idx) && !failedImages.has(idx) && (
-                  <ImageSkeleton />
-                )}
+                {!imageStatus.loaded.has(idx) &&
+                  !imageStatus.failed.has(idx) && <ImageSkeleton />}
 
                 {/* Actual Image */}
                 <img
                   src={src}
                   alt={`${connection.name} screenshot ${idx + 1}`}
                   className={`w-full flex-shrink-0 rounded-lg transition-opacity duration-300 ${
-                    loadedImages.has(idx)
+                    imageStatus.loaded.has(idx)
                       ? 'opacity-100'
                       : 'absolute inset-0 opacity-0'
                   }`}
@@ -146,7 +232,7 @@ export default function ConnectionDetailsPage({ params }: IProps) {
                 />
 
                 {/* Error state - shown if image fails to load */}
-                {failedImages.has(idx) && (
+                {imageStatus.failed.has(idx) && (
                   <div className='flex aspect-video w-full flex-shrink-0 items-center justify-center rounded-lg border bg-gray-100'>
                     <div className='text-center text-gray-500'>
                       <div className='mx-auto mb-2 h-8 w-8'>
@@ -183,11 +269,15 @@ export default function ConnectionDetailsPage({ params }: IProps) {
 
             {/* Connect/Disconnect Button */}
             <div className='mb-6'>
-              {isConnected ? (
+              {status.fetching ? (
+                <div>Loading connection status...</div>
+              ) : isConnected ? (
                 <div>
                   <Button
                     variant='secondary'
-                    onClick={handleDisconnect}
+                    onClick={() => {
+                      console.log('disconnect')
+                    }}
                     className='rounded-full px-6 py-2 font-semibold transition-colors'
                   >
                     Disconnect
@@ -216,9 +306,13 @@ export default function ConnectionDetailsPage({ params }: IProps) {
                   variant='primary'
                   onClick={handleConnect}
                   className='flex w-auto items-center rounded-full px-6 py-2 text-sm font-semibold'
+                  disabled={status.connecting}
                 >
-                  Connect
+                  {status.connecting ? 'Connecting...' : 'Connect'}
                 </Button>
+              )}
+              {!isConnected && status.error && (
+                <div className='mt-2 text-red-500'>{status.error}</div>
               )}
             </div>
 

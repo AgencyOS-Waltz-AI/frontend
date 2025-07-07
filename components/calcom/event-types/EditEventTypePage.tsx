@@ -39,7 +39,8 @@ export function EditEventTypePage() {
     singleEvent,
     isLoadingEvent,
     fetchSingleEvent,
-    sanitizeUserName
+    sanitizeUserName,
+    fetchConferencing
   } = useCal()
 
   const handleVisibilityToggle = async (event: IEventType | null) => {
@@ -104,7 +105,9 @@ export function EditEventTypePage() {
   }
   useEffect(() => {
     if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
-      fetchSingleEvent(eventTypeId)
+      fetchSingleEvent(eventTypeId).then(() => {
+        fetchConferencing()
+      })
     }
   }, [eventTypeId])
 

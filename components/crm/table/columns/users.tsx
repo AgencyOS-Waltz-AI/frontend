@@ -46,12 +46,8 @@ export default function UsersPage({
   const { toast } = useToast()
   const navigate = useRouter()
   const {
-    leads,
-    currentPage,
     setCurrentPage,
-    pageSize,
     setPageSize,
-    totalPages,
     setSortOrder,
     sortOrder,
     isLoading,
@@ -59,7 +55,6 @@ export default function UsersPage({
     searchTerm,
     setSearchTerm,
     onShowMore,
-    total,
     searchLoading,
     isPaginationClicked,
     setIsPaginationClicked,
@@ -69,8 +64,11 @@ export default function UsersPage({
     setFilterField,
     loadMorePopover,
     setIsSearchingInPopover,
+    handlePageChange,
+    handlePageSizeChange,
+    handlePageSorting,
+    pageMetaData,
     setSearchLeadsResult,
-    totalResults
   } = useLeads()
 
   const {
@@ -315,11 +313,7 @@ export default function UsersPage({
       },
       enableSorting: false
     }
-  ]
-
- 
-
-
+  ] 
 
   const visibleColumns = columns.filter(col => {
     const key = 'accessorKey' in col ? col.accessorKey : col.id
@@ -370,67 +364,12 @@ export default function UsersPage({
   )
 
 
-
-
-
-  if (isLoading) {
-    return (
-      <div className='p-4 border border-1 border-gray-100 mt-5'>
-        <div className='overflow-x-auto'>
-          <table className='min-w-full divide-y divide-gray-200'>
-            <thead>
-              <tr>
-                {[
-                  'Email',
-                  'First Name',
-                  'Last Name',
-                  'Source',
-                  'Phone Number',
-                  'Tags'
-                ].map(header => (
-                  <th
-                    key={header}
-                    scope='col'
-                    className='bg-gray-50 px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'
-                  >
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-gray-200 bg-white'>
-              {Array.from({ length: 5 }).map((_, index) => (
-                <tr key={index}>
-                  {Array.from({ length: 6 }).map((__, cellIndex) => (
-                    <td key={cellIndex} className='px-6 py-4'>
-                      <div className='h-4 w-3/4 animate-pulse rounded bg-gray-200'></div>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    )
-  }
-
-  const {
-    leadsPaginationMeta
-  } = crmState as CRMState
-
-  const {
-    totalPages: leadsTotalPages,
-    total: leadsTotal,
-    pageSize: leadsPageSize
-  } = leadsPaginationMeta
-
   return (
     <>
       <div className={cn('mt-10', className)}>
         <DataTable
           columns={columns}
-          totalResults={totalResults}
+          totalResults={pageMetaData.total}
           visibleColumns={visibleColumns}
           filteredData={filteredData ?? []}
           title='Contacts'
@@ -450,8 +389,9 @@ export default function UsersPage({
           setVisibleCount={setVisibleCount}
           setPaginationLoading={setPaginationLoading}
           paginationLoading={paginationLoading}
-          visibleCount={visibleCount}
-          total={total}
+          pageMetaData={pageMetaData}
+          visibleCount={pageMetaData.total}
+          total={ pageMetaData.total}
           setIsPopoverOpen={setIsPopoverOpen}
           isPopoverOpen={isPopoverOpen}
           selectedEmails={selectedEmails}
@@ -464,17 +404,20 @@ export default function UsersPage({
           loadMorePopover={loadMorePopover}
           setIsSearchingInPopover={setIsSearchingInPopover}
           setSearchLeadsResult={setSearchLeadsResult}
+          handlePageChange={handlePageChange}
+          handlePageSizeChange={handlePageSizeChange}
+          handlePageSorting={handlePageSorting}
           pagination={{
             setIsPaginationClicked,
             isPaginationClicked,
             setVisibleCount,
             setPaginationLoading,
-            visibleCount: leadsTotal,
-            currentPage,
+            visibleCount: pageMetaData.total,
+            currentPage: pageMetaData.current_page,
             setCurrentPage,
-            totalPages: leadsTotalPages,
-            pageSize: leadsPageSize,
-            setPageSize
+            totalPages: pageMetaData.total_pages,
+            pageSize: pageMetaData.limit,
+            setPageSize,
           }}
           sorting={sortOrder}
           setSorting={setSortOrder}

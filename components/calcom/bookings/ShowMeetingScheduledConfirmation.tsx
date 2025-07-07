@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useCal } from '../UnifiedCalProvider'
 import MeetingScheduledConfirmation from './MeetingScheduledConfirmation'
+import { isPastDate } from '../utils/commonUtils'
 
 export default function ShowMeetingScheduledConfirmation({
   bookingUId
@@ -57,6 +58,12 @@ export default function ShowMeetingScheduledConfirmation({
     }
   }, [bookingUId])
 
+  useEffect(() => {
+    if (rescheduleBooking) {
+      setCancelReason(rescheduleBooking.cancellationReason || '')
+    }
+  }, [rescheduleBooking])
+
   return rescheduleBooking ? (
     <div className='fixed inset-0 z-50 bg-white'>
       <MeetingScheduledConfirmation
@@ -66,7 +73,13 @@ export default function ShowMeetingScheduledConfirmation({
         showCancellationForm={showCancellationForm}
         onNevermind={handleCancellationNevermind}
         onCancelEvent={handleCancellationConfirm}
-        mode={localCancelSuccess ? 'canceled' : 'confirmed'}
+        mode={
+          localCancelSuccess || rescheduleBooking.status === 'cancelled'
+            ? 'canceled'
+            : isPastDate(rescheduleBooking.start)
+              ? 'past'
+              : 'confirmed'
+        }
         cancelReason={cancelReason}
         rescheduleBooking={null}
         onReschedule={handleReschedule}

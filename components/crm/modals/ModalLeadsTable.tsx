@@ -31,6 +31,10 @@ export default function ModalLeadsTable({
     setPageSize,
     totalPages,
     setSortOrder,
+    handlePageChange,
+    pageMetaData,
+    handlePageSizeChange,
+    handlePageSorting,
     sortOrder,
     totalResults
   } = useLeads()
@@ -43,20 +47,9 @@ export default function ModalLeadsTable({
   const [fetchAllLeads, setFetchAllLeads] = useState<boolean>(true)
   // const fetchAllLeads = true
   
-  useEffect(() => {
-    if (fetchAllLeads) {
-      setLoadingAll(true)
-      fetchLeads(false,false,{filters:[],page:1, pageSize:5}).then(() => {
-        setAllLeads([...leads])
-        setLoadingAll(false)
-        setFetchAllLeads(false)
-      })
-    }
-  }, [fetchAllLeads, leads])
-
   useEffect(()=>{
-     fetchLeads(true)
-  },[currentPage, pageSize])
+     fetchLeads()
+  },[])
 
   useEffect(() => {
     const initialEmails = initialSelectedLeads.map(lead => lead.email)
@@ -144,8 +137,7 @@ export default function ModalLeadsTable({
         ) : (
           <LeadsTableCore
             totalResults={totalResults}
-            leads={fetchAllLeads ? allLeads : leads}
-            hidePagination={fetchAllLeads}
+            leads={ leads}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             pageSize={pageSize}
@@ -153,6 +145,10 @@ export default function ModalLeadsTable({
             totalPages={totalPages}
             sortOrder={sortOrder}
             setSortOrder={setSortOrder}
+            pageMetaData={pageMetaData}
+            handlePageChange={handlePageChange}
+            handlePageSizeChange={handlePageSizeChange}
+            handlePageSorting={handlePageSorting}
             onSelectionChange={handleSelectionChange}
             className='mt-2'
             tableClassName='mt-0'

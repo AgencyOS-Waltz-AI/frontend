@@ -48,6 +48,9 @@ const showToast = (message: string, isSuccess: true | false) => {
   toast.style.zIndex = '9999'
   toast.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336' // Green for success, red for error
   toast.style.fontSize = '14px'
+  toast.style.backgroundColor = '#fef2f2'
+  toast.style.borderLeft = '4px solid #fecaca'
+  toast.style.color = '#b91c1c'
 
   // Append to body
   document.body.appendChild(toast)
@@ -104,7 +107,12 @@ const makeApiRequest = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
-    showToast(error?.response?.data?.detail?.message ? error?.response?.data?.detail?.message : error?.response?.data?.detail || error.message, false)
+    showToast(
+      error?.response?.data?.detail?.message
+        ? error?.response?.data?.detail?.message
+        : error?.response?.data?.detail || error.message,
+      false
+    )
     return null
   }
 }
@@ -1216,8 +1224,8 @@ export interface UpdateCustomFieldPayload {
   created_method?: string
   isActive?: boolean
   validation: {
-    options?: string[];
-  };
+    options?: string[]
+  }
 }
 
 export const createCustomFields = async (payload: CreateCustomFieldPayload) => {
@@ -1282,9 +1290,8 @@ export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
   const cacheKey = JSON.stringify({ ...payload, agencyUserId: agencyUser })
   if (filterCache.has(cacheKey)) {
     const cachedData = filterCache.get(cacheKey)
-        return cachedData?.data
+    return cachedData?.data
   }
-
 
   try {
     const response = await makeApiRequest(
