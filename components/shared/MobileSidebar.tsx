@@ -1,8 +1,8 @@
 'use client'
-import React, { useCallback, useEffect, useState, useRef } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { ISidebarLink } from '@/types/projectTypes'
 import { sidebarLinks } from '@/utils/constants'
-import { ChevronDown, ChevronRight, LogOut, X, Settings } from 'lucide-react'
+import { ChevronDown, ChevronRight, LogOut, X } from 'lucide-react'
 import Link from 'next/link'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -45,14 +45,6 @@ export default function Sidebar({
   const [proModalOpen, setProModalOpen] = useState(false)
   const redirectURL =
     typeof window !== 'undefined' ? window.location.pathname : ''
-
-  const toggleMenu = (id: string) => {
-    if (!openMenus[id]) {
-      setOpenMenus(prev => ({ ...prev, [id]: true }))
-    } else {
-      setOpenMenus(prev => ({ ...prev, [id]: false }))
-    }
-  }
 
   const handleSelect = useCallback((id: string | null) => {
     setSelectedLink(id)
@@ -146,7 +138,22 @@ export default function Sidebar({
   useEffect(() => {
     const initialOpenMenus: Record<string, boolean> = {}
     sidebarLinks.forEach(link => {
-      if (pathname.includes(link?.path || '') && link.subLinks) {
+      if (link.subLinks && link.subLinks.length > 0) {
+        const anySubActive = link.subLinks.some(subLink => {
+          if (typeof subLink.path === 'string') {
+            return (
+              pathname === `/${subLink.path}` || pathname.includes(subLink.path)
+            )
+          }
+          return false
+        })
+        if (anySubActive) {
+          initialOpenMenus[link.id] = true
+        }
+      } else if (
+        typeof link.path === 'string' &&
+        (pathname === `/${link.path}` || pathname.includes(link.path))
+      ) {
         initialOpenMenus[link.id] = true
       }
     })
@@ -177,10 +184,26 @@ export default function Sidebar({
     router.push('/settings/workspace?view=credits')
   }
 
+  const handleMainMenuClick = (link: ISidebarLink) => {
+    if (link.subLinks && link.subLinks.length > 0) {
+      setOpenMenus({ [link.id]: true })
+      const firstSubLink = link.subLinks[0]
+      if (firstSubLink) {
+        router.push(getFullPath(firstSubLink))
+        onClose()
+      }
+    } else {
+      setOpenMenus({ [link.id]: true })
+      router.push(getFullPath(link))
+      onClose()
+    }
+    setSelectedLink(link.id)
+  }
+
   // Recursive function to render links with selected styles
   const renderLinks = (links: ISidebarLink[], level = 0) => {
     return links.map(link => {
-      const isOpen = pathname.includes(link?.path || '')
+      const isOpen = openMenus[link.id]
       const isActive = isLinkActive(link.path)
       const textColorClass =
         isActive || selectedLink === link?.id
@@ -221,30 +244,22 @@ export default function Sidebar({
                 <div
                   onClick={e => {
                     e.preventDefault()
-                    handleSelect(link?.id)
+                    handleMainMenuClick(link)
                   }}
                   className='flex w-full items-center justify-between gap-4 text-left'
                 >
-                  <Link
-                    href={getFullPath(link)}
-                    className='flex flex-1 items-center gap-4'
-                  >
-                    {/* {link.icon
-                      ? React.createElement(link.icon, {
-                          className: `h-5 w-5 ${textColorClass}`
-                        })
-                      : null} */}
+                  <span className='flex flex-1 items-center gap-4'>
                     {renderIcon()}
                     <span className='text-sm font-medium text-gray-500'>
                       {link.title}
                     </span>
-                  </Link>
-                  {openMenus[link?.id] ? (
+                  </span>
+                  {isOpen ? (
                     <button
                       onClick={e => {
                         e.stopPropagation()
-                        toggleMenu(link?.id)
-                        handleSelect(null)
+                        setOpenMenus(prev => ({ ...prev, [link.id]: false }))
+                        setSelectedLink(null)
                       }}
                       className='focus:outline-none'
                     >
@@ -254,8 +269,7 @@ export default function Sidebar({
                     <button
                       onClick={e => {
                         e.stopPropagation()
-                        toggleMenu(link?.id)
-                        handleSelect(link?.id)
+                        handleMainMenuClick(link)
                       }}
                       className='focus:outline-none'
                     >
@@ -268,16 +282,9 @@ export default function Sidebar({
               <Link
                 href={getFullPath(link)}
                 className='flex items-center gap-4'
+                onClick={() => handleSelect(link?.id)}
               >
-                <div
-                  onClick={() => handleSelect(link?.id)}
-                  className='flex items-center gap-4'
-                >
-                  {/* {link.icon
-                    ? React.createElement(link.icon, {
-                        className: `h-5 w-5 ${textColorClass}`
-                      })
-                    : null} */}
+                <div className='flex items-center gap-4'>
                   {renderIcon()}
                   <span className={`text-sm font-medium ${textColorClass}`}>
                     {link.title}
@@ -290,7 +297,7 @@ export default function Sidebar({
             <div
               className={`transition-max-height overflow-hidden duration-300 ease-in-out`}
               style={{
-                maxHeight: openMenus[link?.id] ? '1000px' : '0' // Adjust 1000px based on content height
+                maxHeight: isOpen ? '1000px' : '0'
               }}
             >
               <div className='pl-[37px]'>
@@ -305,6 +312,9 @@ export default function Sidebar({
                         <Link
                           href={getFullPath(subLink)}
                           className='flex w-full items-center gap-4'
+                          onClick={() => {
+                            onClose()
+                          }}
                         >
                           <div className='flex w-full items-center gap-4'>
                             {subLink.icon
@@ -438,7 +448,7 @@ export default function Sidebar({
             </div>
             {!isPro && (
               <button
-                className='mr-2 w-32 flex items-center gap-2 rounded-full border border-[#FE6434] bg-white px-4 py-2 transition-colors duration-150 hover:bg-[#FFF0EB]'
+                className='mr-2 flex w-32 items-center gap-2 rounded-full border border-[#FE6434] bg-white px-4 py-2 transition-colors duration-150 hover:bg-[#FFF0EB]'
                 onClick={() => setProModalOpen(true)}
               >
                 <Image

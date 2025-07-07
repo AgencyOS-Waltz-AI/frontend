@@ -24,6 +24,7 @@ interface ITemplateCardProps {
   setSelectedTemplate?: (template: any) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any
+  templatePage?: boolean,
   hideActions?: boolean
 }
 
@@ -34,6 +35,7 @@ export default function TemplateCard({
   setId,
   setSelectedTemplate,
   data,
+  templatePage = false,
   hideActions
 }: ITemplateCardProps) {
   const [isHovered, setIsHovered] = React.useState(false)
@@ -75,7 +77,25 @@ export default function TemplateCard({
         )}
         {!hideActions && (isHovered || isMobile) && (
           <div className='absolute inset-0 flex items-center justify-center bg-black bg-opacity-20'>
-            <div className='flex w-full flex-col items-center justify-center space-y-2 px-2'>
+            <div className='relative flex w-full flex-col items-center justify-center space-y-2 px-2'>
+              {templatePage && (
+                <div className='absolute right-1 top-[-33px] z-10'>
+                  <Button
+                    variant={'ghost'}
+                    size={'sm'}
+                    onClick={() => {
+                      crmDispatch({
+                        type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL',
+                        payload: true
+                      })
+                      setId?.(id)
+                    }}
+                    className='flex h-8 w-8 items-center justify-center rounded-full bg-white/80 p-0 text-[#5C6167] hover:bg-white hover:text-red-500'
+                  >
+                    <Trash2 size={16} />
+                  </Button>
+                </div>
+              )}
               <Button
                 variant={'cta'}
                 size={'cta'}
@@ -94,16 +114,39 @@ export default function TemplateCard({
               >
                 Preview
               </Button>
-              <Button
-                variant={'cta'}
-                size={'cta'}
-                onClick={() => {
-                  navigate.push(`/crm/email-campaigns/campaign-form/${id}`)
-                }}
-                className='flex w-44 flex-grow items-center justify-center gap-2 bg-white px-4 py-2 text-[#5C6167] duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
-              >
-                Apply
-              </Button>
+              {
+                templatePage ? <Button
+                  variant={'cta'}
+                  size={'cta'}
+                  onClick={() => {
+                    crmDispatch({
+                      type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL',
+                      payload: true
+                    })
+                    crmDispatch({
+                      type: 'SET_TEMP_RENAME',
+                      payload: data?.name
+                    })
+
+                    setId?.(id)
+                    setSelectedTemplate?.(data)
+                  }}
+                  className='flex w-44 flex-grow items-center justify-center gap-2 bg-white px-4 py-2 text-[#5C6167] duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
+                >
+                  Edit
+                </Button>
+                  :
+                  <Button
+                    variant={'cta'}
+                    size={'cta'}
+                    onClick={() => {
+                      navigate.push(`/crm/email-campaigns/campaign-form/${id}`)
+                    }}
+                    className='flex w-44 flex-grow items-center justify-center gap-2 bg-white px-4 py-2 text-[#5C6167] duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
+                  >
+                    Apply
+                  </Button>
+              }
             </div>
           </div>
         )}
@@ -124,54 +167,58 @@ export default function TemplateCard({
           </TooltipProvider>
         )}
         {!hideActions && (
-          <div className='group relative cursor-pointer text-[#646363] self-center'>
-            <Image
-              src={'/images/dots-v.svg'}
-              alt='dots'
-              width={20}
-              height={20}
-            />
-            <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md bg-white py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
-              <div
-                onClick={() => {
-                  crmDispatch({
-                    type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL',
-                    payload: true
-                  })
-                  crmDispatch({
-                    type: 'SET_TEMP_RENAME',
-                    payload: data?.name
-                  })
+          <>
+            {!templatePage &&
+              <div className='group relative cursor-pointer text-[#646363] self-center'>
+                <Image
+                  src={'/images/dots-v.svg'}
+                  alt='dots'
+                  width={20}
+                  height={20}
+                />
+                <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md bg-white py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
+                  <div
+                    onClick={() => {
+                      crmDispatch({
+                        type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL',
+                        payload: true
+                      })
+                      crmDispatch({
+                        type: 'SET_TEMP_RENAME',
+                        payload: data?.name
+                      })
 
-                  setId?.(id)
-                  setSelectedTemplate?.(data)
-                }}
-                className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
-              >
-                <PenLine size={20} />
-                <div>Rename</div>
-              </div>
-              {/* <div 
+                      setId?.(id)
+                      setSelectedTemplate?.(data)
+                    }}
+                    className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
+                  >
+                    <PenLine size={20} />
+                    <div>Rename</div>
+                  </div>
+                  {/* <div 
               onClick={() => handleCopyToClipboard(row?.original?.id)}
               className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'>
                 <Copy size={20} />
                 <div>Copy</div>
               </div> */}
-              <div
-                onClick={() => {
-                  crmDispatch({
-                    type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL',
-                    payload: true
-                  })
-                  setId?.(id)
-                }}
-                className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
-              >
-                <Trash2 size={20} />
-                <div>Delete</div>
+                  <div
+                    onClick={() => {
+                      crmDispatch({
+                        type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL',
+                        payload: true
+                      })
+                      setId?.(id)
+                    }}
+                    className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
+                  >
+                    <Trash2 size={20} />
+                    <div>Delete</div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            }
+          </>
         )}
       </div>
     </div>

@@ -1,13 +1,14 @@
-import { LOCATION_GROUPED_OPTIONS } from '@/components/calcom/event-types/constants'
+import { LOCATION_GROUPED_OPTIONS as STATIC_LOCATION_GROUPED_OPTIONS } from '@/components/calcom/event-types/constants'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Label from '@/components/ui/Label'
 import BasePhoneInput from '@/components/ui/PhoneInput'
 import { isValidPhoneNumber } from 'libphonenumber-js'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, ExternalLink } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IEditLocationModalProps } from '../types/booking'
-import { ILocationOption } from '../types/event'
+import { IConferencingIntegration, ILocationOption } from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
 
 const EditLocationModal = ({
@@ -16,7 +17,7 @@ const EditLocationModal = ({
   onClose,
   onSubmit
 }: IEditLocationModalProps) => {
-  const { isModalLoading } = useCal()
+  const { isModalLoading, conferencingOptions } = useCal()
   const [selectedLocation, setSelectedLocation] = useState<string>('')
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false)
   const [address, setAddress] = useState<string>('')
@@ -25,7 +26,19 @@ const EditLocationModal = ({
   const [phoneError, setPhoneError] = useState<string>('')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const selectedOption = useMemo(() => {
+  // Dynamically build location options
+  const LOCATION_GROUPED_OPTIONS = useMemo(() => {
+    const base = [...STATIC_LOCATION_GROUPED_OPTIONS]
+    if (conferencingOptions.length > 0) {
+      base.unshift({
+        group: 'Conferencing',
+        options: conferencingOptions
+      })
+    }
+    return base
+  }, [conferencingOptions])
+
+  const selectedOption: IConferencingIntegration | undefined = useMemo(() => {
     for (const group of LOCATION_GROUPED_OPTIONS) {
       const option = group.options.find(opt => opt.type === selectedLocation)
       if (option) return option
@@ -67,6 +80,7 @@ const EditLocationModal = ({
     }
 
     let locationValue = ''
+    let credentialId = null
     switch (selectedLocation) {
       case 'attendeeInPerson':
         locationValue = address
@@ -77,13 +91,17 @@ const EditLocationModal = ({
       case 'somewhereElse':
         locationValue = customLocation
         break
+      case 'integrations:zoom':
+        locationValue = 'integrations:zoom'
+        credentialId = selectedOption?.id || null
+        break
       default:
         locationValue = selectedLocation
         break
     }
 
     try {
-      const success = await onSubmit(locationValue)
+      const success = await onSubmit(locationValue, credentialId)
       if (success) {
         onClose()
       }
@@ -130,7 +148,22 @@ const EditLocationModal = ({
         </Button>
         <div className='mb-1 text-lg font-semibold'>Edit location</div>
         <div className='mb-1 mt-4 text-xs text-gray-400'>CURRENT LOCATION</div>
-        <div className='mb-4 text-base font-medium'>{currentLocation}</div>
+        <div className='mb-4 text-base font-medium'>
+          {currentLocation.includes('zoom.us') ? (
+            <div className='flex items-center gap-2'>
+              <span>Zoom Video</span>
+              <Link
+                href={currentLocation}
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                <ExternalLink className='h-4 w-4' />
+              </Link>
+            </div>
+          ) : (
+            currentLocation
+          )}
+        </div>
         <div className='relative mb-6' ref={dropdownRef}>
           <div
             className='flex w-full cursor-pointer items-center rounded-md border border-gray-300 bg-white p-3'

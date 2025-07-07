@@ -6,6 +6,7 @@ import Label from '@/components/ui/Label'
 import { toast } from '@/hooks/use-toast'
 import { handleApiError } from '@/utils/utils'
 import { Check, ChevronDown, XCircle } from 'lucide-react'
+import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 import { FieldValues, useForm } from 'react-hook-form'
 import { calcomApi } from '../api/client'
@@ -15,8 +16,7 @@ import {
   ILocationOption
 } from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
-import { LOCATION_GROUPED_OPTIONS } from './constants'
-import Link from 'next/link'
+import { LOCATION_GROUPED_OPTIONS as STATIC_LOCATION_GROUPED_OPTIONS } from './constants'
 
 export default function EventTypeEditForm({
   event,
@@ -40,7 +40,7 @@ export default function EventTypeEditForm({
   const [slugError, setSlugError] = useState<string | null>(null)
 
   const dropdownRefs = useRef<(HTMLDivElement | null)[]>([])
-  const { sanitizeUserName } = useCal()
+  const { sanitizeUserName, conferencingOptions } = useCal()
 
   // Switch states
   const [autoTranslateDescriptionEnabled, setAutoTranslateDescriptionEnabled] =
@@ -54,6 +54,18 @@ export default function EventTypeEditForm({
       slug: event?.slug || ''
     }
   })
+
+  // Dynamically build location options
+  const LOCATION_GROUPED_OPTIONS = React.useMemo(() => {
+    const base = [...STATIC_LOCATION_GROUPED_OPTIONS]
+    if (conferencingOptions.length > 0) {
+      base.unshift({
+        group: 'Conferencing',
+        options: conferencingOptions
+      })
+    }
+    return base
+  }, [conferencingOptions])
 
   const handleLocationSelect = (idx: number, loc: ILocationOption) => {
     // Check if this location type is already selected
@@ -70,7 +82,7 @@ export default function EventTypeEditForm({
               ...opt,
               value: loc.type,
               type: loc.type,
-              integration: ''
+              integration: loc.integration
             }
           : opt
       )

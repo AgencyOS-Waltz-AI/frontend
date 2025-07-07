@@ -307,9 +307,14 @@ const BookingConfirmationForm = ({
                 ? formData.somewhereElseLocation
                 : formData.location === 'phone'
                   ? formData.phoneNumber
-                  : formData.notes
+                  : formData.location === 'integrations:zoom'
+                    ? formData.location
+                    : formData.notes
 
-          if (currentLocation !== newLocation) {
+          if (
+            currentLocation !== newLocation &&
+            newLocation !== 'integrations:zoom'
+          ) {
             try {
               await bookingApi.updateBookingLocation(
                 rescheduleBooking.uid!,
@@ -435,7 +440,15 @@ const BookingConfirmationForm = ({
                     }
                   : formData.location === 'phone'
                     ? { type: 'attendeePhone', phone: formData.phoneNumber }
-                    : { type: formData.location, address: formData.notes || '' }
+                    : formData.location === 'integrations:zoom'
+                      ? {
+                          type: 'integration',
+                          integration: 'zoom'
+                        }
+                      : {
+                          type: formData.location,
+                          address: formData.notes || ''
+                        }
           }
 
           const response = await calcomApi.createBooking(bookingData)

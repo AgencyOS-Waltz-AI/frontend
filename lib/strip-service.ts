@@ -153,6 +153,10 @@ export interface ResponsePlanProrationData {
   next_billing_date: string
   invoice_total: number
   invoice_subtotal: number
+  new_plan_price: number
+  message: string,
+  sub_total?: number,
+
 }
 
 interface ResponsePlanProration {

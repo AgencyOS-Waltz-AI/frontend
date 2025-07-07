@@ -245,6 +245,7 @@ export default function TemplatesOverview() {
                       type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
                       payload: TemplateBuildType.SCRATCH
                     })
+                    localStorage.removeItem("fromTempalatePage")
                   }}
                   className='flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-lg border border-[#EDEDED] text-center'
                 >

@@ -1,4 +1,3 @@
-import React from 'react'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import CONNECTIONS from './connectionsData'
@@ -19,7 +18,7 @@ export default function CalConnectionPage() {
             <div className='mb-4 line-clamp-3 text-sm text-gray-500'>
               {conn.description}
             </div>
-            <Link href={`/cal/connections/${conn.id}`} className='w-full'>
+            <Link href={`/cal/connections/${conn.slug}`} className='w-full'>
               <Button className='w-full rounded-full border bg-white py-1.5 text-[13px] font-medium text-gray-700 hover:bg-gray-100'>
                 Details
               </Button>

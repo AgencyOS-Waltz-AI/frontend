@@ -20,11 +20,8 @@ import {
 } from '@/hooks/business-logic-hooks/useCustomFields'
 import {
   AddCustomFieldModal,
-  CustomFieldCustomType
 } from './AddCustomFieldModal'
 import { CustomField } from '@/context/crm-context/types'
-import { MainLoader } from '../ui/loading_'
-import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 
 interface AddContactFormData {
   email: string
@@ -66,9 +63,7 @@ export function AddContactPage({
     ICustomField[]
   >([])
   const [addCustomFieldModal, setAddCustomFieldModal] = useState<boolean>(false)
-  const [initialLoad, setInitialLoad] = useState<boolean>(true)
   const { refetchCustomFields } = useCustomFields()
-  const { isLoading } = useLeads()
 
   const customFieldsFromEdit =  initialData?.customFields
 
@@ -157,20 +152,6 @@ export function AddContactPage({
     } finally {
       setAddingContact(false)
     }
-  }
-
-  useEffect(() => {
-    if (!isLoading) {
-      setInitialLoad(false)
-    }
-  }, [isLoading])
-
-  if (initialLoad || isLoading) {
-    return (
-      <div className='flex h-screen items-center justify-center'>
-        <MainLoader />
-      </div>
-    )
   }
 
   return (

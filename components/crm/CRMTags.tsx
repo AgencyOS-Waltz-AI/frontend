@@ -38,7 +38,7 @@ export function CRMTags({ tagStats, loading }: any) {
     <div className='flex items-center justify-between py-3'>
       <div className='flex items-center gap-4'>
         <span className='text-2xl font-semibold text-[#1D2126]'>{count}</span>
-        <span className='cursor-pointer rounded-lg border border-[#66ABFF] bg-transparent px-3 py-0.5 text-sm font-medium text-[#002E66] hover:underline'>
+        <span className='rounded-lg border border-[#66ABFF] bg-transparent px-3 py-0.5 text-sm font-medium text-[#002E66]'>
           {tag === 'Untagged' ? 'Not Assigned' : tag}
         </span>
       </div>
