@@ -29,7 +29,7 @@ import moment from 'moment'
 import { getUniFiedFilters, setUniFiedFilters } from '@/lib/crm-services'
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import Image from 'next/image'
-import { update } from 'lodash'
+import { LeadsMetaData } from '@/context/crm-context/types'
 
 interface TbodyProps<T extends BaseRecord> {
   visibleColumns: ColumnDef<T, unknown>[]
@@ -41,6 +41,7 @@ interface TbodyProps<T extends BaseRecord> {
   isPopoverOpen?: boolean
   setIsPopoverOpen?: (isOpen: boolean) => void
   setFormattedDateRange?: (dateRange: string) => void
+  handlePageSorting?: (sort: SortingState) => void
   filteredEmails?: string[]
   selectedEmails?: string[]
   handleSelectAll?: (checked: boolean) => void
@@ -58,6 +59,7 @@ interface TbodyProps<T extends BaseRecord> {
   visibleCount?: number
   paginationLoading?: boolean
   loading?: boolean
+  pageMetaData: LeadsMetaData
   showDateTimePickerActionBtn?: boolean
   setFilterField?: (field: string) => void
   loadMorePopover?: boolean
@@ -89,10 +91,12 @@ export const Tbody = <T extends BaseRecord>({
   filteredSearchUsers,
   // setIsPaginationClicked,
   paginationLoading,
+  handlePageSorting,
   setVisibleCount,
   visibleCount,
   setFilterField,
   loadMorePopover,
+  pageMetaData,
   tableType = 'leads',
   pageSize
 }: TbodyProps<T>) => {
@@ -193,7 +197,8 @@ export const Tbody = <T extends BaseRecord>({
 
     // Fetch leads with the updated filters
     fetchLeads(true, true, {
-      filters: finalFilters
+      filters: finalFilters,
+      page: 1,
     })
 
     const headerGroup = getHeaderGroups()[0]
@@ -228,21 +233,10 @@ export const Tbody = <T extends BaseRecord>({
       if (typeof updater === 'function') {
         const newState = updater(sorting)
         setSorting(newState)
-
-        fetchLeads(true, true, {
-          filters: crmState.leadsFilters,
-          sortBy: newState[0]?.id,
-          sortOrder: newState[0]?.desc ? 'desc' : 'asc',
-          pageSize: crmState.leadsPaginationMeta.pageSize
-        })
+        handlePageSorting?.(newState)
       } else {
         setSorting(updater)
-        fetchLeads(true, true, {
-          filters: crmState.leadsFilters,
-          sortBy: updater[0]?.id,
-          sortOrder: updater[0]?.desc ? 'desc' : 'asc',
-          pageSize: crmState.leadsPaginationMeta.pageSize
-        })
+        handlePageSorting?.(updater)
       }
     },
     onColumnFiltersChange: updater => {
@@ -300,7 +294,8 @@ export const Tbody = <T extends BaseRecord>({
 
       // Fetch leads with updated filters
       fetchLeads(true, true, {
-        filters: updatedFilters
+        filters: updatedFilters,
+        page: 1,
       })
     }
 

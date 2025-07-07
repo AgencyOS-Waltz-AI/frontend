@@ -1,6 +1,6 @@
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { SortOrder } from '@/context/crm-context/types'
+import { LeadsMetaData, SortOrder } from '@/context/crm-context/types'
 import {
   createLeadForm,
   getFormLeads,
@@ -70,19 +70,35 @@ interface LeadPayload {
 }
 
 export const useLeads = () => {
-  const [leads, setLeads] = useState<Lead[]>([])
 
+  let sessionPageSize = 5 ;
+  if (typeof window !== 'undefined') {
+    const stored = sessionStorage.getItem('crmPageSize')
+    if (stored) {
+      sessionPageSize = parseInt(stored)
+    }
+  }
+
+
+  const [leads, setLeads] = useState<Lead[]>([])
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(() => {
-    if (typeof window !== 'undefined') {
-      const stored = sessionStorage.getItem('crmPageSize')
-      return stored ? parseInt(stored) : 5
-    }
-    return 5
+    return sessionPageSize || 5
   })
+
+
+
   const [totalPages, setTotalPages] = useState<number>(1)
   const [searchCurrentPage, setSearchCurrentPage] = useState<number>(1)
   const [isPaginationClicked, setIsPaginationClicked] = useState<boolean>(false)
+  const [pageMetaData,setPageMetaData] = useState<LeadsMetaData>({
+    current_page: 1,
+    limit: sessionPageSize || 5,
+    sort_by: 'createdAt',
+    sort_order: 'desc',
+    total: 0,
+    total_pages: 1
+  })    
 
   const [total, setTotal] = useState<number>(0)
   const [searchTerm, setSearchTerm] = useState('')
@@ -124,7 +140,7 @@ export const useLeads = () => {
     return () => clearTimeout(handler)
   }, [searchTerm])
 
-  const fetchLeads = useCallback(
+  const fetchLeads = 
     async (
       isFilters?: boolean,
       defaultPage?: boolean,
@@ -141,43 +157,6 @@ export const useLeads = () => {
         if (!agencyUser) throw new Error('No agency user ID found')
         setAgencyUserId(agencyUser)
 
-        const page1 = isPaginationClicked ? currentPage : searchCurrentPage
-        const page2 =
-          debouncedSearchTerm.length > 0 ? searchCurrentPage : currentPage
-        const search = crmState?.crm_columns_selected.map(item => item.value)
-        const filter_field = crmState?.crm_columns_selected.map(
-          item => item.key
-        )
-
-        const payload = {
-          agency_user_id: agencyUser,
-          page: currentPage,
-          items_per_page: pageSize,
-          sort_by: sortOrder[0]?.id || '',
-          sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
-          tags: [],
-          export: false,
-          start_date: moment(
-            crmState?.datePicker?.dateRange[0]?.startDate
-          ).format('YYYY-MM-DDTHH:mm:ss'),
-          end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
-            'YYYY-MM-DDTHH:mm:ss'
-          ),
-          filter_field: filterField
-            ? [filterField]
-            : debouncedSearchTerm
-              ? ['userEmail']
-              : [],
-          filter_type:
-            crmState?.crm_columns_selected[0]?.filter?.toLowerCase() ||
-            'contains',
-          search:
-            search?.length > 0
-              ? search
-              : debouncedSearchTerm
-                ? [debouncedSearchTerm]
-                : []
-        }
 
         if (
           !debouncedSearchTerm &&
@@ -189,14 +168,22 @@ export const useLeads = () => {
 
         let response
         const modifiedPayloadFilters = {
-          filters: filtersPayload?.filters || crmState?.leadsFilters || [],
-          page: defaultPage ? 1 : currentPage || 1,
-          pageSize: filtersPayload?.pageSize || pageSize || 5,
-          sortBy: filtersPayload?.sortBy || undefined,
-          sortOrder: filtersPayload?.sortOrder || undefined
+          filters: crmState?.leadsFilters || [],
+          page: pageMetaData.current_page || 1,
+          pageSize: pageMetaData.limit || 5,
+          sortOrder: pageMetaData.sort_order || 'desc',
+          sortBy: pageMetaData.sort_by || 'createdAt',
+          ...filtersPayload
         }
 
         response = await getUniFiedFilters(modifiedPayloadFilters)
+
+        setPageMetaData(response.meta)
+
+        crmDispatch({
+          type: 'SET_LEADS_PAGINATION_META',
+          payload: response.meta as LeadsMetaData
+        })
 
         response = {
           leads: response.leads,
@@ -214,15 +201,6 @@ export const useLeads = () => {
         crmDispatch({
           type: 'SET_LEADS',
           payload: response.leads || []
-        })
-        crmDispatch({
-          type: 'SET_LEADS_PAGINATION_META',
-          payload: {
-            total: response.total,
-            totalPages: response.total_pages,
-            page: currentPage || 1,
-            pageSize: pageSize || 5
-          }
         })
 
         if (
@@ -248,18 +226,7 @@ export const useLeads = () => {
           payload: false
         })
       }
-    },
-    [
-      debouncedSearchTerm,
-      currentPage,
-      pageSize,
-      sortOrder,
-      crmState?.datePicker.isApplyFilter,
-      crmState?.crm_columns_selected,
-      crmState?.leadsFilters,
-      isPaginationClicked
-    ]
-  )
+    }
 
   const fetchLeadsForPopover = useCallback(
     async (append = false) => {
@@ -341,31 +308,36 @@ export const useLeads = () => {
   )
 
   useEffect(() => {
-    if (crmState?.pageType !== 'leads') return
-    if (
-      crmState?.leadsPaginationMeta.page !== currentPage ||
-      crmState?.leadsPaginationMeta.pageSize !== pageSize
-    ) {
-      fetchLeads(true)
-    }
-  }, [currentPage, pageSize, crmState?.pageType])
+    setPageMetaData(crmState.leadsPaginationMeta)
+  }, [crmState.leadsPaginationMeta])
 
-  // For search
-  useEffect(() => {
-    if (debouncedSearchTerm.length > 0) {
-      fetchLeads()
-      fetchLeadsForPopover(searchCurrentPage > 1)
-    }
-  }, [debouncedSearchTerm, searchCurrentPage])
+  const handlePageChange = (page:number)=> {
+    fetchLeads(true,true,{
+      page: page,
+    })
+  }
 
-  useEffect(() => {
-    if (debouncedSearchTerm === '') {
-      setIsLoading(true)
-      fetchLeads()
-      setSearchLoading(false)
-      setSearchLeadsResult([])
-    }
-  }, [debouncedSearchTerm])
+  const handlePageSorting = (sort: SortingState) => {
+    setSortOrder(sort)
+    fetchLeads(true, true, {
+      page: 1,
+      sortBy: sort[0]?.id || 'createdAt',
+      sortOrder: sort[0]?.desc ? 'desc' : 'asc'
+    })
+  }
+
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size)
+    fetchLeads(true, true, {
+      page: 1,
+      pageSize: size
+    })
+  }  
+
+ 
+
+
+
 
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {
@@ -426,7 +398,17 @@ export const useLeads = () => {
         }
         console.log('payload: ', payload)
 
-        const response = await getFormLeads(payload)
+        const modifiedPayloadFilters = {
+          filters: crmState?.leadsFilters || [],
+          page: pageMetaData.current_page || 1,
+          pageSize: pageMetaData.limit || 5,
+          sortOrder: pageMetaData.sort_order || 'desc',
+          sortBy: pageMetaData.sort_by || 'createdAt',
+          export: true,
+        }
+
+
+        const response = await getUniFiedFilters(modifiedPayloadFilters)
 
         // Handle the CSV response
         if (response) {
@@ -509,8 +491,12 @@ export const useLeads = () => {
     agencyUserId,
     isLoading,
     setTotalPages,
+    handlePageChange,
+    handlePageSizeChange,
+    handlePageSorting,
     exportLeads,
     isExporting,
+    pageMetaData,
     fetchLeads,
     setIsSearchingInPopover,
     setSearchLeadsResult,

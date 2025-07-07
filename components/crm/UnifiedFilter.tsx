@@ -169,7 +169,7 @@ export default function UnifiedFilter({
 
       const currentFilters = crmState.leadsFilters || []
       const filtersPaylod = getFilterPayload()
-      const payload = {filters: [...filtersPaylod?.filters, ...currentFilters.filter(filter => filter.column !== filtersPaylod?.filters[0]?.column)]}
+      const payload = {filters: [...filtersPaylod?.filters, ...currentFilters.filter(filter => filter.column !== filtersPaylod?.filters[0]?.column)],page:1}
 
       crmDispatch({ type: 'SET_FILTER_LOADING', payload: true })
       setUniFiedFilters(payload)
@@ -201,7 +201,7 @@ export default function UnifiedFilter({
         type: 'SET_LEADS_FILTERS',
         payload: []
       });
-      await fetchLeads(true,true,{filters:[]}) 
+      await fetchLeads(true,true,{filters:[],page:1}) 
     } catch (err) {
       console.error('Error clearing filters:', err)
     } finally {
