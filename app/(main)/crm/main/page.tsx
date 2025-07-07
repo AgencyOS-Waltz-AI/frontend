@@ -17,6 +17,7 @@ import {
   createLeadForm,
   createLeadFormBulk,
   getFormLeadsStats,
+  getUniFiedFilters,
   updateLead
 } from '@/lib/crm-services'
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
@@ -33,6 +34,9 @@ import Loader from '@/components/shared/Loader/Loader'
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
+  const [isLoading,setIsLoading] = useState(true)
+  const [leads,setLeads] = useState([])
+  const [agencyUserId, setAgencyUserId] = useState<string>('')
   
   // Use useLayoutEffect to set page type before useEffect hooks run
   // but after component mounts to avoid infinite updates
@@ -46,7 +50,7 @@ export default function CRMPage() {
   }, [])
 
 
-  const { leads, agencyUserId, isLoading, fetchLeads } = useLeads()
+  const {  agencyUserId:userId,fetchLeads } = useLeads()
   console.log('CRM Page Render - Leads:', leads) // Debug log
   const [hasDomain, setHasDomain] = useState(false)
   const router = useRouter()
@@ -67,10 +71,10 @@ export default function CRMPage() {
   const hasData = leads.length > 0
 
   useEffect(() => {
-    fetchLeads(true, false, {filters: [], page: 1, pageSize: 5})
     const checkDomain = async () => {
       const currentUser = getAgencyUser()
       if (currentUser?.success && currentUser.agencyUserId?.agencyId) {
+        setAgencyUserId(currentUser.agencyUserId.id)
         const response = await getAuthenticatedDomainsByAgencyId(
           currentUser.agencyUserId.agencyId
         )
@@ -113,6 +117,7 @@ export default function CRMPage() {
       const response = await createLeadForm(payload)
 
       if (response) {
+        fetchLeads()
         crmDispatch({ type: 'ADD_CONTACT', payload: formData })
       }
     } catch (error) {
@@ -265,6 +270,32 @@ export default function CRMPage() {
     }
   }
 
+  const getAllLeads = useCallback(
+    async () => {
+      setIsLoading(true)
+      try {
+        const response = await getUniFiedFilters({
+          filters:[]
+        })
+        if (response) {
+          setLeads(response.leads || [])
+          setIsLoading(false)
+        } else {
+          setLeads([])
+          setIsLoading(false)
+        }
+      } finally{
+        setIsLoading(false)
+      }
+    },
+    []
+  )
+
+  useEffect(() => {
+    getAllLeads()
+  }, [])  
+
+
   if (initialLoad) {
     return (
       <div className='flex h-screen items-center justify-center'>
@@ -383,6 +414,7 @@ export default function CRMPage() {
       </div>
     )
   }
+
 
   return (
     <div className='p-6'>

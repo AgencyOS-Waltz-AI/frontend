@@ -2,7 +2,7 @@
 
 import React, { Dispatch, SetStateAction, useState, useEffect } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Row } from '@tanstack/react-table'
+import { Row, SortingState } from '@tanstack/react-table'
 import { Eye } from 'lucide-react'
 import { Lead } from '@/hooks/business-logic-hooks/useLeads'
 import DataTable from './table'
@@ -11,6 +11,7 @@ import { cn } from '@/lib/classMerge'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useRouter } from 'next/navigation'
 import TooltipC from '../Tooltip'
+import { LeadsMetaData } from '@/context/crm-context/types'
 
 interface LeadsTableCoreProps {
   leads: Lead[]
@@ -27,6 +28,10 @@ interface LeadsTableCoreProps {
   tableClassName?: string
   initialSelectedEmails?: string[]
   onRowClick?: (lead: Lead) => void
+  pageMetaData ?: LeadsMetaData,
+  handlePageChange?: (page: number) => void
+  handlePageSizeChange?: (pageSize: number) => void
+  handlePageSorting?: (sort: SortingState) => void
   onSelectionChange?: (selectedEmails: string[]) => void
   hidePagination?: boolean,
   totalResults?: number
@@ -44,6 +49,10 @@ export default function LeadsTableCore({
   className,
   tableClassName,
   onSelectionChange,
+  handlePageChange,
+  handlePageSizeChange,
+  handlePageSorting,
+  pageMetaData,
   hidePagination = false,
   initialSelectedEmails = [],
   totalResults
@@ -295,8 +304,8 @@ export default function LeadsTableCore({
         columns={columns}
         visibleColumns={visibleColumns}
         filteredData={filteredData ?? []}
-        visibleCount={visibleCount}
-        totalResults={totalResults}
+        visibleCount={pageMetaData?.total ?? visibleCount}
+        totalResults={ pageMetaData?.total ?? totalResults }
         title='Leads'
         // title=""
         handleSelectAll={handleSelectAll}
@@ -305,6 +314,9 @@ export default function LeadsTableCore({
         handleEmailToggle={handleEmailToggle}
         toggleColumnVisibility={toggleColumnVisibility}
         filteredEmails={filteredEmails}
+        handlePageChange={handlePageChange}
+        handlePageSizeChange={handlePageSizeChange}
+        handlePageSorting={handlePageSorting}
         setIsPopoverOpen={setIsPopoverOpen}
         isPopoverOpen={isPopoverOpen}
         selectedEmails={selectedEmails}
@@ -314,10 +326,10 @@ export default function LeadsTableCore({
         setSearchTerm={setSearchTerm}
         hiddenColumns={hiddenColumns}
         pagination={{
-          currentPage,
+          currentPage:pageMetaData?.current_page || currentPage,
           setCurrentPage,
-          totalPages,
-          pageSize,
+          totalPages: pageMetaData?.total_pages || totalPages,
+          pageSize:pageMetaData?.limit,
           setPageSize,
           setIsPaginationClicked: () => {},
           isPaginationClicked: false,

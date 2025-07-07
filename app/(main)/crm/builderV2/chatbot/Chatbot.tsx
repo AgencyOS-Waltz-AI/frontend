@@ -209,6 +209,18 @@ const Chatbot: React.FC<ChatbotProps> = ({
           <div
             className={`p-4 ${isDefaultFlow ? 'space-y-0' : 'space-y-4'} ${activeToolOverlay && !isOverlayExpanded ? 'pb-[50%]' : ''}`}
           >
+            {/* Blue Alert for Email Cost help user how much credits will */}
+            {isDefaultFlow && (
+              <div className="mb-4 flex items-center rounded-[8px] bg-[#001C3D] px-3 py-3 text-[#FFFFFF]">
+                <div className="mr-3 flex h-6 w-6 items-center justify-center rounded-full bg-white">
+                  <span className="text-sm font-medium text-blue-600">!</span>
+                </div>
+                <span className="text-[16px] font-normal ml-3">
+                  Email creation will cost 0.04 credits
+                </span>
+              </div>
+            )}
+            
             {messages.map((message, index) => (
               <ChatMessage
                 key={index}

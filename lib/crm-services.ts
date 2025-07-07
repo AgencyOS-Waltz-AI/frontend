@@ -48,6 +48,9 @@ const showToast = (message: string, isSuccess: true | false) => {
   toast.style.zIndex = '9999'
   toast.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336' // Green for success, red for error
   toast.style.fontSize = '14px'
+  toast.style.backgroundColor = '#fef2f2'
+  toast.style.borderLeft = '4px solid #fecaca'
+  toast.style.color = '#b91c1c'
 
   // Append to body
   document.body.appendChild(toast)

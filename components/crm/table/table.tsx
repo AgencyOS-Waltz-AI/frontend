@@ -7,6 +7,7 @@ import { TableHeader } from './theader'
 import { Tbody } from './tbody'
 import { BaseRecord } from '@refinedev/core'
 import { cn } from '@/lib/classMerge'
+import { LeadsMetaData } from '@/context/crm-context/types'
 
 interface DataTableProps<T extends BaseRecord> {
   filteredData: T[]
@@ -27,6 +28,9 @@ interface DataTableProps<T extends BaseRecord> {
   selectedData: T[]
   handleSelectAll?: (checked: boolean) => void
   handleKeywordSelect?: (keyword: string) => void
+  handlePageChange?: (page: number) => void
+  handlePageSizeChange?: (pageSize: number) => void
+  handlePageSorting?: (sort: SortingState) => void
   handleEmailToggle?: (email: string) => void
   toggleColumnVisibility?: (columnKey: string) => void
   selectedKeywords?: string[]
@@ -58,7 +62,8 @@ interface DataTableProps<T extends BaseRecord> {
   setVisibleCount?: any
   visibleCount: number
   setPaginationLoading?: React.Dispatch<React.SetStateAction<boolean>>
-  paginationLoading?: boolean
+  paginationLoading?: boolean,
+  pageMetaData?:LeadsMetaData,
   setSorting: React.Dispatch<React.SetStateAction<SortingState>>
   sorting: SortingState
   loading?: boolean
@@ -112,10 +117,14 @@ export default function DataTable<T extends BaseRecord>({
   total,
   isLoading,
   searchLoading,
+  handlePageChange,
+  handlePageSizeChange,
+  handlePageSorting,
   filteredSearchUsers,
   setIsPaginationClicked,
   isPaginationClicked,
   setPaginationLoading,
+  pageMetaData,
   paginationLoading,
   setVisibleCount,
   visibleCount,
@@ -170,6 +179,8 @@ export default function DataTable<T extends BaseRecord>({
               setSearchTerm={setSearchTerm}
               isPopoverOpen={isPopoverOpen}
               setIsPopoverOpen={setIsPopoverOpen}
+              pageMetaData={pageMetaData as LeadsMetaData}
+              handlePageSorting={handlePageSorting}
               filteredEmails={filteredEmails}
               selectedEmails={selectedEmails}
               handleSelectAll={handleSelectAll}
@@ -186,10 +197,12 @@ export default function DataTable<T extends BaseRecord>({
           </div>
         </div>
       </div>
-      {showPagination && (
+      {showPagination && !loading && (
         <Pagination
           pageSize={pagination?.pageSize}
           setPageSize={pagination?.setPageSize}
+          handlePageChange={handlePageChange}
+          handlePageSizeChange={handlePageSizeChange}
           totalPages={pagination?.totalPages || 1}
           currentPage={pagination?.currentPage || 1}
           setCurrentPage={pagination?.setCurrentPage}

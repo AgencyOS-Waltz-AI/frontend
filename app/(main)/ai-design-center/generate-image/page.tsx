@@ -1021,7 +1021,7 @@ function GenerateImageComponent() {
             maskCanvas.clear()
           }
            // Restore canvas objects if any
-           if (undoState?.objects && Array.isArray(undoState?.objects) && undoState?.objects?.length) {
+            if (undoState?.objects && Array.isArray(undoState?.objects) && undoState?.objects?.length) {
             undoState?.objects?.forEach(objData => {
               // fabric.util.enlivenObjects([objData], (objects) => {
               //   objects.forEach(obj => canvas.add(obj));
@@ -1112,27 +1112,39 @@ function GenerateImageComponent() {
       }
 
      
-    }else {
+    }
+    else {
     
-      const objs = canvas.getObjects()
-
-    if (objs.length > 0) {
+      const objs = [...canvas.getObjects()]
+      const maskObjs = canvas ? [...canvas.getObjects()] : []
+      const abc = objs.pop()
+    if (maskObjs.length > 0 && abc?.type !== 'i-text') {
+       
       const canvasStateObject = [...redoStackHistory, canvas._objects.pop()] ;
-      let maskStateObjects =[];
-      // if(maskCanvas?._objects.pop()){
-        maskStateObjects = [...maskRedoStackHistory, maskCanvas?._objects.pop()];
-
-      // }else {
-      //   maskStateObjects = maskRedoStackHistory
-      // }
+      const maskStateObjects = [...maskRedoStackHistory, maskCanvas?._objects.pop()];
+      // @ts-expect-error external-lib-types: incorrect overload signature
+      setMaskRedoStackHistory(maskStateObjects)
       canvas.renderAll()
       maskCanvas?.renderAll()
+
+      // @ts-expect-error external-lib-types: incorrect overload signature
+      setRedoStackHistory(canvasStateObject)  
+     
+      setModifiedImage(null)
+      setIsCropSelected(false)
+      setIsManageHistory({
+        undo: [],
+        redo: []
+    });
+
+    }else if(maskObjs.length > 0) {
+       
+      const canvasStateObject = [...redoStackHistory, canvas._objects.pop()] ;
+      canvas.renderAll()
+
       // @ts-expect-error external-lib-types: incorrect overload signature
       setRedoStackHistory(canvasStateObject)
-      if(!isEditHandleSelected){
-        // @ts-expect-error external-lib-types: incorrect overload signature
-        setMaskRedoStackHistory(maskStateObjects)
-      }
+     
       // setModifiedImage(null)
       setIsCropSelected(false)
       setIsManageHistory({
@@ -1140,9 +1152,8 @@ function GenerateImageComponent() {
         redo: []
     });
     }
-    }
     
-    
+  }
   }
 
   const handleRedoHistory = () => {
@@ -1303,38 +1314,61 @@ function GenerateImageComponent() {
             }
           };
         }
-      }else {
-        if (redoStackHistory.length > 0) {
+      }
+      else {
+        const objs = [...redoStackHistory]
+        const typeMask = objs?.pop()
+
+        if (redoStackHistory.length > 0 && typeMask?.type !== 'i-text') {
           const canvasObjectState = redoStackHistory
           const maskCanvasObject = maskRedoStackHistory
           isRedoing = true
           // @ts-expect-error external-lib-types: incorrect overload signature
           canvas.add(canvasObjectState.pop())
-          if(!isEditHandleSelected){
-            // @ts-expect-error external-lib-types: incorrect overload signature
-            maskCanvas?.add(maskCanvasObject.pop())
+          const maskObj = maskCanvasObject.pop();
+          if (maskObj) {
+            maskCanvas?.add(maskObj);
           }
           canvas.renderAll()
           maskCanvas?.renderAll()
-          setIsCropSelected(false)
           setRedoStackHistory(canvasObjectState)
           setMaskRedoStackHistory(maskCanvasObject)
+
+          setIsCropSelected(false)
+          setModifiedImage(null)
+          setIsManageHistory({
+            undo: [],
+            redo: []
+        });
+        // setupMaskCanvas();
+
+        }else if (redoStackHistory.length > 0){
+          const canvasObjectState = redoStackHistory
+          isRedoing = true
+          // @ts-expect-error external-lib-types: incorrect overload signature
+          canvas.add(canvasObjectState.pop())
+          canvas.renderAll()
+          setRedoStackHistory(canvasObjectState)
+          console.log("typeMask?.type",typeMask?.type)
+          setIsCropSelected(false)
           // setModifiedImage(null)
           setIsManageHistory({
             undo: [],
             redo: []
-          });
+        });
+        // setupMaskCanvas()
         }
            
       }
+  }
 
       
-  }
 
   const handleAddText = async (): Promise<void> => {
     if (!canvas) return
     cleanupPreviousOption()
     saveCanvasStateForUndo()
+    setupMaskCanvas()
     // setRedoStackHistory([])
     // setMaskRedoStackHistory([])
     setIsEditHandleSelected(true)
@@ -2158,7 +2192,9 @@ function GenerateImageComponent() {
       // )
 
       const response = await removeObjectFromImage(
-        sourceImageUrl,
+        // sourceImageUrl,
+        checkUrlType((canvas.backgroundImage as any)?._element?.src || '') || '',
+
         maskImageData
       )
       fetchCreditsSummary()
