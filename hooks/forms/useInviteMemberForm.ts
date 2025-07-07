@@ -189,37 +189,6 @@ export const useInviteTeamForm = () => {
         // Set navigating state to keep buttons disabled
         setIsNavigating(true)
 
-        // Get user data safely for redirect
-        const userData = typeof window !== 'undefined' ? localStorage.getItem('user') : null
-        let subaccountId = DEFAULT_SUBACCOUNT_ID
-        let landingId = DEFAULT_LANDING_ID
-
-        if (userData) {
-          try {
-            const user = JSON.parse(userData)
-            // Safely access user properties with fallbacks
-            const permissions = user?.agencyUser?.Permissions
-            if (permissions && Array.isArray(permissions) && permissions.length > 0) {
-              subaccountId = permissions[0]?.subAccountId || DEFAULT_SUBACCOUNT_ID
-            } else {
-              subaccountId = user?.subaccountId || DEFAULT_SUBACCOUNT_ID
-            }
-            landingId = user?.landingId || DEFAULT_LANDING_ID
-          } catch (error) {
-            // console.error('Error parsing user data for invite redirect:', error)
-            // Use defaults if parsing fails
-          }
-        }
-
-        // Use result data if available, otherwise use extracted user data
-        const finalSubaccountId = result?.subaccountId || subaccountId
-        const finalLandingId = result?.landingId || landingId
-
-        setTimeout(() => {
-          router.push(
-            `/subaccount/${finalSubaccountId}/landings/${finalLandingId}/landings`
-          )
-        }, 1500)
         return
       }
 
