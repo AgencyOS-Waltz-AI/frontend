@@ -90,6 +90,10 @@ export function FilterProvider({ children }: { children: ReactNode }) {
         // Update both states
         setActiveFilters(savedActiveFilters)
         setSelectedFilters(savedActiveFilters.map(filter => filter.id))
+      }else{
+        fetchLeads(true,true,{
+          filters: []
+        })
       }
     } catch (error) {
       console.error('Error loading saved filters:', error)
