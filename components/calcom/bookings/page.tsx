@@ -282,7 +282,8 @@ export default function CalBookingsPage() {
     requestReschedule,
     updateBookingLocation,
     sanitizeUserName,
-    addGuestsToBooking
+    addGuestsToBooking,
+    fetchConferencing
   } = useCal()
 
   const transformedBookings = bookings.map(transformBookingData)
@@ -335,9 +336,16 @@ export default function CalBookingsPage() {
     setPage(1)
   }, [])
 
-  const handleEditLocationSubmit = async (newLocation: string) => {
+  const handleEditLocationSubmit = async (
+    newLocation: string,
+    credentialId?: number | null
+  ) => {
     if (editLocationState) {
-      return await updateBookingLocation(editLocationState.uid, newLocation)
+      return await updateBookingLocation(
+        editLocationState.uid,
+        newLocation,
+        credentialId
+      )
     }
     return false
   }
@@ -397,7 +405,9 @@ export default function CalBookingsPage() {
   // Fetch bookings when tab, page, or perPage changes
   useEffect(() => {
     const skip = (page - 1) * showPerPage
-    fetchBookings(TAB_STATUS_MAP[activeTab], showPerPage, skip)
+    fetchBookings(TAB_STATUS_MAP[activeTab], showPerPage, skip).then(() => {
+      fetchConferencing()
+    })
   }, [activeTab, page, showPerPage])
 
   // Reset to first page if activeTab or showPerPage changes

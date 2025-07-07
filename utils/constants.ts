@@ -175,6 +175,11 @@ export const sidebarLinks: ISidebarLink[] = [
         title: 'Custom Fields',
         path: 'crm/custom-fields',
         id: uuid()
+      },
+      {
+        title: 'Email Templates',
+        path: 'crm/email-templates',
+        id: uuid()
       }
     ]
   },

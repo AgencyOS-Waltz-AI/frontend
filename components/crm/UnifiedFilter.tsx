@@ -235,7 +235,7 @@ export default function UnifiedFilter({
   //   filter => filter.value && filter.value.trim() !== ''
   // )
 
-  const appliedFilters = activeFilters.filter(
+  const appliedFilters = crmState.leadsFilters.filter(
     filter =>
       (typeof filter.value === 'string' && filter.value.trim() !== '') ||
       (Array.isArray(filter.value) && filter.value.length > 0)
@@ -387,13 +387,24 @@ export default function UnifiedFilter({
 
       {/* Filter Tags */}
       <div className='flex flex-wrap items-center gap-2'>
-        {visibleFilters.filter(filter => filter.label !== 'createdAt').map(filter => (
-          <FilterTag
-            key={filter.id}
-            filterId={filter.id}
-            label={filter.label}
-            operator={filter.operator}
-            value={filter.value}
+        {visibleFilters.filter(filter => filter.column !== 'createdAt').map(filter => (
+            <FilterTag
+            key={filter.column}
+            filterId={filter.column}
+            label={filter.column}
+            operator={filter.operator as
+            | "equals"
+            | "not"
+            | "contains"
+            | "not_contains"
+            | "startsWith"
+            | "endsWith"
+            | "is_blank"}
+            value={
+              Array.isArray(filter.value)
+                ? filter.value.join(', ')
+                : filter.value?.toString() ?? ''
+            }
           />
         ))}
         {hasMoreFilters && (

@@ -81,13 +81,14 @@ export const bookingApi = {
   },
   updateBookingLocation: async (
     uid: string,
-    newLocation: string
+    newLocation: string,
+    credentialId?: number | null
   ): Promise<IApiResponse<unknown>> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.put(
         `/calcom/bookings/${uid}/update-edit-location`,
-        { newLocation },
+        { newLocation, credentialId },
         { headers: calcomHeaders }
       )
       return {

@@ -1,5 +1,6 @@
 import Button from '@/components/ui/Button'
-import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react'
+import { ArrowLeft, CheckCircle, ExternalLink, XCircle } from 'lucide-react'
+import Link from 'next/link'
 import React from 'react'
 import {
   IMeetingScheduledConfirmationProps,
@@ -20,7 +21,7 @@ export default function MeetingScheduledConfirmation({
   rescheduleBooking,
   onReschedule
 }: IMeetingScheduledConfirmationProps & {
-  mode?: 'confirmed' | 'canceled'
+  mode?: 'confirmed' | 'canceled' | 'past'
   cancelReason?: string
   onReschedule?: (uid: string) => void
 }) {
@@ -107,9 +108,11 @@ export default function MeetingScheduledConfirmation({
               <h1 className='mb-6 text-center text-2xl font-bold text-gray-800'>
                 {mode === 'canceled'
                   ? 'This event is canceled'
-                  : 'This meeting is scheduled'}
+                  : mode === 'past'
+                    ? 'The event is in the past'
+                    : 'This meeting is scheduled'}
               </h1>
-              {mode === 'confirmed' && (
+              {(mode === 'confirmed' || mode === 'past') && (
                 <p className='mb-6 text-center text-sm text-gray-600'>
                   We sent an email with a calendar invitation with the details
                   to everyone.
@@ -197,7 +200,22 @@ export default function MeetingScheduledConfirmation({
                   <span className='min-w-[164px] font-semibold text-gray-700'>
                     Where
                   </span>
-                  <span className='flex-1 text-gray-900'>{location}</span>
+                  <span className='flex-1 text-gray-900'>
+                    {location.includes('zoom.us') ? (
+                      <div className='flex items-center gap-2'>
+                        <span>Zoom Video</span>
+                        <Link
+                          href={location}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                        >
+                          <ExternalLink className='h-4 w-4' />
+                        </Link>
+                      </div>
+                    ) : (
+                      location
+                    )}
+                  </span>
                 </div>
 
                 {metadata.notes && (
@@ -216,7 +234,7 @@ export default function MeetingScheduledConfirmation({
               <hr className='my-6 w-full border-gray-200' />
 
               {/* Only show these sections if not canceled */}
-              {mode === 'confirmed' && (
+              {(mode === 'confirmed' || mode === 'past') && (
                 <>
                   {showCancellationForm ? (
                     <div className='w-full text-center text-gray-700'>
@@ -229,14 +247,16 @@ export default function MeetingScheduledConfirmation({
                   ) : (
                     <div className='w-full text-center text-gray-700'>
                       Need to make a change?{' '}
-                      <Button
-                        variant='clear'
-                        className='p-0 font-medium text-blue-600 hover:underline focus:outline-none'
-                        onClick={handleRescheduleClick}
-                      >
-                        Reschedule
-                      </Button>{' '}
-                      or{' '}
+                      {mode === 'confirmed' && (
+                        <Button
+                          variant='clear'
+                          className='p-0 font-medium text-blue-600 hover:underline focus:outline-none'
+                          onClick={handleRescheduleClick}
+                        >
+                          Reschedule
+                        </Button>
+                      )}{' '}
+                      {mode === 'confirmed' && 'or'}{' '}
                       <Button
                         variant='clear'
                         className='p-0 font-medium text-blue-600 hover:underline focus:outline-none'

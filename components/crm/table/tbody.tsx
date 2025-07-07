@@ -104,6 +104,7 @@ export const Tbody = <T extends BaseRecord>({
     currentPage: 1,
     totalPages: 1
   })
+  const [uniqueTagsList, setUniqueTagsList] = useState<string[]>([])
   const [apisearchLoading, setAPISearchLoading] = useState(false)
   const [searchDebounceTimeout, setSearchDebounceTimeout] =
     useState<NodeJS.Timeout | null>(null)
@@ -121,34 +122,34 @@ export const Tbody = <T extends BaseRecord>({
 
   const handleTagToggle = (tag: string, index: number) => {
     // Create a unique identifier using both tag name and index
-    const tagIdentifier = `${tag}-${index}`;
-    
+    const tagIdentifier = `${tag}-${index}`
+
     setSelectedTags(prev => {
       if (prev.includes(tagIdentifier)) {
-        return prev.filter(t => t !== tagIdentifier);
+        return prev.filter(t => t !== tagIdentifier)
       } else {
-        return [...prev, tagIdentifier];
+        return [...prev, tagIdentifier]
       }
-    });
-  };
+    })
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const selectAllTags = (checked: boolean, tags: string[]) => {
     if (checked) {
       // Create unique identifiers for each tag with its index
       const tagIdentifiers = tags
         .filter(tag => typeof tag === 'string')
-        .map((tag, index) => `${tag}-${index}`);
-      
-      setSelectedTags([...new Set(tagIdentifiers)]);
+        .map((tag, index) => `${tag}-${index}`)
+
+      setSelectedTags([...new Set(tagIdentifiers)])
     } else {
-      setSelectedTags([]);
+      setSelectedTags([])
     }
-  };
+  }
 
   const handleApplyFilter = (columnId: string) => {
     const selectedValues =
       columnId === 'tags'
-        ? selectedTags // Use the selectedTags state for tags column
+        ? selectedTags.map(tag => tag.split('-')[0]) // Use the selectedTags state for tags column
         : [...apiPopoverData, ...paginatedData]
             ?.filter(item => selectedEmails?.includes(item.userEmail))
             .map(item => item[columnId as keyof T])
@@ -362,7 +363,7 @@ export const Tbody = <T extends BaseRecord>({
           type: 'SET_TABLE_LOADING',
           payload: true
         })
-
+        
         // Use the currentFilterHeader name in the payload
         const filterPayload = {
           filters: [
@@ -458,6 +459,7 @@ export const Tbody = <T extends BaseRecord>({
       setAPISearchLoading(true)
       const response = await getUniFiedFilters(filterPayload)
       setApiPopoverData(prev => [...prev, ...(response?.leads || [])])
+
       if (response?.meta) {
         setPopoverPagination({
           currentPage: response.meta.current_page,
@@ -507,6 +509,33 @@ export const Tbody = <T extends BaseRecord>({
   // If there's an onShowMore function in the component props, we need to ensure it's using filters
   // This is usually passed through props, so we can't modify it directly
   // Instead, we can add a wrapper effect to handle pagination with filters
+
+  // useEffect(() => {
+  //   // Extract unique tags from popoverData when columnId is 'tags'
+  //   if (columnId === 'tags') {
+  //     // Create array of all tags from all objects, filtering out falsy values
+  //     const allTags = popoverData.flatMap(item =>
+  //       Array.isArray(item.tags) ? item.tags.filter(tag => Boolean(tag)) : []
+  //     )
+
+  //     // Create a Set to get unique values
+  //     const uniqueTags = [...new Set(allTags)]
+
+  //     // Store unique tags in state
+  //     setUniqueTagsList(uniqueTags)
+  //   }
+  // }, [apiPopoverData])
+
+  useEffect(() => {
+    // Only run when popoverData changes and we're dealing with the tags column
+    if (currentFilterHeader.id === 'tags' && openPopovers['tags']) {
+      const allTags = apiPopoverData.flatMap(item =>
+        Array.isArray(item.tags) ? item.tags.filter(Boolean) : []
+      )
+      const uniqueTags = [...new Set(allTags)]
+      setUniqueTagsList(uniqueTags)
+    }
+  }, [apiPopoverData, currentFilterHeader.id, openPopovers])
 
   if (loading) {
     return (
@@ -700,6 +729,7 @@ export const Tbody = <T extends BaseRecord>({
                                   const columnId = header.column.id
                                   const searchTerm =
                                     searchTerms[columnId]?.toLowerCase() || ''
+
                                   const popoverData = apiPopoverData.filter(
                                     item => {
                                       // Only include items where the value exists and is not empty
@@ -786,20 +816,7 @@ export const Tbody = <T extends BaseRecord>({
                                               columnId === 'tags'
                                                 ? selectedTags.length > 0 &&
                                                   selectedTags.length ===
-                                                    [
-                                                      ...new Set(
-                                                        popoverData.flatMap(
-                                                          item =>
-                                                            Array.isArray(
-                                                              item.tags
-                                                            )
-                                                              ? item.tags.filter(
-                                                                  Boolean
-                                                                )
-                                                              : []
-                                                        )
-                                                      )
-                                                    ].length
+                                                    uniqueTagsList.length
                                                 : allSelected
                                             }
                                             className={`h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white ${
@@ -812,14 +829,7 @@ export const Tbody = <T extends BaseRecord>({
                                                 ? checked =>
                                                     selectAllTags(
                                                       !!checked,
-                                                      popoverData.flatMap(
-                                                        item =>
-                                                          Array.isArray(
-                                                            item.tags
-                                                          )
-                                                            ? item.tags
-                                                            : []
-                                                      )
+                                                      uniqueTagsList
                                                     )
                                                 : handleSelectAllVisible
                                             }
@@ -837,12 +847,42 @@ export const Tbody = <T extends BaseRecord>({
                                           </span>
                                         </div>
                                       )}
-                                      {visibleOptions.map((item, index) => (
-                                        <div
-                                          key={index}
-                                          className='flex items-center space-x-2 rounded-lg px-2 py-2 transition-colors'
-                                        >
-                                          {columnId !== 'tags' && (
+                                      {columnId === 'tags' && (
+                                        <div className='flex items-center space-x-2 rounded-lg px-2 py-2 transition-colors'>
+                                          <ul>
+                                            {uniqueTagsList.map(
+                                              (tag, index) => (
+                                                <span
+                                                  className='flex items-center gap-2'
+                                                  key={index}
+                                                >
+                                                  <Checkbox
+                                                    id={`${tag}-${index}`}
+                                                    className='h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
+                                                    checked={selectedTags.includes(
+                                                      `${tag}-${index}`
+                                                    )}
+                                                    onCheckedChange={() =>
+                                                      handleTagToggle(
+                                                        tag,
+                                                        index
+                                                      )
+                                                    }
+                                                  />
+                                                  <li>{tag}</li>
+                                                </span>
+                                              )
+                                            )}
+                                          </ul>
+                                        </div>
+                                      )}
+
+                                      {columnId !== 'tags' &&
+                                        visibleOptions.map((item, index) => (
+                                          <div
+                                            key={index}
+                                            className='flex items-center space-x-2 rounded-lg px-2 py-2 transition-colors'
+                                          >
                                             <Checkbox
                                               className='h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
                                               checked={selectedEmails?.includes(
@@ -854,48 +894,19 @@ export const Tbody = <T extends BaseRecord>({
                                                 )
                                               }
                                             />
-                                          )}
 
-                                          {columnId === 'tags' && (
-                                            <ul className='overflow-y-scroll max-h-40 space-y-1'>
-                                              {[...new Set(item.tags)]
-                                                .filter(
-                                                  tag => typeof tag === 'string'
-                                                )
-                                                .map((tag, index) => (
-                                                  <span
-                                                    className='flex items-center gap-2'
-                                                    key={index}
-                                                  >
-                                                    <Checkbox
-                                                      id={`${tag}-${index}`}
-                                                      className='h-5 w-5 rounded-md border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
-                                                      checked={selectedTags.includes(
-                                                        `${tag as string}-${index}`
-                                                      )}
-                                                      onCheckedChange={() =>
-                                                        handleTagToggle(
-                                                          tag as string,
-                                                          index
-                                                        )
-                                                      }
-                                                    />
-                                                    <li>{tag}</li>
-                                                  </span>
-                                                ))}
-                                            </ul>
-                                          )}
-                                          <span
-                                            className='max-w-[200px] truncate text-sm text-[#212121]'
-                                            title={item[columnId] || '-'}
-                                          >
-                                            {columnId !== 'tags' &&
-                                              (item[columnId]?.length > 25
-                                                ? `${item[columnId]?.substring(0, 25)}...`
-                                                : item[columnId] || '-')}
-                                          </span>
-                                        </div>
-                                      ))}
+                                            <span
+                                              className='max-w-[200px] truncate text-sm text-[#212121]'
+                                              title={item[columnId] || '-'}
+                                            >
+                                              {columnId !== 'tags' &&
+                                                (item[columnId]?.length > 25
+                                                  ? `${item[columnId]?.substring(0, 25)}...`
+                                                  : item[columnId] || '-')}
+                                            </span>
+                                          </div>
+                                        ))}
+
                                       {popoverPagination.currentPage <
                                         popoverPagination.totalPages && (
                                         <div className='mt-2 flex justify-start'>

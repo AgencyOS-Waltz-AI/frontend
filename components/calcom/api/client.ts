@@ -1,7 +1,11 @@
-import { ICreateBookingData, IEventType } from '../types/event'
+import {
+  IConferencingAuthUrlResponse,
+  ICreateBookingData,
+  IEventType
+} from '../types/event'
 import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
-import { ITimezone } from '../types/event'
+import { ITimezone, IConferencingResponse } from '../types/event'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 import { ISlotsResponse } from '../types/slots'
 
@@ -172,7 +176,9 @@ export const calcomApi = {
     }
   },
 
-  createBooking: async (bookingData: ICreateBookingData ): Promise<IApiResponse<unknown>> => {
+  createBooking: async (
+    bookingData: ICreateBookingData
+  ): Promise<IApiResponse<unknown>> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post('/calcom/bookings', bookingData, {
@@ -222,6 +228,45 @@ export const calcomApi = {
     } catch (error: unknown) {
       console.error('Error getting timezones:', error)
       throw new Error('Failed to fetch timezones')
+    }
+  },
+
+  getConferencing: async (): Promise<IApiResponse<IConferencingResponse>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.get('calcom/integrations/conferencing', {
+        headers: calcomHeaders
+      })
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error getting conferencing:', error)
+      throw new Error('Failed to fetch conferencing')
+    }
+  },
+
+  connectConferencingApp: async (
+    app: string,
+    returnTo: string,
+    onErrorReturnTo: string
+  ): Promise<IApiResponse<IConferencingAuthUrlResponse>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.get(
+        `calcom/integrations/conferencing/${app}/oauth/auth-url?returnTo=${returnTo}&onErrorReturnTo=${onErrorReturnTo}`,
+        {
+          headers: calcomHeaders
+        }
+      )
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error getting conferencing auth url:', error)
+      throw new Error('Failed to fetch conferencing auth url')
     }
   }
 }

@@ -104,7 +104,12 @@ const makeApiRequest = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
-    showToast(error?.response?.data?.detail?.message ? error?.response?.data?.detail?.message : error?.response?.data?.detail || error.message, false)
+    showToast(
+      error?.response?.data?.detail?.message
+        ? error?.response?.data?.detail?.message
+        : error?.response?.data?.detail || error.message,
+      false
+    )
     return null
   }
 }
@@ -436,6 +441,7 @@ export const createLeadForm = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any | null> => {
   try {
+    filterCache.clear()
     return await makeApiRequest('/form/submit', formData, 'post')
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
@@ -449,6 +455,7 @@ export const createLeadFormBulk = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any | null> => {
   try {
+    filterCache.clear()
     return await makeApiRequest('/form/submit/bulk', formData, 'post', {
       'Content-Type': ''
     })
@@ -664,7 +671,7 @@ export const deleteLeads = async (leadIds: string[]): Promise<any> => {
     const payload = {
       leads: leadIds.map(id => ({ lead_id: id }))
     }
-
+    filterCache.clear()
     return await makeApiRequest('/form/lead/delete', payload, 'post')
   } catch (error) {
     console.error('Error deleting leads:', error)
@@ -996,6 +1003,7 @@ export const getDomainOperationStatus = async (
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const updateLead = async (leadId: string, data: any) => {
   try {
+    filterCache.clear()
     return await makeApiRequest(`/form/leads/${leadId}`, data, 'put')
   } catch (error) {
     console.error('Error updating lead:', error)
@@ -1213,8 +1221,8 @@ export interface UpdateCustomFieldPayload {
   created_method?: string
   isActive?: boolean
   validation: {
-    options?: string[];
-  };
+    options?: string[]
+  }
 }
 
 export const createCustomFields = async (payload: CreateCustomFieldPayload) => {
@@ -1279,9 +1287,8 @@ export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
   const cacheKey = JSON.stringify({ ...payload, agencyUserId: agencyUser })
   if (filterCache.has(cacheKey)) {
     const cachedData = filterCache.get(cacheKey)
-        return cachedData?.data
+    return cachedData?.data
   }
-
 
   try {
     const response = await makeApiRequest(
