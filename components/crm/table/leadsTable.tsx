@@ -229,7 +229,7 @@ export default function LeadsTableCore({
       cell: ({ row }: { row: Row<Lead> }) => (
         <div
           onClick={() => {
-            navigate.push(`/crm/leads/${row.original.leadsId}`)
+            navigate.push(`/crm/leads/${row.original.LeadsId}`)
             crmDispatch({
               type: 'CONTACT_PROFILE_DETAIL_SCREEN_DATA',
               payload: {
