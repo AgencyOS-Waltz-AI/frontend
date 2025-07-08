@@ -499,7 +499,7 @@ export default function PaymentCheckout() {
 
   return (
     <div className='container mx-auto h-full pt-[100px] sm:p-0 sm:pt-0'>
-      <div className='fixed left-0 top-[60px] sm:left-2 sm:top-5'>
+      <div className='fixed left-0 top-[60px] sm:left-2 sm:top-5 z-10 '>
         <Button
           onClick={handleBackClick}
           variant='back'
