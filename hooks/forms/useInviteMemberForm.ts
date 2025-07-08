@@ -9,6 +9,8 @@ import { useRouter } from 'next/navigation'
 import { useParams } from 'next/navigation'
 import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import { EmailItem } from '@/components/pages/auth/EmailListTable'
+import { useToast } from '@/hooks/use-toast'
+
 
 // Define the schema for the form
 const inviteTeamSchema = z.object({
@@ -45,6 +47,7 @@ export const useInviteTeamForm = () => {
   const [successMessage, setSuccessMessage] = useState<string>('')
   const router = useRouter()
   const params = useParams()
+  const { toast } = useToast()
   const agencyId = params.agencyId as string
 
   const {
@@ -215,11 +218,24 @@ export const useInviteTeamForm = () => {
           type: 'manual',
           message: `${failedCount} invitation(s) failed to send`
         })
+
+        toast({
+          title: 'Error',
+          description: result.failedInvites[0].error, 
+          variant: 'destructive',    
+        })
+
       } else {
         // Generic failure message
         setError('root', {
           type: 'manual',
           message: result?.error || 'Failed to send invitations'
+        })
+        
+        toast({
+          title: 'Error',
+          description: result?.error || 'Failed to send invitations', 
+          variant: 'destructive',    
         })
       }
     } catch (error) {
