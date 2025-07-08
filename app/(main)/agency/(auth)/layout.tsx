@@ -87,7 +87,7 @@ export default function AuthLayout({
         
         <div
           className={`hide-scrollbar flex h-screen flex-1 items-start justify-center overflow-x-auto ${
-            isPaymentCheckout ? '' : 'pb-[60px] pt-[120px]'
+            isPaymentCheckout ? '' : 'pb-[60px] pt-[50px] '
           }`}
         >
           {children}

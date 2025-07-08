@@ -27,6 +27,7 @@ import { blockTypes } from '../../actions/types'
 import { PageFrame } from '@/app/builderV2/_components/types/grapes'
 import { useToast } from '@/hooks/use-toast'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import { uploadImageToSupabase } from './imageUpload'
 
 interface Page {
   id: string
@@ -243,6 +244,45 @@ export async function initializeEditor(
           clickable: true
         }
       }
+    },
+    assetManager: {
+      uploadFile: async (e: DragEvent | InputEvent) => {
+        const files =
+          (e as DragEvent).dataTransfer?.files ||
+          ((e.target as HTMLInputElement)?.files as FileList)
+        const optimizedImages = []
+  
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i]
+  
+          if (!file.type.startsWith('image/')) {
+            continue
+          }
+  
+          try {
+            const imageUrl = await uploadImageToSupabase(file)
+            
+            if (imageUrl) {
+              optimizedImages.push({
+                src: imageUrl,
+                name: file.name,
+                type: 'image',
+                height: 0,
+                width: 0
+              })
+            }
+          } catch (error) {
+            console.error('Error uploading image:', error)
+          }
+        }
+  
+        editor.AssetManager.add(optimizedImages)
+      },
+      embedAsBase64: false,
+      dropzone: true,
+      dropzoneContent: 'Drop images here or click to upload',
+      upload: 'SKIP_UPLOAD',
+      autoAdd: false
     },
     storageManager: {
       id: `gjs-default`,

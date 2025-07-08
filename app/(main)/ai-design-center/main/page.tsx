@@ -20,20 +20,18 @@ export default function AIDesignCenter() {
   const { preGeneratedImages, isPreGeneratedLoading, fetchPreGeneratedImages } =
     useImageAssets({ shouldFetchFolders: false, disableOldFolderLogic: true })
 
-  const fetchByCategory = useCallback(
-    async (category: string) => {
+
+  const fetchByCategory = async (category: string) => {
       try {
         await fetchPreGeneratedImages(category)
       } catch (err) {
         console.error('Error fetching pre-generated images:', err)
       }
-    },
-    [fetchPreGeneratedImages]
-  )
+  }
 
   useEffect(() => {
     fetchByCategory(selectedCategory.value)
-  }, [fetchByCategory, selectedCategory])
+  }, [selectedCategory])
 
   const handleCategorySelect = (categoryValue: string) => {
     const selected =

@@ -371,3 +371,25 @@ export interface IAddGuestsModalProps {
   onSubmit: (emails: string[]) => Promise<boolean>
   currentEmails?: string[]
 }
+
+export interface IFormFieldProps {
+  field?: IBookingField
+  formData: IFormData
+  errors: { [key: string]: string }
+  booking: IBooking
+  disableAllFields: boolean
+  rescheduleBooking?: IApiBookingResponse | null
+  onInputChange: (fieldName: string, value: string | string[]) => void
+  onGuestChange: (idx: number, value: string) => void
+  onAddGuest: () => void
+  onRemoveGuest: (idx: number) => void
+}
+
+export interface IBookingFormDetailsProps {
+  booking: IBooking
+  rescheduleBooking?: IApiBookingResponse | null
+  duration: number
+  dateTimeStr: string
+  userName: string
+  timezoneToShow: React.ReactNode
+}

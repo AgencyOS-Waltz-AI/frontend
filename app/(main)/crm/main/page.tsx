@@ -17,8 +17,6 @@ import {
   createLeadForm,
   createLeadFormBulk,
   getFormLeadsStats,
-  getUniFiedFilters,
-  updateLead
 } from '@/lib/crm-services'
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
@@ -34,8 +32,6 @@ import Loader from '@/components/shared/Loader/Loader'
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
-  const [isLoading,setIsLoading] = useState(true)
-  const [leads,setLeads] = useState([])
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   
   // Use useLayoutEffect to set page type before useEffect hooks run
@@ -50,7 +46,7 @@ export default function CRMPage() {
   }, [])
 
 
-  const {  agencyUserId:userId,fetchLeads } = useLeads()
+  const { isLoading,leads, agencyUserId:userId,fetchLeads } = useLeads()
   console.log('CRM Page Render - Leads:', leads) // Debug log
   const [hasDomain, setHasDomain] = useState(false)
   const router = useRouter()
@@ -270,29 +266,9 @@ export default function CRMPage() {
     }
   }
 
-  const getAllLeads = useCallback(
-    async () => {
-      setIsLoading(true)
-      try {
-        const response = await getUniFiedFilters({
-          filters:[]
-        })
-        if (response) {
-          setLeads(response.leads || [])
-          setIsLoading(false)
-        } else {
-          setLeads([])
-          setIsLoading(false)
-        }
-      } finally{
-        setIsLoading(false)
-      }
-    },
-    []
-  )
 
   useEffect(() => {
-    getAllLeads()
+    fetchLeads()
   }, [])  
 
 
@@ -414,6 +390,7 @@ export default function CRMPage() {
       </div>
     )
   }
+
 
 
   return (

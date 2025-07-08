@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu.tsx'
-import { ChevronDown, Pencil } from 'lucide-react' 
+import { ChevronDown, Pencil } from 'lucide-react'
 // import EmailCard from './cards/email-card'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from './modals/ModalCreateEmailCampaign'
@@ -36,23 +36,26 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
   const timeframes = ['This week', 'This month']
 
   // Function to filter activities based on timeframe
-  const filterActivitiesByTimeframe = (activities: any[], timeframe: string) => {
+  const filterActivitiesByTimeframe = (
+    activities: any[],
+    timeframe: string
+  ) => {
     const now = new Date()
     const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()))
     startOfWeek.setHours(0, 0, 0, 0)
-    
+
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
     startOfMonth.setHours(0, 0, 0, 0)
 
     const filtered = activities.filter((activity: any) => {
       const activityDate = new Date(activity.createdAt)
-      
+
       if (timeframe === 'This week') {
         return activityDate >= startOfWeek
       } else if (timeframe === 'This month') {
         return activityDate >= startOfMonth
       }
-      
+
       return true // Show all if no specific timeframe
     })
 
@@ -69,34 +72,37 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const activities: any[] = []
-    
+
     // Add lead creation activity
-    if (leadData?.createdAt) {
-      activities.push({
-        type: 'lead_created',
-        subject: 'Lead Created',
-        description: `Lead was created via ${leadData.formName || 'form submission'}`,
-        createdAt: leadData.createdAt
-      })
-    }
-    
+    // if (leadData?.createdAt) {
+    //   activities.push({
+    //     type: 'lead_created',
+    //     subject: 'Lead Created',
+    //     description: `Lead was created via ${leadData.formName || 'form submission'}`,
+    //     createdAt: leadData.createdAt
+    //   })
+    // }
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    leadData?.tagAndLeads?.forEach((tag: any) => {
-      // Add tag assignment activity
-      if (tag.emailCampaignTag) {
-        activities.push({
-          type: 'tag_assigned',
-          subject: `Tag "${tag.emailCampaignTag.name}" Assigned`,
-          description: `Contact was tagged with "${tag.emailCampaignTag.name}"`,
-          createdAt: tag.createdAt || tag.emailCampaignTag.createdAt
-        })
-      }
-    })
+    // leadData?.tagAndLeads?.forEach((tag: any) => {
+    //   // Add tag assignment activity
+    //   if (tag.emailCampaignTag) {
+    //     activities.push({
+    //       type: 'tag_assigned',
+    //       subject: `Tag "${tag.emailCampaignTag.name}" Assigned`,
+    //       description: `Contact was tagged with "${tag.emailCampaignTag.name}"`,
+    //       createdAt: tag.createdAt || tag.emailCampaignTag.createdAt
+    //     })
+    //   }
+    // })
 
     // Add detailed email delivery events only
-    if (leadData?.email_activity_timeline && leadData.email_activity_timeline.length > 0) {
+    if (
+      leadData?.email_activity_timeline &&
+      leadData.email_activity_timeline.length > 0
+    ) {
       leadData.email_activity_timeline.forEach((emailEvent: any) => {
-        // Only track delivered emails
+        // Track delivered emails
         if (emailEvent.event_type === 'delivered') {
           activities.push({
             type: 'email_delivered',
@@ -107,18 +113,48 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
             emailSubject: emailEvent.subject
           })
         }
+
+        // Track opened emails
+        if (emailEvent.event_type === 'open') {
+          activities.push({
+            type: 'email_open',
+            subject: emailEvent.subject,
+            description: `Email "${emailEvent.subject || 'Unknown Subject'}" was delivered`,
+            createdAt: emailEvent.timestamp,
+            campaignName: emailEvent.campaign_name,
+            emailSubject: emailEvent.subject
+          })
+        }
+
+        // Track bounced emails
+        if (emailEvent.event_type === 'bounce') {
+          activities.push({
+            type: 'email_bounce',
+            subject: emailEvent.subject,
+            description: `Email "${emailEvent.subject || 'Unknown Subject'}" was delivered`,
+            createdAt: emailEvent.timestamp,
+            campaignName: emailEvent.campaign_name,
+            emailSubject: emailEvent.subject
+          })
+        }
       })
     }
-    
+
     // Sort activities by date (most recent first)
-    activities.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    
+    activities.sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    )
+
     setAllActivities(activities)
   }, [leadData])
 
   // Filter activities when timeframe changes
   useEffect(() => {
-    const filteredActivities = filterActivitiesByTimeframe(allActivities, selectedTimeframe)
+    const filteredActivities = filterActivitiesByTimeframe(
+      allActivities,
+      selectedTimeframe
+    )
     setEmailCompaigns(filteredActivities)
   }, [allActivities, selectedTimeframe])
 
@@ -217,6 +253,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
               emailCompaigns?.map((item: any, index: number) => (
                 <EmailCard
                   key={index}
+                  type={item?.type}
                   email={item?.subject || item?.description}
                   date={item?.createdAt}
                 />

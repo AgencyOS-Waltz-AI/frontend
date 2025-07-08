@@ -22,6 +22,8 @@ import ModalDelete from '@/components/crm/modals/ModalDelete'
 import ModalRename from '@/components/crm/modals/ModalRename'
 import { TemplateBuildType } from '@/context/crm-context/types'
 import { NoAITemplate } from '@/components/crm/NoAITemplate'
+import { useIsMobile } from '@/hooks/use-mobile'
+import BackDrop from '@/components/ui/BackDrop'
 
 interface UpdateTemplatePayload {
   agencyUserId: string
@@ -47,6 +49,7 @@ interface Template {
 
 export default function TemplatesOverview() {
   const { crmState, crmDispatch } = useCRM()
+  const isMobile = useIsMobile()
 
   const [id, setId] = useState<string>('')
   const [selectedTemplate, setSelectedTemplate] =
@@ -101,11 +104,11 @@ export default function TemplatesOverview() {
       name: 'With Walter AI'
     },
     {
-      value: "all",
+      value: 'all',
       name: 'All'
     }
   ]
- 
+
   const handleNavigateFromAI = () => {
     crmDispatch({
       type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
@@ -116,6 +119,16 @@ export default function TemplatesOverview() {
       payload: TemplateBuildType.AI_COPILOT
     })
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
+  }
+
+  if (isMobile) {
+    return (
+      <BackDrop
+        description='Email template builder is not supported on mobile devices. Please use a desktop or tablet device.'
+        buttonText='Go To CRM'
+        linkRoute='/crm/email-campaigns'
+      />
+    )
   }
 
   return (
@@ -164,7 +177,7 @@ export default function TemplatesOverview() {
           </Link>{' '}
           | <span className='text-[#FE6434]'>Templates</span>
         </div>
-        <div className='flex flex-col md:flex-row md:items-center md:justify-between border-b border-ui-semiGray pb-8 gap-4'>
+        <div className='flex flex-col gap-4 border-b border-ui-semiGray pb-8 md:flex-row md:items-center md:justify-between'>
           <div className='flex items-center space-x-2'>
             <div className='text-2xl font-semibold'>Templates</div>
             <div className='mt-0.5 rounded-md bg-[#E5F1FF] px-3 py-0.5 text-sm text-[#002E66] lg:rounded-xl lg:text-sm'>
@@ -191,7 +204,7 @@ export default function TemplatesOverview() {
                   id='search-input'
                   placeholder='Search by template'
                   value={searchString}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>{
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                     setSearchString?.(e.target.value)
                   }}
                   className='h-10 rounded-3xl border-[#D3D6DA] pl-10 placeholder-[#646363] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
@@ -206,7 +219,7 @@ export default function TemplatesOverview() {
                   setCurrentPage(1)
                 }}
               >
-                <SelectTrigger className='w-[240px] border-[#D3D6DA] focus:ring-0 focus:ring-offset-0 focus:outline-none focus:border-[#D3D6DA]'>
+                <SelectTrigger className='w-[240px] border-[#D3D6DA] focus:border-[#D3D6DA] focus:outline-none focus:ring-0 focus:ring-offset-0'>
                   <SelectValue placeholder='Select template type' />
                 </SelectTrigger>
                 <SelectContent>
@@ -225,44 +238,50 @@ export default function TemplatesOverview() {
               </div>
             )}
 
-            { !isTemplatesLoaded && templates.length === 0 && templateType === TemplateBuildType.AI_COPILOT &&
-              <NoAITemplate onAdd={handleNavigateFromAI}/>
-            }
+            {!isTemplatesLoaded &&
+              templates.length === 0 &&
+              templateType === TemplateBuildType.AI_COPILOT && (
+                <NoAITemplate onAdd={handleNavigateFromAI} />
+              )}
 
             <div className='mt-5 grid gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5'>
-              {!(isTemplatesLoaded && templates.length === 0) && templateType !== TemplateBuildType.AI_COPILOT && (
-                <div
-                  onClick={() => {
-                    crmDispatch({
-                      type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
-                      payload: false
-                    })
-                    crmDispatch({
-                      type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
-                      payload: true
-                    })
-                    crmDispatch({
-                      type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
-                      payload: TemplateBuildType.SCRATCH
-                    })
-                    localStorage.removeItem("fromTempalatePage")
-                  }}
-                  className='flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-lg border border-[#EDEDED] text-center'
-                >
-                  <Image
-                    src='/images/add-circle.svg'
-                    alt='Waltz AI'
-                    className='h-9 w-9'
-                    width={9}
-                    height={9}
-                    style={{ filter: "invert(45%) sepia(99%) saturate(1639%) hue-rotate(346deg) brightness(101%) contrast(101%)" }}
-                  />
+              {!(isTemplatesLoaded && templates.length === 0) &&
+                templateType !== TemplateBuildType.AI_COPILOT && (
+                  <div
+                    onClick={() => {
+                      crmDispatch({
+                        type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
+                        payload: false
+                      })
+                      crmDispatch({
+                        type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+                        payload: true
+                      })
+                      crmDispatch({
+                        type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
+                        payload: TemplateBuildType.SCRATCH
+                      })
+                      localStorage.removeItem('fromTempalatePage')
+                    }}
+                    className='flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-lg border border-[#EDEDED] text-center'
+                  >
+                    <Image
+                      src='/images/add-circle.svg'
+                      alt='Waltz AI'
+                      className='h-9 w-9'
+                      width={9}
+                      height={9}
+                      style={{
+                        filter:
+                          'invert(45%) sepia(99%) saturate(1639%) hue-rotate(346deg) brightness(101%) contrast(101%)'
+                      }}
+                    />
 
-                  <div className='text-sm font-semibold text-[#646363] md:text-base xl:text-lg'>
-                    Start From Scratch
+                    <div className='text-sm font-semibold text-[#646363] md:text-base xl:text-lg'>
+                      Start From Scratch
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {templates?.map((item, index) => (
                 <TemplateCard

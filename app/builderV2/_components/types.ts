@@ -24,6 +24,7 @@ export interface EditorProps {
 export interface CustomFieldOption {
   value: string
   label: string
+  type?: string
 }
 
 export interface PageData {
