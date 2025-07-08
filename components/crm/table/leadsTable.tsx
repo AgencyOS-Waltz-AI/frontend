@@ -26,13 +26,13 @@ interface LeadsTableCoreProps {
   setSortOrder: (order: any) => void
   className?: string
   tableClassName?: string
-  initialSelectedEmails?: string[]
+  selectedEmails?: string[]
   onRowClick?: (lead: Lead) => void
   pageMetaData ?: LeadsMetaData,
   handlePageChange?: (page: number) => void
   handlePageSizeChange?: (pageSize: number) => void
   handlePageSorting?: (sort: SortingState) => void
-  onSelectionChange?: (selectedEmails: string[]) => void
+  onSelectionChange?: (selectedEmails: string[],action:string) => void
   hidePagination?: boolean,
   totalResults?: number
 }
@@ -54,14 +54,13 @@ export default function LeadsTableCore({
   handlePageSorting,
   pageMetaData,
   hidePagination = false,
-  initialSelectedEmails = [],
+  selectedEmails,
   totalResults
 }: LeadsTableCoreProps) {
   const { crmState, crmDispatch } = useCRM()
   const navigate = useRouter()
 
   const {
-    selectedEmails,
     hiddenColumns,
     searchTerm,
     isPopoverOpen,
@@ -80,46 +79,6 @@ export default function LeadsTableCore({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [visibleCount, setVisibleCount] = useState<any>(5)
 
-  useEffect(() => {
-    // First check if there are initialized values from localStorage
-    try {
-      const savedEmails = localStorage.getItem('selectedEmails');
-      if (savedEmails && !initialized) {
-        const parsedEmails = JSON.parse(savedEmails);
-        if (Array.isArray(parsedEmails) && parsedEmails.length > 0) {
-          // Combine with initialSelectedEmails without duplicates
-          const combinedEmails = [...new Set([...initialSelectedEmails, ...parsedEmails])];
-          
-          // Mark as initialized to prevent duplicate initialization
-          setInitialized(true);
-          
-          // For each email in combined list, toggle it if not already selected
-          combinedEmails.forEach(email => {
-            if (!selectedEmails.includes(email)) {
-              handleEmailToggle(email);
-            }
-          });
-        }
-      }
-      // Then handle any initialSelectedEmails that weren't loaded from localStorage
-      else if (!initialized && initialSelectedEmails.length > 0) {
-        initialSelectedEmails.forEach(email => {
-          if (!selectedEmails.includes(email)) {
-            handleEmailToggle(email);
-          }
-        });
-        setInitialized(true);
-      }
-    } catch (error) {
-      console.error('Error loading selected emails from localStorage:', error);
-    }
-  }, [initialSelectedEmails, initialized, selectedEmails, handleEmailToggle]);
-
-  useEffect(() => {
-    if (onSelectionChange) {
-      onSelectionChange(selectedEmails)
-    }
-  }, [selectedEmails, onSelectionChange])
 
   const columns = [
     {
@@ -131,14 +90,23 @@ export default function LeadsTableCore({
             filteredEmails.length > 0 &&
             filteredEmails?.every(email => selectedEmails?.includes(email))
           }
-          onCheckedChange={handleSelectAll}
+          onCheckedChange={
+            (checked: boolean) => {
+              const allEmails = filteredUsers.map(user => user.userEmail)
+              handleSelectAll()
+              onSelectionChange?.(allEmails, checked?'add':"remove")
+          }}
         />
       ),
       cell: ({ row }: { row: Row<Lead> }) => (
         <Checkbox
           className='border-gray-300 data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={selectedEmails?.includes(row.original.userEmail)}
-          onCheckedChange={() => handleEmailToggle(row.original.userEmail)}
+          onCheckedChange={(e) => 
+          {
+            handleEmailToggle(row.original.userEmail)
+            onSelectionChange?.([row.original.userEmail], e?'add':"remove")
+          }}
         />
       ),
       enableSorting: false,
