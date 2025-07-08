@@ -17,6 +17,8 @@ import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { useToast } from '@/hooks/use-toast'
 import { MainLoader } from '@/components/ui/loading_'
 import { exportEmailHtml } from '@/utils/utils'
+import { useIsMobile } from '@/hooks/use-mobile'
+import BackDrop from '@/components/ui/BackDrop'
 
 const GrapesEditor = dynamic(
   () => import('../../builderV2/_components/editor'),
@@ -46,6 +48,7 @@ export default function BuilderPage({ params }: Props) {
   const { crmState } = useCRM()
   const { toast } = useToast()
   const router = useRouter()
+  const isMobile = useIsMobile()
 
   const searchParams = useSearchParams()
   const campaign = searchParams.get('campaign')
@@ -289,6 +292,16 @@ export default function BuilderPage({ params }: Props) {
       <div className='fixed inset-0 z-[9999] flex h-screen w-full items-center justify-center bg-white'>
         <MainLoader />
       </div>
+    )
+  }
+
+  if (isMobile) {
+    return (
+      <BackDrop
+        description='Email template builder is not supported on mobile devices. Please use a desktop or tablet device.'
+        buttonText='Go To CRM'
+        linkRoute='/crm/email-campaigns'
+      />
     )
   }
 

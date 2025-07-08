@@ -19,12 +19,14 @@ import {
   PopoverTrigger
 } from '@/components/ui/popover'
 import { getCreditsLogs } from '@/lib/credits-service'
+import { useDebouncelog } from '@/hooks/useDebouncelog'
 
 const CreditDetailsTable = () => {
   const [search, setSearch] = React.useState('')
   const [date, setDate] = React.useState<Date>()
   const [loading, setLoading] = useState(false)
   const [selectedOperation, setSelectedOperation] = useState<string>(''); // Add this new state
+  const debouncedSearch = useDebouncelog(search, 1000); // Add this new state
   const [filters, setFilters] = useState<FiltersType>({
     page: 1,
     limit: 10,
@@ -151,7 +153,6 @@ const CreditDetailsTable = () => {
   };
 
   const handleOperationChange = (operation: string) => {
-
     if (operation === "none") {
       setSelectedOperation('');  // clear selection
       setFilters(prev => ({ ...prev, feature: '' }));
@@ -236,15 +237,26 @@ const CreditDetailsTable = () => {
       },
     }
   ]
-  
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value)
-    setFilters(prev => ({
-      ...prev,
-      user_name: e.target.value
-    }))
-  }
+  useEffect(() => {
+  setFilters(prev => ({
+    ...prev,
+    user_name: debouncedSearch
+  }))
+}, [debouncedSearch])
+  
+// handleChange should only update search state
+const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  setSearch(e.target.value)
+  // Remove filter update from here
+}
+  // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   setSearch(e.target.value)
+  //   setFilters(prev => ({
+  //     ...prev,
+  //     user_name: e.target.value
+  //   }))
+  // }
 
 
   useEffect(() => {

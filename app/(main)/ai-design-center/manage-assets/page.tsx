@@ -118,9 +118,24 @@ const AiDesignCenterPage = () => {
   const isImageEditingLimitReached =
     imageEditingQuota && imageEditingQuota.remaining <= 0
 
-  const filteredFolders = assetFolders?.filter(folder =>
-    folder?.assetName?.toLowerCase().includes(debouncedSearch.toLowerCase())
-  )
+  const filteredFolders = assetFolders
+    ?.filter(folder =>
+      folder?.assetName?.toLowerCase().includes(debouncedSearch.toLowerCase())
+    )
+    ?.sort((a, b) => {
+      const search = debouncedSearch.toLowerCase()
+      const nameA = a.assetName?.toLowerCase() || ''
+      const nameB = b.assetName?.toLowerCase() || ''
+  
+      const score = (name: string) => {
+        if (name === search) return 0      // exact match
+        if (name.startsWith(search)) return 1
+        return 2                          // includes match
+      }
+  
+      return score(nameA) - score(nameB)
+    })
+  
 
   // const filteredAssetFiles = assetFiles?.filter(asset =>
   //   asset?.fileName?.toLowerCase().includes(search.toLowerCase())
@@ -141,7 +156,7 @@ const AiDesignCenterPage = () => {
     if(filteredFolders.length > 0){
       setSelectedAssetId(filteredFolders[0].assetId)
     }
-  }, [filteredFolders])
+  }, [filteredFolders.length])
 
   useEffect(() => {
     const getUser = () => {
@@ -593,7 +608,7 @@ const AiDesignCenterPage = () => {
         <p className='mb-[16px] text-[18px] font-semibold'>
           Assets{' '}
           <span className='text-[#5C6167]'>
-            ({Array.isArray(filteredFolders) && filteredFolders.length > 0 ? filteredFolders[0].totalFiles : 0}
+            ({Array.isArray(filteredFolders) && filteredFolders.length > 0 ? filteredFolders.find((f) => f.assetId === selectedAssetId)?.totalFiles ?? 0 : 0}
             )
           </span>
         </p>

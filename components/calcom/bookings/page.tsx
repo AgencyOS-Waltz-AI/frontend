@@ -43,6 +43,7 @@ import AddGuestsModal from './AddGuestsModal'
 import EditLocationModal from './EditLocationModal'
 import RequestRescheduleModal from './RequestRescheduleModal'
 import { FILTERS, NoBookings, TAB_STATUS_MAP, TABS } from './constant'
+import ZoomVideoIcon from '@/components/icons/ZoomVideoIcon'
 
 // Add this function to transform the booking data
 const transformBookingData = (booking: IAllBooking) => {
@@ -107,8 +108,8 @@ const transformBookingData = (booking: IAllBooking) => {
       {
         type: apiBooking.location?.includes('Google Meet')
           ? 'Google Meet'
-          : apiBooking.location?.includes('Zoom')
-            ? 'Zoom'
+          : apiBooking.location?.includes('zoom.us')
+            ? 'Join Zoom Video'
             : 'In Person',
         url: apiBooking.meetingUrl || apiBooking.location || ''
       }
@@ -526,34 +527,50 @@ export default function CalBookingsPage() {
                         Intl.DateTimeFormat().resolvedOptions().timeZone
                       )}
                     </div>
-                    <div className='mt-6 min-h-[24px]'>
-                      {b.rescheduledFromUid && activeTab === 'Upcoming' && (
-                        <TooltipProvider>
-                          <Tooltip delayDuration={0}>
-                            <TooltipTrigger asChild>
-                              <span
-                                className='absolute right-3 top-3 z-10 mb-0 inline-block cursor-pointer rounded bg-[#fff4e5] px-2 py-1 text-xs font-semibold text-[#732e15] lg:static lg:right-auto lg:top-auto lg:mb-2'
-                                style={{
-                                  boxShadow: '0 1px 4px rgba(0,0,0,0.04)'
-                                }}
-                              >
-                                Rescheduled
-                              </span>
-                            </TooltipTrigger>
-                            {b.rescheduledByEmail && (
-                              <TooltipContent
-                                side='top'
-                                align='center'
-                                sideOffset={5}
-                                className='z-50 max-w-xs overflow-hidden break-words rounded-md bg-[#1C1C1C] px-3 py-1.5 text-sm text-white shadow-md'
-                              >
-                                Rescheduled by {b.rescheduledByEmail}
-                                <TooltipArrow className='fill-[#1C1C1C]' />
-                              </TooltipContent>
-                            )}
-                          </Tooltip>
-                        </TooltipProvider>
+                    <div className='min-h-[24px]'>
+                      {b.links[0]?.type === 'Join Zoom Video' && (
+                        <a
+                          href={b.links[0].url}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='mb-1 flex items-center gap-1 font-normal text-[#2563EB] hover:underline'
+                        >
+                          <ZoomVideoIcon
+                            className='mr-1 h-4 w-4 rounded-full'
+                            style={{ display: 'inline' }}
+                          />
+                          <span className='text-sm'>{b.links[0].type}</span>
+                        </a>
                       )}
+                      <div className='mt-6'>
+                        {b.rescheduledFromUid && activeTab === 'Upcoming' && (
+                          <TooltipProvider>
+                            <Tooltip delayDuration={0}>
+                              <TooltipTrigger asChild>
+                                <span
+                                  className='absolute right-3 top-3 z-10 mb-0 inline-block cursor-pointer rounded bg-[#fff4e5] px-2 py-1 text-xs font-semibold text-[#732e15] lg:static lg:right-auto lg:top-auto lg:mb-2'
+                                  style={{
+                                    boxShadow: '0 1px 4px rgba(0,0,0,0.04)'
+                                  }}
+                                >
+                                  Rescheduled
+                                </span>
+                              </TooltipTrigger>
+                              {b.rescheduledByEmail && (
+                                <TooltipContent
+                                  side='top'
+                                  align='center'
+                                  sideOffset={5}
+                                  className='z-50 max-w-xs overflow-hidden break-words rounded-md bg-[#1C1C1C] px-3 py-1.5 text-sm text-white shadow-md'
+                                >
+                                  Rescheduled by {b.rescheduledByEmail}
+                                  <TooltipArrow className='fill-[#1C1C1C]' />
+                                </TooltipContent>
+                              )}
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
+                      </div>
                     </div>
                   </div>
 

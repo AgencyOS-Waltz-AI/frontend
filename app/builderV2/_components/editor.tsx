@@ -39,6 +39,11 @@ interface ExtendedEditor extends Editor {
   selectedDropdownPage?: string
 }
 
+interface Trait {
+  get(property: string): string;
+  set(property: string, value: string): void;
+}
+
 interface RequestBody {
   typeOf: string
   userEmail: string
@@ -96,53 +101,264 @@ export default function GrapesEditor({
 
   useEffect(() => {
     const loadCustomFields = async () => {
-      const fields = await fetchCustomFields()
-      setCustomFields(fields)
+      try {
+        const fields = await fetchCustomFields()
+  
+        if (Array.isArray(fields) && fields.length > 0) {
+          // Set custom fields directly
+          setCustomFields(fields)
+        }
+      } catch (error) {
+        console.error('Error fetching custom fields:', error)
+        // Set empty array in case of error
+        setCustomFields([])
+      }
     }
-
     loadCustomFields()
   }, [])
 
+  // Replace the duplicate useEffect blocks with this consolidated version
+useEffect(() => {
+  if (editorRef.current && customFields.length > 0) {
+    const domc = editorRef.current.DomComponents;
+    const editor = editorRef.current;
+  
+    // Map customFields to GrapesJS select format
+    const selectOptions = customFields.map(opt => ({
+      value: opt.value,
+      name: opt.label
+    }));
+  
+    registerFieldComponents(editorRef.current, customFields);
+  
+    // Improved function to set default value based on type
+    const setDefaultValueBasedOnType = (component: Component) => {
+      const componentType = component.get('type');
+      
+      // Special handling for textarea
+      if (componentType === 'textarea') {
+        const nameTrait = component.get('traits')?.filter(trait => 
+          trait.get('name') === 'name' || trait.get('name') === 'name_label'
+        )[0];
+        
+        if (nameTrait) {
+          nameTrait.set('value', 'message');
+          component.addAttributes({ 
+            name: 'message',
+            ...(nameTrait.get('name') === 'name_label' ? { name_label: 'message' } : {})
+          });
+        }
+        return;
+      }
+      
+      // Handle input types
+      if (componentType === 'input') {
+        const type = component.get('attributes')?.type || 'text';
+        const nameTraitKey = component.get('traits')?.some(t => t.get('name') === 'name_label') 
+          ? 'name_label' 
+          : 'name';
+        
+        const nameTrait = component.get('traits')?.filter(trait => 
+          trait.get('name') === nameTraitKey
+        )[0];
+        
+        if (!nameTrait) return;
+        
+        let fieldValue = '';
+        
+        if (type === 'email') {
+          fieldValue = 'userEmail';
+        } else if (type === 'text') {
+          fieldValue = 'firstName';
+        } else if (type === 'tel') {
+          fieldValue = 'phoneNumber';
+        }
+        
+        if (fieldValue) {
+          nameTrait.set('value', fieldValue);
+          
+          // Set both name and name_label attributes if needed
+          const attrs: { name: string; name_label?: string } = { name: fieldValue };
+          if (nameTraitKey === 'name_label') {
+            attrs.name_label = fieldValue;
+          }
+          
+          component.addAttributes(attrs);
+        }
+      }
+    };
+      
+    // Add listener for component add event to set default values
+    editor.on('component:add', (component) => {
+      if (['input', 'textarea'].includes(component.get('type'))) {
+        setTimeout(() => setDefaultValueBasedOnType(component), 0);
+      }
+    });
+    
+    // Add listener for type changes
+    editor.on('trait:change', (component, traitName) => {
+      if (traitName === 'type' && component.get('type') === 'input') {
+        setTimeout(() => setDefaultValueBasedOnType(component), 0);
+      }
+    });
+  
+    // Update trait options for all form components
+    const updateTraitOptions = (type: string) => {
+      const typeDef = domc.getType(type);
+      if (!typeDef) return;
+  
+      const modelDefaults = typeDef.model.prototype.defaults;
+      const traits = modelDefaults.traits;
+  
+      if (!traits) return;
+  
+      modelDefaults.traits = traits.map((trait: { name?: string }) => {
+        // Handle both name and name_label traits
+        if (typeof trait === 'object' && (trait.name === 'name' || trait.name === 'name_label')) {
+          if (selectOptions.length > 0) {
+            return {
+              ...trait,
+              type: 'select',
+              options: selectOptions
+            };
+          }
+        }
+        return trait;
+      });
+    };
+  
+    // Update all form component types
+    ['input', 'textarea', 'select'].forEach(type => updateTraitOptions(type));
+  
+    // Process existing components in the canvas
+    editorRef.current
+      ?.getWrapper()
+      ?.components()
+      ?.forEach(component => {
+        if (['input', 'textarea', 'select'].includes(component.get('type') ?? '')) {
+          let traitsChanged = false;
+          
+          // Update both name and name_label traits if they exist
+          component.get('traits')?.forEach(trait => {
+            const traitName = trait.get('name');
+            if (traitName === 'name' || traitName === 'name_label') {
+              if (customFields.length > 0) {
+                trait.set('type', 'select');
+                trait.set('options', selectOptions);
+              } else {
+                trait.set('type', 'text');
+                trait.set('options', undefined);
+              }
+              traitsChanged = true;
+            }
+          });
+          
+          // Force trait UI to re-render if changed
+          if (traitsChanged && component.view) {
+            component.view.render();
+          }
+          
+          // Set default values for existing components
+          setDefaultValueBasedOnType(component);
+        }
+      });
+  }
+}, [customFields, editorRef.current]);
+
+// Remove duplicate useEffect blocks
+
   useEffect(() => {
     if (editorRef.current && customFields.length > 0) {
-      const domc = editorRef.current.DomComponents
-
+      const domc = editorRef.current.DomComponents;
+      const editor = editorRef.current;
+  
       // Map customFields to GrapesJS select format
       const selectOptions = customFields.map(opt => ({
         value: opt.value,
         name: opt.label
-      }))
-
-      registerFieldComponents(editorRef.current, customFields)
-
+      }));
+  
+      registerFieldComponents(editorRef.current, customFields);
+  
+      // Function to set default value based on type
+      const setDefaultValueBasedOnType = (component: Component) => {
+        const type = component.get('attributes')?.type;
+        
+        if (type === 'email') {
+          // Find userEmail in customFields
+          const userEmailField = customFields.find(field => field.value === 'userEmail');
+          if (userEmailField) {
+            const nameTrait = component.get('traits')?.filter((trait: Trait) => trait.get('name') === 'name')[0];
+            if (nameTrait) {
+              nameTrait.set('value', 'userEmail');
+              component.addAttributes({ name: 'userEmail' });
+            }
+          }
+        } else if (type === 'text') {
+          // Check if it's the first text input (for firstName)
+          const firstNameField = customFields.find(field => field.value === 'firstName');
+          if (firstNameField) {
+            const nameTrait = component.get('traits')?.filter((trait: Trait) => trait.get('name') === 'name')[0];
+            if (nameTrait) {
+              nameTrait.set('value', 'firstName');
+              component.addAttributes({ name: 'firstName' });
+            }
+          }
+        } else if (type === 'tel') {
+          // Set default for phone fields
+          const phoneField = customFields.find(field => field.value === 'phoneNumber');
+          if (phoneField) {
+            const nameTrait = component.get('traits')?.filter((trait: Trait) => trait.get('name') === 'name')[0];
+            if (nameTrait) {
+              nameTrait.set('value', 'phoneNumber');
+              component.addAttributes({ name: 'phoneNumber' });
+            }
+          }
+        }
+      };
+  
+      // Add listener for component add event to set default values
+      editor.on('component:add', (component) => {
+        if (['input', 'textarea'].includes(component.get('type'))) {
+          setTimeout(() => setDefaultValueBasedOnType(component), 0);
+        }
+      });
+  
+      // Add listener for type changes
+      editor.on('trait:change', (component, traitName) => {
+        if (traitName === 'type' && component.get('type') === 'input') {
+          setTimeout(() => setDefaultValueBasedOnType(component), 0);
+        }
+      });
+  
       const updateTraitOptions = (type: string) => {
-        const typeDef = domc.getType(type)
-        if (!typeDef) return
-
-        const modelDefaults = typeDef.model.prototype.defaults
-        const traits = modelDefaults.traits
-
-        if (!traits) return
-
+        const typeDef = domc.getType(type);
+        if (!typeDef) return;
+  
+        const modelDefaults = typeDef.model.prototype.defaults;
+        const traits = modelDefaults.traits;
+  
+        if (!traits) return;
+  
         modelDefaults.traits = traits.map((trait: { name?: string }) => {
-          if (typeof trait === 'object' && trait.name === 'name_label') {
+          if (typeof trait === 'object' && trait.name === 'name') {
             if (selectOptions.length > 0) {
               return {
                 ...trait,
                 type: 'select',
                 options: selectOptions
-              }
+              };
             }
           }
-          return trait
-        })
-      }
-
+          return trait;
+        });
+      };
+  
       // Update the registered component types
-      updateTraitOptions('input')
-      updateTraitOptions('textarea')
-      updateTraitOptions('select')
-
+      updateTraitOptions('input');
+      updateTraitOptions('textarea');
+      updateTraitOptions('select');
+  
       // Also update components already in canvas
       editorRef.current
         ?.getWrapper()
@@ -153,27 +369,30 @@ export default function GrapesEditor({
               component.get('type') ?? ''
             )
           ) {
-            let traitsChanged = false
+            let traitsChanged = false;
             component.get('traits')?.forEach(trait => {
-              if (trait.get('name') === 'name_label') {
+              if (trait.get('name') === 'name') {
                 if (customFields.length > 0) {
-                  trait.set('type', 'select')
-                  trait.set('options', selectOptions)
+                  trait.set('type', 'select');
+                  trait.set('options', selectOptions);
                 } else {
-                  trait.set('type', 'text')
-                  trait.set('options', undefined)
+                  trait.set('type', 'text');
+                  trait.set('options', undefined);
                 }
-                traitsChanged = true
+                traitsChanged = true;
               }
-            })
+            });
             // Force trait UI to re-render if changed
             if (traitsChanged && component.view) {
-              component.view.render()
+              component.view.render();
             }
+            
+            // Set default values for existing components
+            setDefaultValueBasedOnType(component);
           }
-        })
+        });
     }
-  }, [customFields, editorRef.current])
+  }, [customFields, editorRef.current]);
 
   useEffect(() => {
     if (editorRef.current && editorInitialized) {
@@ -850,7 +1069,7 @@ export default function GrapesEditor({
         formContainer.getAttribute('Contact Form') || 'Multi Form'
       const request_body = {
         typeOf: formContainer.getAttribute('form_type') || 'Lead',
-        userEmail: jsonData.email || '',
+        userEmail: jsonData.email || jsonData.userEmail,
         formData: jsonData,
         agencyUserId: agencyUserId,
         lpSource: formContainer.getAttribute('lpSource') || 'notprovided',
