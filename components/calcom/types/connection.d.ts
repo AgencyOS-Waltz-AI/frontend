@@ -21,6 +21,8 @@ export interface IStatusState {
   connecting: boolean
   fetching: boolean
   error: string | null
+  disconnecting: boolean
+  connected: boolean
 }
 
 // Type for image status state

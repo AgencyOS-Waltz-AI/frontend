@@ -268,5 +268,15 @@ export const calcomApi = {
       console.error('Error getting conferencing auth url:', error)
       throw new Error('Failed to fetch conferencing auth url')
     }
+  },
+
+  handleDisconnect: async (app: string): Promise<void> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      await apiClient.put(`/calcom/integrations/conferencing/${app}/disconnect`)
+    } catch (error: unknown) {
+      console.error('Error disconnecting conferencing app:', error)
+      throw new Error('Failed to disconnect conferencing app')
+    }
   }
 }
