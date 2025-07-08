@@ -94,7 +94,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
               <h4 className='font-semibold text-black'>From Scratch</h4>
             </div>
           </button>
-          {/* <button
+          <button
             className='w-[200px] cursor-pointer rounded-2xl border border-[#D3D6DA] bg-white'
             onClick={handleNavigate}
           >
@@ -109,7 +109,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
             <div className='rounded-b-2xl p-3 text-center'>
               <h4 className='font-semibold text-black'>With Template</h4>
             </div>
-          </button> */}
+          </button>
           <button
             className='w-[200px] cursor-pointer rounded-2xl border border-[#D3D6DA] bg-white'
             onClick={() => {
@@ -130,11 +130,11 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
           >
             <div className='flex h-[120px] justify-center overflow-hidden rounded-t-2xl bg-[#FFF0EB]'>
               <Image
-                src='/images/AI-copilot-2-new.png'
+                src='/images/AI-copilot-2-new2.png'
                 alt='Waltz AI'
-                object-contain
-                width={160}
+                width={180}
                 height={118}
+                 className='object-fit'
               />
             </div>
             <div className='rounded-b-2xl p-3 text-center'>
