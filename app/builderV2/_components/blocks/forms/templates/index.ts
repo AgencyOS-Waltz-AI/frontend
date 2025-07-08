@@ -28,7 +28,7 @@ export function createDefaultForm() {
           attributes: {
             class: 'custom-form',
             form_name: 'Contact Form',
-            form_type: 'contact',
+            form_type: 'Lead',
             success_message: 'Thank you for your submission!'
           },
           components: [
