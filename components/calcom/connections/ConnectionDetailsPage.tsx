@@ -14,6 +14,7 @@ import {
 import { IConferencingItem } from '../types/event'
 import CONNECTIONS from './connectionsData.tsx'
 import { CONNECTION_TYPE_MAP } from './constants'
+import { Loading } from '../ui/loading.tsx'
 
 export default function ConnectionDetailsPage({ params }: IProps) {
   const { id } = params
@@ -149,6 +150,10 @@ export default function ConnectionDetailsPage({ params }: IProps) {
     )
   }
 
+  if (status.fetching) {
+    return <Loading />
+  }
+
   return (
     <div className='flex h-[calc(100vh-66px)] flex-col overflow-hidden'>
       {/* Header with back button */}
@@ -269,9 +274,7 @@ export default function ConnectionDetailsPage({ params }: IProps) {
 
             {/* Connect/Disconnect Button */}
             <div className='mb-6'>
-              {status.fetching ? (
-                <div>Loading connection status...</div>
-              ) : isConnected ? (
+              {isConnected ? (
                 <div>
                   <Button
                     variant='secondary'
