@@ -73,7 +73,6 @@ export default function CampaignsPage() {
       type: 'SET_PAGE_TYPE',
       payload: 'campaigns'
     })
-  
   }, [])
 
   const isSelected = (id: number | string) =>
@@ -226,7 +225,7 @@ export default function CampaignsPage() {
           </div>
           <Popover>
             <PopoverTrigger asChild>
-              <button className='flex cursor-pointer items-center justify-center rounded-full p-1 text-[#646363] hover:bg-gray-200'>
+              <button className='flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-full p-1 text-[#646363] hover:bg-gray-200'>
                 <Image
                   src={'/images/dots-v.svg'}
                   alt='dots'
