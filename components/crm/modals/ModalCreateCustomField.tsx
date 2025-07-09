@@ -7,6 +7,17 @@ import { createCustomFields } from '@/lib/crm-services'
 import { Loader, X } from 'lucide-react'
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { customFieldTypeOptions } from '@/utils/constants'
+import { useCRM } from '@/context/crm-context/CRMContext'
+import { useToast } from '@/hooks/use-toast'
+import { FieldType } from '@/context/crm-context/types'
+
+// Define default system fields that should be checked against
+const systemFields = ['firstName', 'lastName', 'userEmail', 'phoneNumber', "source", "tags", "createdAt"]
+
+// Function to normalize field names for comparison (remove spaces, lowercase)
+const normalizeFieldName = (name: string): string => {
+  return name.toLowerCase().replace(/\s+/g, '')
+}
 
 interface CreateCustomFieldForm {
   name: string
@@ -46,6 +57,9 @@ export default function ModalCreateCustomField({
 
   const [options, setOptions] = useState<string[]>([])
   const [optionError, setOptionError] = useState('')
+  const { crmState, crmDispatch } = useCRM()
+  const { toast } = useToast()
+
   const removeOption = (indexToRemove: number) => {
     setOptions(options.filter((_, index) => index !== indexToRemove))
   }
@@ -63,13 +77,44 @@ export default function ModalCreateCustomField({
 
   const onSubmit = async (data: CreateCustomFieldForm) => {
     try {
+      
+      const trimmedName = data.name.trim()
+      const normalizedName = normalizeFieldName(trimmedName)
+      
+      // Check system fields (case-insensitive and ignoring spaces)
+      const isSystemField = systemFields.some(
+        field => normalizeFieldName(field) === normalizedName
+      )
+      
+      if (isSystemField) {
+        toast({
+          title: `"${trimmedName}" is a system field and cannot be duplicated`,
+          variant: 'destructive'
+        })
+        return
+      }
+      
+      // Check existing custom fields (case-insensitive and ignoring spaces)
+      const existingCustomField = crmState.customFields?.find(
+        field => normalizeFieldName(field?.fieldName || '') === normalizedName
+      )
+      
+      if (existingCustomField) {
+        toast({
+          title: `A field with name "${trimmedName}" already exists`,
+          variant: 'destructive'
+        })
+        return
+      }
+      
+      // Check dropdown options
       if (data.type === 'DropDown' && options.length === 0) {
         setOptionError('Please add at least one option for DropDown type')
         return
       }
 
       const payload = {
-        name: data.name,
+        name: trimmedName,
         description: data.description,
         type: data.type,
         created_method: data.createdMethod,
@@ -78,10 +123,37 @@ export default function ModalCreateCustomField({
           options: data.type === 'DropDown' ? options : []
         }
       }
-
+      
+      // return
       await createCustomFields(payload)
-      onCreated?.()
-      onClose()
+      toast({
+        title: 'Field created successfully',
+        variant: 'success'
+      })
+
+      // Add the newly created field to the CRM state
+      const newField = {
+        fieldId: Date.now().toString(), // Temporary ID until refresh
+        fieldType: payload.type as FieldType,
+        fieldName: payload.name,
+        fieldLabel: payload.name,
+        fieldPlaceholder: `Enter ${payload.name}`,
+        name: payload.name,
+        type: payload.type,
+        label: payload.name,
+        placeholder: '',
+        description: payload.description || '',
+        createdMethod: payload.created_method,
+        isActive: payload.isActive,
+        validation: payload.validation
+      };
+
+      // Dispatch to update the state
+      crmDispatch({ type: 'ADD_FIELD', payload: newField });
+
+      // Then continue with closing the modal
+      onCreated?.();
+      onClose();
     } catch (error) {
       console.error('Error creating new field:', error)
     }
@@ -124,7 +196,7 @@ export default function ModalCreateCustomField({
             disabled={isSubmitting}
           />
 
-         {typeValue === 'DropDown' && (
+          {typeValue === 'DropDown' && (
             <div className='mt-2'>
               <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
                 Options
@@ -133,16 +205,16 @@ export default function ModalCreateCustomField({
                 <input
                   type='text'
                   value={optionInput}
-                  onChange={(e) => setOptionInput(e.target.value)}
+                  onChange={e => setOptionInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder='Type and press Enter to add options'
-                  className='mb-2 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+                  className='mb-2 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] hover:border-[#FE6434] focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 />
               </div>
               {optionError && (
-                <p className='text-red-500 text-sm mb-2'>{optionError}</p>
+                <p className='mb-2 text-sm text-red-500'>{optionError}</p>
               )}
-              <div className='flex flex-wrap gap-2 mb-4'>
+              <div className='mb-4 flex flex-wrap gap-2'>
                 {options.map((option, index) => (
                   <div
                     key={index}
@@ -173,13 +245,13 @@ export default function ModalCreateCustomField({
             disabled={isSubmitting}
           />
 
-          <div className='mt-6 flex justify-between md:justify-end gap-3'>
-          <Button
+          <div className='mt-6 flex justify-between gap-3 md:justify-end'>
+            <Button
               type='submit'
               variant={'plain'}
               size={'cta'}
               onClick={onClose}
-              className='rounded-[50px] bg-none border-none hover:border-gray-300 text-gray ease-in-out'
+              className='text-gray rounded-[50px] border-none bg-none ease-in-out hover:border-gray-300'
             >
               Cancel
             </Button>

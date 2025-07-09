@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useTable } from '@refinedev/react-table'
+import PopoverFilter from './popoverFilter'
 import {
   Popover,
   PopoverContent,
@@ -26,10 +27,10 @@ import { BaseRecord } from '@refinedev/core'
 import CalendarWithTime from '../DateTimePicker'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
-import { getUniFiedFilters, setUniFiedFilters } from '@/lib/crm-services'
+import { getCustomFields, getUniFiedFilters, setUniFiedFilters } from '@/lib/crm-services'
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import Image from 'next/image'
-import { LeadsMetaData } from '@/context/crm-context/types'
+import { FilterItem, LeadsMetaData } from '@/context/crm-context/types'
 
 interface TbodyProps<T extends BaseRecord> {
   visibleColumns: ColumnDef<T, unknown>[]
@@ -110,6 +111,7 @@ export const Tbody = <T extends BaseRecord>({
   })
   const [uniqueTagsList, setUniqueTagsList] = useState<string[]>([])
   const [apisearchLoading, setAPISearchLoading] = useState(false)
+  const [customFieldsFilters, setCustomFieldsFilters] = useState<FilterItem[]>([]);
   const [searchDebounceTimeout, setSearchDebounceTimeout] =
     useState<NodeJS.Timeout | null>(null)
   const [currentFilterHeader, setCurrentFilterHeader] = useState<{
@@ -166,11 +168,25 @@ export const Tbody = <T extends BaseRecord>({
 
     console.log('Selected filter values for', columnId, ':', selectedValues)
 
-    // Create a new filter item
-    const newFilter = {
-      column: columnId,
-      operator: 'in',
-      value: selectedValues || []
+    let newFilter = {}
+    if (searchTerms && selectedValues.length === 0) {
+      const column = Object.keys(searchTerms)[0]
+      const value = searchTerms[column]
+      // return
+
+      // Create a new filter item
+      newFilter = {
+        column,
+        operator: 'in',
+        value: value !== undefined ? [value] : []
+      }
+    } else {
+      // Create a new filter item
+      newFilter = {
+        column: columnId,
+        operator: 'in',
+        value: selectedValues || []
+      }
     }
 
     // Update the leadsFilters in the CRM context
@@ -185,12 +201,12 @@ export const Tbody = <T extends BaseRecord>({
     // Dispatch to update filters in the state
     crmDispatch({
       type: 'SET_LEADS_FILTERS',
-      payload: finalFilters
+      payload: finalFilters as FilterItem[]
     })
 
     // Save filters to backend
     setUniFiedFilters({
-      filters: finalFilters
+      filters: finalFilters as FilterItem[]
     }).catch(error => {
       console.error('Error saving filters:', error)
     })
@@ -198,7 +214,7 @@ export const Tbody = <T extends BaseRecord>({
     // Fetch leads with the updated filters
     fetchLeads(true, true, {
       filters: finalFilters,
-      page: 1,
+      page: 1
     })
 
     const headerGroup = getHeaderGroups()[0]
@@ -295,7 +311,7 @@ export const Tbody = <T extends BaseRecord>({
       // Fetch leads with updated filters
       fetchLeads(true, true, {
         filters: updatedFilters,
-        page: 1,
+        page: 1
       })
     }
 
@@ -349,7 +365,7 @@ export const Tbody = <T extends BaseRecord>({
   }, [tableType])
 
   useEffect(() => {
-    if (tableType === 'campaigns') {
+    if (tableType === 'campaigns' || tableType === 'customFields') {
       return
     }
     const fetchFilteredData = async () => {
@@ -358,7 +374,7 @@ export const Tbody = <T extends BaseRecord>({
           type: 'SET_TABLE_LOADING',
           payload: true
         })
-        
+
         // Use the currentFilterHeader name in the payload
         const filterPayload = {
           filters: [
@@ -419,7 +435,10 @@ export const Tbody = <T extends BaseRecord>({
               {
                 column: columnId,
                 operator: selectedOperator,
-                value: searchTermValue
+                value:
+                  selectedOperator === 'in' || selectedOperator === 'notIn'
+                    ? [searchTermValue]
+                    : searchTermValue
               }
             ]
             // pagination: false
@@ -527,7 +546,118 @@ export const Tbody = <T extends BaseRecord>({
       const allTags = apiPopoverData.flatMap(item =>
         Array.isArray(item.tags) ? item.tags.filter(Boolean) : []
       )
-      const uniqueTags = [...new Set(allTags)]
+      let uniqueTags: string[] = []
+      if (searchTerms.tags) {
+        
+        const searchValue = String(searchTerms.tags).toLowerCase()
+
+        // Filter tags based on the selected operator
+        switch (selectedOperator) {
+          case 'equals':
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(tag => tag && tag.toLowerCase() === searchValue)
+              )
+            ]
+            break
+
+          case 'not':
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(tag => tag && tag.toLowerCase() !== searchValue)
+              )
+            ]
+            break
+
+          case 'contains':
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(tag => tag && tag.toLowerCase().includes(searchValue))
+              )
+            ]
+            break
+
+          case 'not_contains':
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(
+                    tag => tag && !tag.toLowerCase().includes(searchValue)
+                  )
+              )
+            ]
+            break
+
+          case 'startsWith':
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(
+                    tag => tag && tag.toLowerCase().startsWith(searchValue)
+                  )
+              )
+            ]
+            break
+
+          case 'endsWith':
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(tag => tag && tag.toLowerCase().endsWith(searchValue))
+              )
+            ]
+            break
+
+          case 'in':
+            // For 'in' operator, we split the search value by commas and check if tag is in that list
+            const valuesToInclude = searchValue.split(',').map(v => v.trim())
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(
+                    tag => tag && valuesToInclude.includes(tag.toLowerCase())
+                  )
+              )
+            ]
+            break
+
+          case 'notIn':
+            // For 'notIn' operator, we split the search value by commas and check if tag is not in that list
+            const valuesToExclude = searchValue.split(',').map(v => v.trim())
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(
+                    tag => tag && !valuesToExclude.includes(tag.toLowerCase())
+                  )
+              )
+            ]
+            break
+
+          default:
+            // Default to equals if operator is not recognized
+            uniqueTags = [
+              ...new Set(
+                allTags
+                  .map(tag => (typeof tag === 'string' ? tag : ''))
+                  .filter(tag => tag && tag.toLowerCase() === searchValue)
+              )
+            ]
+        }
+      } else {
+        uniqueTags = [...new Set(allTags)]
+      }
       setUniqueTagsList(uniqueTags)
     }
   }, [apiPopoverData, currentFilterHeader.id, openPopovers])
@@ -965,7 +1095,7 @@ export const Tbody = <T extends BaseRecord>({
                         )}
 
                       {/* Custom Fields table filter */}
-                      {tableType === 'customFields' && (
+                      {/* {tableType === 'customFields' && (
                         <Popover>
                           <PopoverTrigger asChild>
                             {header.id !== 'select' &&
@@ -1064,7 +1194,7 @@ export const Tbody = <T extends BaseRecord>({
 
                                       actualColumn.toggleVisibility(!!checked)
                                     }}
-                                    className='data-[state=checked]:bg-orange-500'
+                                    className='data-[state=checked]:bg-black-500'
                                   />
                                   <label
                                     htmlFor={`column-${header.id}`}
@@ -1077,6 +1207,29 @@ export const Tbody = <T extends BaseRecord>({
                             </div>
                           </PopoverContent>
                         </Popover>
+                      )} */}
+
+                      {tableType === 'customFields' &&
+                        header.id !== 'select' &&
+                        header.id !== 'actions' && (
+                          <PopoverFilter
+                            header={header}
+                            openPopovers={openPopovers}
+                            setOpenPopovers={setOpenPopovers}
+                            setCurrentFilterHeader={setCurrentFilterHeader}
+                            isDatePickerOpen={isDatePickerOpen}
+                            setIsDatePickerOpen={setIsDatePickerOpen}
+                            getHeaderGroups={getHeaderGroups}
+                            fetchOptions={payload => {
+                              const { filters, ...rest } = payload;
+                              return getCustomFields({ ...rest, filters: JSON.stringify(filters) }, setAPISearchLoading);
+                            }}
+                            setFilteredData={setFilteredData}
+                            // You may need to add/adjust props if your custom fields API/context is different!
+                            filters={customFieldsFilters}
+                            setFilters={setCustomFieldsFilters}
+                            setTableLoading={(loading: boolean) => crmDispatch({ type: 'SET_TABLE_LOADING', payload: loading })}
+                          />
                       )}
 
                       {header.column.id === 'createdDate' && (

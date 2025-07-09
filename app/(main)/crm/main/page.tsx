@@ -47,7 +47,6 @@ export default function CRMPage() {
 
 
   const { isLoading,leads, agencyUserId:userId,fetchLeads } = useLeads()
-  console.log('CRM Page Render - Leads:', leads) // Debug log
   const [hasDomain, setHasDomain] = useState(false)
   const router = useRouter()
 

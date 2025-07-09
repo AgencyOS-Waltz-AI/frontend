@@ -40,8 +40,6 @@ export function CRMProvider({ children }: { children: ReactNode }) {
           },
           loading => {}
         )
-
-        console.log('response custom fields', response)
         if (response?.data) {
           const formattedFields = response.data.map(field => ({
             fieldId: field.id,

@@ -29,10 +29,11 @@ import { addPagesPanel } from './utils/addPagesPanel'
 import { ProModal } from '@/components/shared/ProModal'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
-import { getFromLocalStorage } from '@/lib/local-storage'
+import { getFromLocalStorage, saveToLocalStorage } from '@/lib/local-storage'
 import type { Component } from 'grapesjs'
 import { v4 as uuid } from 'uuid'
 import { toast, useToast } from '@/hooks/use-toast'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 // Define extended Editor interface with custom properties
 interface ExtendedEditor extends Editor {
   allPages?: { success: boolean; data?: PageData[]; error?: string }
@@ -42,6 +43,12 @@ interface ExtendedEditor extends Editor {
 interface Trait {
   get(property: string): string;
   set(property: string, value: string): void;
+}
+
+interface AgencyUser {
+  id: string
+  userId: string
+  agencyId: string
 }
 
 interface RequestBody {
@@ -70,6 +77,7 @@ export default function GrapesEditor({
   const currentPageRef = useRef<{ pageId: string | undefined }>({
     pageId: currentGeneratedPage
   })
+  const agencyUserRef = useRef<AgencyUser | null>(null)
   const cleanupSaveRef = useRef<(() => void) | null>(null)
   const [customFields, setCustomFields] = useState<CustomFieldOption[]>([])
   const placeholderFields = useRef<CustomFieldOption[]>([])
@@ -115,6 +123,20 @@ export default function GrapesEditor({
       }
     }
     loadCustomFields()
+  }, [])
+
+  useEffect(() => {
+    const fetchAgencyUser = async () => {
+      try {
+        const agencyUser = getAgencyUser()
+        saveToLocalStorage('agencyUserId', agencyUser?.agencyUserId?.id)
+        console.log(agencyUser)
+        agencyUserRef.current = agencyUser?.agencyUserId as AgencyUser
+      } catch (error) {
+        console.error('Error fetching user:', error)
+      }
+    }
+    fetchAgencyUser()
   }, [])
 
   // Replace the duplicate useEffect blocks with this consolidated version
@@ -1062,6 +1084,8 @@ useEffect(() => {
       console.log('Form data collected:', jsonData) // Add this for debugging
 
       const agencyUserId = getFromLocalStorage('agencyUserId') || ''
+
+      console.log(agencyUserId, 'AGENCY USER ID')
 
       // Build request_body as in your form component
       const formContainer = form // or find the container as needed

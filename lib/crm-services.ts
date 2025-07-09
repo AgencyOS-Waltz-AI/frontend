@@ -1075,11 +1075,17 @@ interface CustomField {
   // add other fields as per your API response
 }
 
-interface CustomFieldsResponse {
+export interface CustomFieldsResponse {
   data: CustomField[]
   total: number
   page: number
   items_per_page: number
+  meta: {
+    current_page : number
+    limit : number
+    total : number
+    total_pages : number
+  }
 }
 
 // GET CUSTOM FIELDS
@@ -1088,7 +1094,8 @@ export const getCustomFields = async (
   params: {
     page: number
     items_per_page: number
-    sort_order: 'asc' | 'desc'
+    sort_order?: 'asc' | 'desc'
+    filters?: string
   },
   setIsLoading: (loading: boolean) => void
 ) => {
