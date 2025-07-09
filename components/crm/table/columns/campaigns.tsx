@@ -126,9 +126,8 @@ export default function CampaignsPage() {
 
         return (
           <span
-            className={`rounded-xl px-3 py-1 text-xs font-semibold ${
-              statusColors[status] || 'bg-gray-100 text-gray-700'
-            }`}
+            className={`rounded-xl px-3 py-1 text-xs font-semibold ${statusColors[status] || 'bg-gray-100 text-gray-700'
+              }`}
           >
             {status === 'in_progress'
               ? 'Scheduled'
@@ -149,40 +148,24 @@ export default function CampaignsPage() {
       enableSorting: true
     },
     {
-      accessorKey: 'event_logs',
+      accessorKey: 'deliveredEmailCount',
       header: 'Delivered',
       enableSorting: true,
-      cell: ({ row }: { row: Row<EmailCampaignData> }) => {
-        /* eslint-disable @typescript-eslint/no-explicit-any */
-        const deliveredCount = Array.isArray(row.original.event_logs)
-          ? row.original.event_logs.filter(
-              (log: any) => log.eventType === 'delivered'
-            ).length
-          : 0
-        return (
-          <span key={row.original?.event_logs} className='text-xs'>
-            {deliveredCount || 'N/A'}
-          </span>
-        )
-      }
+      cell: ({ row }: { row: Row<EmailCampaignData> }) => (
+        <span key={row.original?.deliveredEmailCount} className='text-xs'>
+          {row.original.deliveredEmailCount || 'N/A'}
+        </span>
+      )
     },
     {
-      accessorKey: 'event_logs',
+      accessorKey: 'uniqueOpenCount',
       header: 'Unique Opened',
       enableSorting: true,
-      cell: ({ row }: { row: Row<EmailCampaignData> }) => {
-        /* eslint-disable @typescript-eslint/no-explicit-any */
-        const uniqueOpenCount = Array.isArray(row.original.event_logs)
-          ? row.original.event_logs.filter(
-              (log: any) => log.eventType === 'open'
-            ).length
-          : 0
-        return (
-          <span key={row.original?.event_logs} className='text-xs'>
-            {uniqueOpenCount || 'N/A'}
-          </span>
-        )
-      }
+      cell: ({ row }: { row: Row<EmailCampaignData> }) => (
+        <span key={row.original?.uniqueOpenCount} className='text-xs'>
+          {row.original.uniqueOpenCount || 'N/A'}
+        </span>
+      )
     },
     {
       accessorKey: 'actions',
@@ -287,8 +270,8 @@ export default function CampaignsPage() {
   const filteredData =
     searchTerm.length > 0
       ? emailCampaigns.filter(campaign =>
-          campaign?.name?.toLowerCase().includes(searchTerm.toLowerCase())
-        )
+        campaign?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+      )
       : emailCampaigns
 
   const handleCopyToClipboard = (id: string | number | undefined) => {
@@ -364,10 +347,10 @@ export default function CampaignsPage() {
           totalPages,
           pageSize,
           setPageSize,
-          setIsPaginationClicked: () => {},
+          setIsPaginationClicked: () => { },
           isPaginationClicked: false,
-          setVisibleCount: () => {},
-          setPaginationLoading: () => {},
+          setVisibleCount: () => { },
+          setPaginationLoading: () => { },
           visibleCount: 0
         }}
         sorting={sortOrder}
