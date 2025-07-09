@@ -200,10 +200,17 @@ const Chatbot: React.FC<ChatbotProps> = ({
         
         if (chatContainerRef.current && isKeyboardVisible) {
           chatContainerRef.current.style.height = `${window.visualViewport.height}px`
+          // Add smooth adjustment when keyboard appears
+          chatContainerRef.current.style.transition = 'height 0.3s ease'
+          // Ensure content remains visible above keyboard
+          scrollToBottom()
+        } else if (chatContainerRef.current) {
+          // Reset height when keyboard is hidden
+          chatContainerRef.current.style.height = ''
         }
       }
     }
-
+  
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', handleResize)
       return () => window.visualViewport?.removeEventListener('resize', handleResize)
@@ -276,7 +283,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   const chatboxContainerClass = `
     flex flex-col 
-    ${isLaptop ? 'h-full' : windowWidth >= 768 && windowWidth <= 820 ? 'h-[104%]' : 'h-[106%]'}
+    ${isMobile ? 'h-[100svh]' : isLaptop ? 'h-full' : windowWidth >= 768 && windowWidth <= 820 ? 'h-[104%]' : 'h-[106%]'}
     w-full ${isDefaultFlow ? 'bg-[#1E1E1E]' : 'bg-white'} md:rounded-lg md:shadow-lg overflow-hidden
     ${isIPadMini ? 'ipad-mini-container' : ''}
   `.trim();
@@ -323,7 +330,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
           )}
 
           <div
-            className={`flex-1 overflow-y-auto ${isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-white'} relative max-h-[calc(100svh-95px)]`}
+            className={`flex-1 overflow-y-auto ${isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-white'} relative ${isMobile ? 'max-h-[calc(100svh-125px)]' : 'max-h-[calc(100svh-95px)]'}`}
           >
 
             {/* Rest of the chat content */}
