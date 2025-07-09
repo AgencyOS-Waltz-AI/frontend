@@ -34,33 +34,98 @@ api.interceptors.request.use(async config => {
   return config
 })
 
+// const showToast = (message: string, isSuccess: true | false) => {
+//   // Create a toast container
+//   const toast = document.createElement('div')
+//   toast.textContent = message
+//   toast.style.position = 'fixed'
+//   toast.style.bottom = '20px'
+//   toast.style.right = '20px'
+//   toast.style.padding = '10px 20px'
+//   toast.style.color = '#fff'
+//   toast.style.borderRadius = '5px'
+//   toast.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.3)'
+//   toast.style.zIndex = '9999'
+//   toast.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336' // Green for success, red for error
+//   toast.style.fontSize = '14px'
+//   toast.style.backgroundColor = '#fef2f2'
+//   toast.style.borderLeft = '4px solid #fecaca'
+//   toast.style.color = '#b91c1c'
+
+//   // Append to body
+//   document.body.appendChild(toast)
+
+//   // Remove toast after 2 seconds
+//   setTimeout(() => {
+//     toast.remove()
+//   }, 3000)
+// }
+
 const showToast = (message: string, isSuccess: true | false) => {
   // Create a toast container
   const toast = document.createElement('div')
-  toast.textContent = message
   toast.style.position = 'fixed'
   toast.style.bottom = '20px'
   toast.style.right = '20px'
-  toast.style.padding = '10px 20px'
-  toast.style.color = '#fff'
-  toast.style.borderRadius = '5px'
-  toast.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.3)'
+  toast.style.padding = '16px 20px'
+  toast.style.borderRadius = '8px'
+  toast.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)'
   toast.style.zIndex = '9999'
-  toast.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336' // Green for success, red for error
-  toast.style.fontSize = '14px'
-  toast.style.backgroundColor = '#fef2f2'
-  toast.style.borderLeft = '4px solid #fecaca'
-  toast.style.color = '#b91c1c'
+  toast.style.display = 'flex'
+  toast.style.alignItems = 'center'
+  toast.style.gap = '12px'
+  toast.style.width = 'auto'
+  toast.style.maxWidth = '450px'
+  toast.style.backgroundColor = '#ffffff'
+  toast.style.borderLeft = isSuccess ? '4px solid #10b981' : '4px solid #ef4444'
 
-  // Append to body
+  const icon = document.createElement('div')
+  icon.style.width = '24px'
+  icon.style.height = '24px'
+  icon.style.borderRadius = '50%'
+  icon.style.display = 'flex'
+  icon.style.alignItems = 'center'
+  icon.style.justifyContent = 'center'
+  icon.style.backgroundColor = isSuccess ? '#10b981' : '#ef4444'
+
+  if (isSuccess) {
+    icon.innerHTML =
+      '<svg fill="white" viewBox="0 0 24 24" width="16" height="16"><path d="M9.86 18a1 1 0 0 1-.73-.32l-4.86-5.17a1 1 0 1 1 1.46-1.37l4.12 4.39 8.41-9.2a1 1 0 1 1 1.48 1.34l-9.14 10a1 1 0 0 1-.73.33z"></path></svg>'
+  } else {
+    icon.innerHTML =
+      '<svg fill="white" viewBox="0 0 24 24" width="16" height="16"><path d="M13.41 12l4.3-4.29a1 1 0 1 0-1.42-1.42L12 10.59l-4.29-4.3a1 1 0 0 0-1.42 1.42l4.3 4.29-4.3 4.29a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l4.29-4.3 4.29 4.3a1 1 0 0 0 1.42 0 1 1 0 0 0 0-1.42z"></path></svg>'
+  }
+
+  const content = document.createElement('div')
+  content.style.flex = '1'
+
+  const messageElem = document.createElement('div')
+  messageElem.textContent = message
+  messageElem.style.fontWeight = '500'
+  messageElem.style.color = '#111827'
+  messageElem.style.fontSize = '14px'
+
+  const closeBtn = document.createElement('button')
+  closeBtn.innerHTML = '&times;'
+  closeBtn.style.backgroundColor = 'transparent'
+  closeBtn.style.border = 'none'
+  closeBtn.style.color = '#6b7280'
+  closeBtn.style.fontSize = '18px'
+  closeBtn.style.cursor = 'pointer'
+  closeBtn.style.marginLeft = '8px'
+  closeBtn.addEventListener('click', () => toast.remove())
+
+  content.appendChild(messageElem)
+  toast.appendChild(icon)
+  toast.appendChild(content)
+  toast.appendChild(closeBtn)
+
   document.body.appendChild(toast)
 
-  // Remove toast after 2 seconds
   setTimeout(() => {
     toast.remove()
   }, 3000)
 }
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const filterCache = new Map<string, { data: any; expiry: number }>()
 const filterCacheTime = 1000 * 60 * 2 // 2 minutes
