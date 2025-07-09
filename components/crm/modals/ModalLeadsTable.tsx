@@ -82,10 +82,12 @@ export default function ModalLeadsTable({
   }, []);
 
    // Replace the existing handleSelectionChange function with this updated version
-   const handleSelectionChange = (emails: string[]) => {
-    // Save to localStorage immediately
-    localStorage.setItem('selectedEmails', JSON.stringify(emails));
-    setSelectedEmails(emails);
+   const handleSelectionChange = (emails: string[],action:string) => {
+    if(action === 'add') {
+      setSelectedEmails(prev => [...new Set([...prev, ...emails])]);
+    }else{
+      setSelectedEmails(prev => prev.filter(email => !emails.includes(email)));
+    }
   };
 
   const handleApply = () => {
@@ -152,14 +154,14 @@ export default function ModalLeadsTable({
             onSelectionChange={handleSelectionChange}
             className='mt-2'
             tableClassName='mt-0'
-            initialSelectedEmails={initialSelectedLeads.map(lead => lead.email)}
+            selectedEmails={selectedEmails}
           />
         )}
 
         <Button
           variant='cta'
           size='cta'
-          className='ml-auto mt-4 bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:bg-ui-blue'
+          className='ml-auto mt-4 bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-[#FE6434]/90'
           onClick={handleApply}
           disabled={selectedEmails.length === 0}
         >

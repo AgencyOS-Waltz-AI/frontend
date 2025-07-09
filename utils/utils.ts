@@ -138,6 +138,18 @@ export const exportEmailHtml = (
             clear: both !important;
           }
           
+          /* Image styling */
+          img {
+            color: black !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            -ms-interpolation-mode: bicubic !important;
+            display: block !important;
+          }
+          
           /* Mobile responsiveness */
           @media screen and (max-width: 600px) {
             table, td {
@@ -156,6 +168,11 @@ export const exportEmailHtml = (
             .gjs-row {
               display: block !important;
             }
+            
+            img {
+              width: 100% !important;
+              height: auto !important;
+            }
           }
           
           /* General responsive styles */
@@ -165,7 +182,7 @@ export const exportEmailHtml = (
         </head>
           ${parsedHtml}
       </html>
-`)
+  `)
 }
 
 export const convertInternalCssToInline = (html: string, css: string) => {

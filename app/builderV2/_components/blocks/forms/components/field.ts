@@ -1,7 +1,7 @@
 import { Editor } from 'grapesjs'
 import type { CustomFieldOption } from '../../../types'
 
-export function registerFieldComponents(editor: Editor, customFields: CustomFieldOption[] = []) {
+export function registerFieldComponents(editor: Editor, allFields: CustomFieldOption[] = []) {
   const domc = editor.DomComponents
 
   const fieldTraits = [
@@ -75,12 +75,12 @@ export function registerFieldComponents(editor: Editor, customFields: CustomFiel
               { id: 'date', name: 'Date' }
             ]
           },
-          customFields.length > 0
+          allFields.length > 0
             ? {
                 type: 'select',
                 name: 'name',
                 label: 'Field Name',
-                options: customFields
+                options: allFields
               }
             : {
                 type: 'text',
@@ -102,7 +102,23 @@ export function registerFieldComponents(editor: Editor, customFields: CustomFiel
         ]
       },
       init() {
-        this.on('change:traits', this.handleTraitChange);
+          this.on('change:traits', this.handleTraitChange);
+          
+          // Set default values on initialization
+          const type = this.get('attributes')?.type || 'text';
+          if (type === 'email') {
+            this.addAttributes({ name: 'userEmail' });
+            const nameTrait = this.getTrait('name');
+            if (nameTrait) nameTrait.set('value', 'userEmail');
+          } else if (type === 'text') {
+            this.addAttributes({ name: 'firstName' });
+            const nameTrait = this.getTrait('name');
+            if (nameTrait) nameTrait.set('value', 'firstName');
+          } else if (type === 'tel') {
+            this.addAttributes({ name: 'phoneNumber' });
+            const nameTrait = this.getTrait('name');
+            if (nameTrait) nameTrait.set('value', 'phoneNumber');
+        }
       },
       handleTraitChange() {
         const nameTrait = this.getTrait('name');
@@ -151,12 +167,12 @@ export function registerFieldComponents(editor: Editor, customFields: CustomFiel
         droppable: false,
         attributes: { name: 'field_name' },
         traits: [
-          customFields.length > 0
+          allFields.length > 0
             ? {
                 type: 'select',
                 name: 'name',
                 label: 'Field Name',
-                options: customFields
+                options: allFields
               }
             : {
                 type: 'text',

@@ -14,6 +14,7 @@ import {
 import { IConferencingItem } from '../types/event'
 import CONNECTIONS from './connectionsData.tsx'
 import { CONNECTION_TYPE_MAP } from './constants'
+import { Loading } from '../ui/loading.tsx'
 
 export default function ConnectionDetailsPage({ params }: IProps) {
   const { id } = params
@@ -23,9 +24,10 @@ export default function ConnectionDetailsPage({ params }: IProps) {
   const [status, setStatus] = useState<IStatusState>({
     connecting: false,
     fetching: true,
+    disconnecting: false,
+    connected: false, // or true, depending on initial state
     error: null
   })
-
   // Unified state for image loading and error
   const [imageStatus, setImageStatus] = useState<IImageStatusState>({
     loaded: new Set<number>(),
@@ -77,6 +79,23 @@ export default function ConnectionDetailsPage({ params }: IProps) {
       setStatus(prev => ({ ...prev, error: errorMsg }))
     } finally {
       setStatus(prev => ({ ...prev, connecting: false }))
+    }
+  }
+
+  const handleDisconnect = async () => {
+    setStatus(prev => ({ ...prev, disconnecting: true, error: null }))
+    try {
+      await calcomApi.handleDisconnect(id)
+      setConferencingItems([])
+      // Optionally show a success message or update UI
+    } catch (e) {
+      console.error('Failed to disconnect:', e)
+      setStatus(prev => ({
+        ...prev,
+        error: 'Failed to disconnect. Please try again.'
+      }))
+    } finally {
+      setStatus(prev => ({ ...prev, disconnecting: false }))
     }
   }
 
@@ -147,6 +166,10 @@ export default function ConnectionDetailsPage({ params }: IProps) {
         </div>
       </div>
     )
+  }
+
+  if (status.fetching) {
+    return <Loading />
   }
 
   return (
@@ -269,18 +292,15 @@ export default function ConnectionDetailsPage({ params }: IProps) {
 
             {/* Connect/Disconnect Button */}
             <div className='mb-6'>
-              {status.fetching ? (
-                <div>Loading connection status...</div>
-              ) : isConnected ? (
+              {isConnected ? (
                 <div>
                   <Button
                     variant='secondary'
-                    onClick={() => {
-                      console.log('disconnect')
-                    }}
-                    className='rounded-full px-6 py-2 font-semibold transition-colors'
+                    onClick={handleDisconnect}
+                    className='rounded-full border-2 border-gray-400 px-6 py-2 font-semibold transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white'
+                    disabled={status.disconnecting}
                   >
-                    Disconnect
+                    {status.disconnecting ? 'Disconnecting...' : 'Disconnect'}
                   </Button>
                   {connection.id === 'google-meet' && (
                     <div className='mt-4 rounded-lg bg-blue-50 p-4'>
@@ -311,7 +331,7 @@ export default function ConnectionDetailsPage({ params }: IProps) {
                   {status.connecting ? 'Connecting...' : 'Connect'}
                 </Button>
               )}
-              {!isConnected && status.error && (
+              {status.error && (
                 <div className='mt-2 text-red-500'>{status.error}</div>
               )}
             </div>

@@ -129,6 +129,8 @@ export const useImageAssets = ({
         page: assetFileCurrentPage,
         page_size: assetFilesPageSize
       })
+    }else{
+      setAssetFiles([])
     }
   }, [selectedAssetId, assetFileCurrentPage, assetFilesPageSize])
 
