@@ -1,6 +1,5 @@
 import React from 'react'
 
-
 interface UseBrandKitActionsReturn {
   deleteModal: {
     isOpen: boolean
@@ -41,14 +40,14 @@ export const useBrandKitActions = (
   )
 
   const handleDelete = React.useCallback(() => {
-    console.log(`Deleting Brand Kit: ${brandKitId}`)
+    // console.log(`Deleting Brand Kit: ${brandKitId}`)
     setIsDeleteOpen(false)
     setIsShareOpen(false)
     // TODO: Implement actual delete logic
   }, [brandKitId])
 
   const handleShare = React.useCallback(() => {
-    console.log(`Sharing Brand Kit: ${brandKitId}`)
+    // console.log(`Sharing Brand Kit: ${brandKitId}`)
     // TODO: Implement actual share logic
   }, [brandKitId])
 

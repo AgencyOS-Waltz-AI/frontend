@@ -181,11 +181,11 @@ export const CustomEdge = ({
                 onClick={e => {
                   e.preventDefault()
                   e.stopPropagation()
-                  console.log('placeholder clicked')
+                  // console.log('placeholder clicked')
                   onPlaceholderClick()
                 }}
-                className={`flex h-[60px] w-[200px] items-center justify-center rounded-lg border-2 border-[#FE6434] border-solid bg-[#FE6434] text-sm font-medium text-white transition-all duration-200 ${
-                  selectedItem ? 'cursor-pointer hover:bg-orange' : ''
+                className={`flex h-[60px] w-[200px] items-center justify-center rounded-lg border-2 border-solid border-[#FE6434] bg-[#FE6434] text-sm font-medium text-white transition-all duration-200 ${
+                  selectedItem ? 'hover:bg-orange cursor-pointer' : ''
                 }`}
                 style={{
                   position: 'absolute',

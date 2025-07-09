@@ -29,7 +29,12 @@ export function CRMProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname()
 
   useEffect(() => {
-    if (pathname?.startsWith('/crm/email-campaigns') || pathname?.startsWith('/crm/tags') || pathname?.startsWith('/crm/journey')) return
+    if (
+      pathname?.startsWith('/crm/email-campaigns') ||
+      pathname?.startsWith('/crm/tags') ||
+      pathname?.startsWith('/crm/journey')
+    )
+      return
     const loadCustomFields = async () => {
       try {
         const response = await getCustomFields(

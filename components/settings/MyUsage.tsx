@@ -279,7 +279,7 @@ const MyUsage: React.FC = () => {
 
       router.push(response?.url as string)
     } catch (error) {
-      console.log(error)
+      console.error(error)
     }
   }
 

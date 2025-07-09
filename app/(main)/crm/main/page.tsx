@@ -16,7 +16,7 @@ import { MainLoader } from '@/components/ui/loading_'
 import {
   createLeadForm,
   createLeadFormBulk,
-  getFormLeadsStats,
+  getFormLeadsStats
 } from '@/lib/crm-services'
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
@@ -33,7 +33,7 @@ export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
   const [agencyUserId, setAgencyUserId] = useState<string>('')
-  
+
   // Use useLayoutEffect to set page type before useEffect hooks run
   // but after component mounts to avoid infinite updates
   React.useLayoutEffect(() => {
@@ -45,8 +45,7 @@ export default function CRMPage() {
     }
   }, [])
 
-
-  const { isLoading,leads, agencyUserId:userId,fetchLeads } = useLeads()
+  const { isLoading, leads, agencyUserId: userId, fetchLeads } = useLeads()
   const [hasDomain, setHasDomain] = useState(false)
   const router = useRouter()
 
@@ -203,7 +202,7 @@ export default function CRMPage() {
   }
 
   const onUploadHandle = async (file: File) => {
-    console.log('file receieved is as ', file)
+    // console.log('file receieved is as ', file)
     if (!file) return
     try {
       setSelectedFile(prev => ({
@@ -233,7 +232,7 @@ export default function CRMPage() {
         fetchLeads()
         onGetStats()
       } else if (response.errors) {
-        console.log('response.errors is as ', response.errors.error)
+        // console.log('response.errors is as ', response.errors.error)
         crmDispatch({
           type: 'SET_IMPORT_DATA_MODAL',
           payload: false
@@ -265,11 +264,9 @@ export default function CRMPage() {
     }
   }
 
-
   useEffect(() => {
     fetchLeads()
-  }, [])  
-
+  }, [])
 
   if (initialLoad) {
     return (
@@ -389,8 +386,6 @@ export default function CRMPage() {
       </div>
     )
   }
-
-
 
   return (
     <div className='p-6'>

@@ -5,7 +5,10 @@ import { z } from 'zod'
 import { useState } from 'react'
 import { passwordSchema } from './useSignupForm'
 import { useRouter } from 'next/navigation'
-import { resetPasswordByAccessToken, sendResetPasswordEmail } from '@/lib/auth-service'
+import {
+  resetPasswordByAccessToken,
+  sendResetPasswordEmail
+} from '@/lib/auth-service'
 
 export const passwordRecoveryEmailFormSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email' })
@@ -30,10 +33,8 @@ export type PasswordRecoveryFormValues = z.infer<
 >
 
 export const usePasswordRecoveryEmailForm = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string>('');
-
-
+  const [isLoading, setIsLoading] = useState(false)
+  const [successMessage, setSuccessMessage] = useState<string>('')
 
   const {
     register,
@@ -45,9 +46,9 @@ export const usePasswordRecoveryEmailForm = () => {
   })
 
   const onSubmit = async (inputData: FieldValues) => {
-    setIsLoading(true);
-    setSuccessMessage('');
-  
+    setIsLoading(true)
+    setSuccessMessage('')
+
     try {
       const response = await sendResetPasswordEmail(inputData.email)
       if (response.success) {
@@ -66,18 +67,15 @@ export const usePasswordRecoveryEmailForm = () => {
     } finally {
       setIsLoading(false)
     }
-  };
-  
-
+  }
 
   return { register, errors, handleSubmit, onSubmit, isLoading, successMessage }
 }
 
 export const usePasswordRecoveryForm = () => {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string>('')
   const router = useRouter()
-
 
   const {
     register,
@@ -90,83 +88,85 @@ export const usePasswordRecoveryForm = () => {
     resolver: zodResolver(passwordRecoveryFormSchema)
   })
 
-
   const getQueryParam = (param: string) => {
-    if (typeof window === 'undefined') return null;
-    const queryParams = new URLSearchParams(window.location.hash.substring(1));
-    return queryParams.get(param);
-  };
+    if (typeof window === 'undefined') return null
+    const queryParams = new URLSearchParams(window.location.hash.substring(1))
+    return queryParams.get(param)
+  }
 
   const onSubmit = async (inputData: FieldValues) => {
-    setIsLoading(true);
-  
+    setIsLoading(true)
+
     // const formData = convertToFormData(inputData)
     // const response = await emailLogin(formData)
-  
+
     // if (response?.error) {
     //   setError('confirmNewPassword', { type: 'custom', message: response.error })
     // }
     // console.log(inputData)
-  
+
     // setIsLoading(false)
-  
+
     // if (!userId || !otp) {
-    //   setError('newPassword', { 
+    //   setError('newPassword', {
     //     type: 'manual',
-    //     message: 'Invalid reset link' 
+    //     message: 'Invalid reset link'
     //   });
     //   return;
     // }
-  
-    const accessToken = getQueryParam("access_token");
-    const refreshToken = getQueryParam("refresh_token");
-    const errorAccessDenied = getQueryParam("error");
-  
-    if (errorAccessDenied === "access_denied") {
+
+    const accessToken = getQueryParam('access_token')
+    const refreshToken = getQueryParam('refresh_token')
+    const errorAccessDenied = getQueryParam('error')
+
+    if (errorAccessDenied === 'access_denied') {
       setError('newPassword', {
         type: 'manual',
-        message: 'Access denied. Please request a new password reset link.',
-      });
-      setIsLoading(false);
-      return;
+        message: 'Access denied. Please request a new password reset link.'
+      })
+      setIsLoading(false)
+      return
     }
-  
+
     if (!accessToken || !refreshToken) {
       setError('newPassword', {
         type: 'manual',
-        message: 'Invalid reset link',
-      });
-      setIsLoading(false);
-      return;
+        message: 'Invalid reset link'
+      })
+      setIsLoading(false)
+      return
     }
-  
+
     try {
       const response = await resetPasswordByAccessToken(
         inputData.newPassword,
         accessToken,
         refreshToken
-      );
-       if (response.success) {
-         setSuccessMessage('Password updated successfully! Redirecting...')
-       }
-  
+      )
+      if (response.success) {
+        setSuccessMessage('Password updated successfully! Redirecting...')
+      }
+
       // Handle success (e.g., redirect to login)
       // router.push('/agency/signin')
       setTimeout(() => {
-        router.push('/agency/signin');
-      }, 2000); // Redirect after 2 seconds
+        router.push('/agency/signin')
+      }, 2000) // Redirect after 2 seconds
     } catch (error) {
-      console.log("error", error)
+      console.error('error', error)
       setError('newPassword', {
         type: 'manual',
-        message: error instanceof Error ? error.message : 'An unexpected error occurred',
-      });
-      setIsLoading(false);
+        message:
+          error instanceof Error
+            ? error.message
+            : 'An unexpected error occurred'
+      })
+      setIsLoading(false)
     }
-  
-    setIsLoading(false);
-  };
-  
+
+    setIsLoading(false)
+  }
+
   return {
     isLoading,
     errors,
@@ -176,6 +176,6 @@ export const usePasswordRecoveryForm = () => {
     reset,
     watch,
     setError,
-    successMessage,
-  };
+    successMessage
+  }
 }

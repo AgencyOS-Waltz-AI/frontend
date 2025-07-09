@@ -87,26 +87,27 @@ const calculateProgressBarWidth = (
   totalCredits: number
 ): number => {
   if (creditsUsed === 0 || totalCredits === 0) return 0
-  
+
   const actualPercentage = (creditsUsed / totalCredits) * 100
-  
+
   // For very small percentages, use logarithmic scaling to make them more visible
   if (actualPercentage < 5) {
     // Map 0.001% to 1% and 5% to 5% using logarithmic scale
     const minActual = 0.001 // Minimum actual percentage to show
-    const maxActual = 5     // Maximum percentage for special scaling
-    const minDisplay = 1    // Minimum display percentage
-    const maxDisplay = 5    // Maximum display percentage for scaling
-    
+    const maxActual = 5 // Maximum percentage for special scaling
+    const minDisplay = 1 // Minimum display percentage
+    const maxDisplay = 5 // Maximum display percentage for scaling
+
     if (actualPercentage >= minActual) {
       // Logarithmic interpolation
-      const logActual = Math.log(actualPercentage / minActual) / Math.log(maxActual / minActual)
+      const logActual =
+        Math.log(actualPercentage / minActual) / Math.log(maxActual / minActual)
       return minDisplay + (maxDisplay - minDisplay) * logActual
     }
-    
+
     return minDisplay // Fallback for extremely small values
   }
-  
+
   return Math.min(100, actualPercentage)
 }
 
@@ -466,7 +467,7 @@ export function AddCompaignPage({
 
       router.push(response?.url as string)
     } catch (error) {
-      console.log(error)
+      console.error(error)
     }
   }
 
@@ -485,9 +486,9 @@ export function AddCompaignPage({
 
   useEffect(() => {
     if (errors.send_to_emails && sendToEmailInputRef.current) {
-      sendToEmailInputRef.current.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'center' 
+      sendToEmailInputRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
       })
       sendToEmailInputRef.current.focus()
     }

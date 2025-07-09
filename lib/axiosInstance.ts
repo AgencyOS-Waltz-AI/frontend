@@ -153,7 +153,7 @@ export const getAxiosApiClientByUser = async (
   const userRegion =
     regionOverride || (await getUserDataRegion(emailOverride ?? ''))
 
-  console.log('userRegion selected is', userRegion)
+  // console.log('userRegion selected is', userRegion)
   const apiClient = await getAxiosApiClient(userRegion)
   return apiClient
 }

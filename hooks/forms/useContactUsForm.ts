@@ -68,7 +68,7 @@ export const useContactUsForm = (
       await sendContactUsData(userId, data)
       successCb()
     } catch (error) {
-      console.log(error)
+      console.error(error)
       errorCb(error as string)
     } finally {
       setIsLoading(false)

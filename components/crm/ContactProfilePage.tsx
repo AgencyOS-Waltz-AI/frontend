@@ -59,12 +59,12 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
       return true // Show all if no specific timeframe
     })
 
-    console.log(`Filtering activities for ${timeframe}:`, {
-      total: activities.length,
-      filtered: filtered.length,
-      startOfWeek: startOfWeek.toISOString(),
-      startOfMonth: startOfMonth.toISOString()
-    })
+    // console.log(`Filtering activities for ${timeframe}:`, {
+    //   total: activities.length,
+    //   filtered: filtered.length,
+    //   startOfWeek: startOfWeek.toISOString(),
+    //   startOfMonth: startOfMonth.toISOString()
+    // })
 
     return filtered
   }

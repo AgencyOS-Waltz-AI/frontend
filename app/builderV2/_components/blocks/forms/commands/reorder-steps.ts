@@ -26,7 +26,9 @@ export function registerReorderStepsCommand(
         const currentProgressSteps = formComponent.find('.form-progress .step')
 
         if (currentFormSteps.length !== newOrder.length) {
-          console.error('Order array length does not match number of form steps')
+          console.error(
+            'Order array length does not match number of form steps'
+          )
           return false
         }
 
@@ -39,7 +41,7 @@ export function registerReorderStepsCommand(
         currentFormSteps.forEach((step, index) => {
           const heading = step.find('h3')[0] || step.find('label')[0]
           const content = heading?.get('content') || ''
-          
+
           stepData.push({
             name: content,
             components: step.components(),
@@ -75,16 +77,16 @@ export function registerReorderStepsCommand(
         currentFormSteps.forEach((step, index) => {
           if (newStepData[index]) {
             const newStepNum = index + 1
-            
+
             // Clear current components
             step.components().reset()
-            
+
             // Add new components
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             newStepData[index].components.forEach((comp: any) => {
               step.components().add(comp.clone())
             })
-            
+
             // Update step attributes
             step.set('attributes', {
               ...newStepData[index].attributes,
@@ -103,7 +105,7 @@ export function registerReorderStepsCommand(
             inputs.forEach((input: any) => {
               const currentId = input.get('attributes')?.id || ''
               if (currentId.match(/^field\d+$/)) {
-                input.addAttributes({ 
+                input.addAttributes({
                   id: `field${newStepNum}`,
                   name: `field${newStepNum}`
                 })
@@ -117,7 +119,7 @@ export function registerReorderStepsCommand(
               if (currentFor.match(/^field\d+$/)) {
                 label.addAttributes({ for: `field${newStepNum}` })
               }
-              
+
               const content = label.get('content') || ''
               if (content.match(/^Field \d+$/)) {
                 label.set('content', `Field ${newStepNum}`)
@@ -130,13 +132,13 @@ export function registerReorderStepsCommand(
         currentProgressSteps.forEach((progressStep, index) => {
           if (newProgressData[index]) {
             const newStepNum = index + 1
-            
+
             progressStep.components().reset()
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             newProgressData[index].components.forEach((comp: any) => {
               progressStep.components().add(comp.clone())
             })
-            
+
             progressStep.set('attributes', {
               ...newProgressData[index].attributes,
               'data-step': newStepNum.toString()
@@ -156,7 +158,7 @@ export function registerReorderStepsCommand(
           if (!buttonContainer) return
 
           const isLastStep = index === allFormSteps.length - 1
-          
+
           if (isLastStep) {
             const nextBtn = buttonContainer.find('.next-step-btn')[0]
             if (nextBtn) {
@@ -184,10 +186,9 @@ export function registerReorderStepsCommand(
 
         updateFormButtons(editor)
         editor.select(formComponent)
-        
-        console.log('Steps reordered successfully')
-        return true
 
+        // console.log('Steps reordered successfully')
+        return true
       } catch (error) {
         console.error('Error reordering steps:', error)
         return false

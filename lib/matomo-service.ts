@@ -26,8 +26,8 @@ export const motomoCreateSite = async (
 
     return response.data
   } catch (error) {
-    console.log('start =============================')
-    console.log(error, 'Error from createMatomo')
+    // console.log('start =============================')
+    console.error(error, 'Error from createMatomo')
     return { idSite: -1 }
   }
 }

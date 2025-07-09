@@ -235,7 +235,7 @@ export async function setupDropdownMenu(
     }
   }
 
-  console.log('========== allPages?.data =======', pagesData)
+  // console.log('========== allPages?.data =======', pagesData)
   // Initialize selected page
   if (!extendedEditor.selectedDropdownPage) {
     extendedEditor.selectedDropdownPage = items[0].pageName
@@ -828,7 +828,7 @@ function setupSpecialButtons(
 
   editor.Commands.add('publish-command', {
     run: editor => {
-      console.log('Publishing website...')
+      // console.log('Publishing website...')
       if (typeof openSignupModal === 'function') {
         openSignupModal()
       } else if (typeof onPublish === 'function') {

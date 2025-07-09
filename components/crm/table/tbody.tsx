@@ -166,7 +166,7 @@ export const Tbody = <T extends BaseRecord>({
                 self.indexOf(value) === index
             )
 
-    console.log('Selected filter values for', columnId, ':', selectedValues)
+    // console.log('Selected filter values for', columnId, ':', selectedValues)
 
     let newFilter = {}
     if (searchTerms && selectedValues.length === 0) {
@@ -503,7 +503,7 @@ export const Tbody = <T extends BaseRecord>({
         const header = headerGroup.headers.find(h => h.id === filter.column)
         if (header) {
           // Mark the filter as active in the UI somehow (optional - you could add visual indicators)
-          console.log('Active filter found for column:', filter.column)
+          // console.log('Active filter found for column:', filter.column)
         }
       })
     }

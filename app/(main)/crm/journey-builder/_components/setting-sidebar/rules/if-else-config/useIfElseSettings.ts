@@ -18,7 +18,7 @@ export const useIfElseSettings = (
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   const handleSave = () => {
-    console.log('filter groups from settings: ', settings)
+    // console.log('filter groups from settings: ', settings)
     const flattenedConditions = settings.filterGroups.flatMap(group =>
       group.conditions.map(condition => ({
         field: condition.field,
@@ -39,7 +39,7 @@ export const useIfElseSettings = (
   }
 
   const handleSaveFilters = (newFilterGroups: FilterGroup[]) => {
-    console.log('hi')
+    // console.log('hi')
     setSettings(prev => ({
       ...prev,
       filterGroups: newFilterGroups

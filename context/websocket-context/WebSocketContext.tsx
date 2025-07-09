@@ -82,10 +82,10 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     const email = user?.userInfo.user.email
     const region = await getUserDataRegion(email ?? '')
     const wsUrl = getRegionBasedWebsocketUrl(region ?? '')
-    console.log('Websocket region and URL', {
-      region,
-      wsUrl
-    })
+    // console.log('Websocket region and URL', {
+    //   region,
+    //   wsUrl
+    // })
 
     const ws = new WebSocket(wsUrl)
     wsRef.current = ws

@@ -12,7 +12,7 @@ declare global {
 export function useMatomoTracking() {
   const { hasConsent } = useCookieConsent()
   const matomoInitialized = useRef(false)
-  
+
   const hasMarketingConsent = hasConsent('marketing')
 
   // Initialize Matomo only if marketing consent is given
@@ -30,13 +30,13 @@ export function useMatomoTracking() {
     try {
       // Initialize Matomo tracking array
       window._paq = window._paq || []
-      
+
       // Track page view
       window._paq.push(['trackPageView'])
       window._paq.push(['enableLinkTracking'])
 
       matomoInitialized.current = true
-      console.log('✅ Matomo tracking initialized with consent')
+      // console.log('✅ Matomo tracking initialized with consent')
     } catch (error) {
       console.error('❌ Failed to initialize Matomo:', error)
     }
@@ -51,17 +51,22 @@ export function useMatomoTracking() {
         window._paq.push(['setDoNotTrack', true])
         window._paq.push(['optUserOut'])
       }
-      
+
       matomoInitialized.current = false
-      console.log('🚫 Matomo tracking disabled - no marketing consent')
+      // console.log('🚫 Matomo tracking disabled - no marketing consent')
     } catch (error) {
       console.error('❌ Failed to disable Matomo:', error)
     }
   }
 
-  const trackEvent = (category: string, action: string, name?: string, value?: number) => {
+  const trackEvent = (
+    category: string,
+    action: string,
+    name?: string,
+    value?: number
+  ) => {
     if (!hasMarketingConsent || typeof window === 'undefined' || !window._paq) {
-      console.log('🚫 Matomo event blocked - no marketing consent')
+      // console.log('🚫 Matomo event blocked - no marketing consent')
       return
     }
 
@@ -74,7 +79,7 @@ export function useMatomoTracking() {
 
   const trackPageView = (customTitle?: string) => {
     if (!hasMarketingConsent || typeof window === 'undefined' || !window._paq) {
-      console.log('🚫 Matomo page view blocked - no marketing consent')
+      // console.log('🚫 Matomo page view blocked - no marketing consent')
       return
     }
 
@@ -94,4 +99,4 @@ export function useMatomoTracking() {
     trackPageView,
     isInitialized: matomoInitialized.current
   }
-} 
+}

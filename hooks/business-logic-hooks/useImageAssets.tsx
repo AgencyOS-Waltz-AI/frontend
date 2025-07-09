@@ -18,7 +18,10 @@ import {
   GeneratePresignedUrlResponse,
   MoveAssetFileRequest
 } from '@/types/design-center/assets'
-import { getAgencyUser, getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import {
+  getAgencyUser,
+  getAgencyUserData
+} from '@/app/(main)/agency/(auth)/helper'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 
 interface Folder {
@@ -66,7 +69,6 @@ interface UseImageAssetsProps {
   shouldFetchFolders?: boolean
   disableOldFolderLogic?: boolean
 }
-
 
 export const useImageAssets = ({
   shouldFetchFolders = false,
@@ -122,14 +124,21 @@ export const useImageAssets = ({
   }, [agencyId, shouldFetchFolders])
 
   useEffect(() => {
-    const folder = assetFolders.find((f: AssetInfo) => f.assetId === selectedAssetId);
-    if (selectedAssetId && assetFolders.length > 0 && folder && folder.totalFiles > 0) {
+    const folder = assetFolders.find(
+      (f: AssetInfo) => f.assetId === selectedAssetId
+    )
+    if (
+      selectedAssetId &&
+      assetFolders.length > 0 &&
+      folder &&
+      folder.totalFiles > 0
+    ) {
       fetchAssetFilesList({
         asset_id: selectedAssetId,
         page: assetFileCurrentPage,
         page_size: assetFilesPageSize
       })
-    }else{
+    } else {
       setAssetFiles([])
     }
   }, [selectedAssetId, assetFileCurrentPage, assetFilesPageSize])
@@ -159,11 +168,11 @@ export const useImageAssets = ({
       if (!agencyId || !folderName || disableOldFolderLogic) return
 
       setIsAssetsLoading(true)
-      console.log('calling this', {
-        disableOldFolderLogic,
-        agencyId,
-        folderName
-      })
+      // console.log('calling this', {
+      //   disableOldFolderLogic,
+      //   agencyId,
+      //   folderName
+      // })
       try {
         const response = await listFolderObjects(
           agencyId,
@@ -442,7 +451,7 @@ export const useImageAssets = ({
   ): Promise<string> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
-      const agencyUser=getAgencyUser();
+      const agencyUser = getAgencyUser()
       const response = await apiClient.post(
         '/image-generation/edit-text',
         {
@@ -450,7 +459,7 @@ export const useImageAssets = ({
           mask,
           prompt,
           agency_id: agencyId,
-          agency_user_id:agencyUser?.agencyUserId?.id
+          agency_user_id: agencyUser?.agencyUserId?.id
           // folder_name
         },
         {
@@ -469,20 +478,20 @@ export const useImageAssets = ({
 
   const removeObjectFromImage = async (
     org_image: string,
-    mask_image: string,
+    mask_image: string
     // agency_user_id: string,
     // folder_name: string
   ): Promise<string> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
-      const agencyUser=getAgencyUser();
+      const agencyUser = getAgencyUser()
       const response = await apiClient.post(
         '/image-generation/remove-object',
         {
           org_image,
           mask_image,
           agency_id: agencyId,
-          agency_user_id:agencyUser?.agencyUserId?.id
+          agency_user_id: agencyUser?.agencyUserId?.id
           // folder_name
         },
         {
@@ -759,7 +768,7 @@ export const useImageAssets = ({
 
   const fetchPreGeneratedImages = useCallback(
     async (category: string): Promise<ImageGallery[] | null> => {
-      if (!agencyId && category === "mygenerated") return null
+      if (!agencyId && category === 'mygenerated') return null
       setIsPreGeneratedLoading(true)
       setPreGeneratedImages([])
       try {
@@ -925,9 +934,9 @@ export const useImageAssets = ({
         totalFiles: 0,
         assetId: response.data.assetId
       }
-      
+
       setAssetFolders(prevFolders => [newFolder, ...prevFolders])
-      
+
       // If this is the first folder, automatically select it
       if (!selectedAssetId) {
         setSelectedAssetId(response.data.assetId)
@@ -936,9 +945,8 @@ export const useImageAssets = ({
     } catch (error) {
       console.error('Error creating asset folder:', error)
       return null
-    }finally{
+    } finally {
       setIsAssetFoldersLoading(false)
-
     }
   }
 
@@ -1008,7 +1016,7 @@ export const useImageAssets = ({
           asset_id,
           page: assetFileCurrentPage,
           page_size: assetFilesPageSize
-        });
+        })
 
       setAssetFolders(
         assetFolders.map(asset => {
@@ -1020,7 +1028,7 @@ export const useImageAssets = ({
       )
       return assetFile
     } catch (error) {
-      console.log('Error creating asset file:', error)
+      console.error('Error creating asset file:', error)
       throw error
     }
   }
@@ -1160,7 +1168,7 @@ export const useImageAssets = ({
 
       try {
         const apiClient = await getAxiosApiClientByUser()
-        const agencyUser=getAgencyUser();
+        const agencyUser = getAgencyUser()
         const { data } = await apiClient.post(
           '/image-generation/create-asset-file-from-url',
           {

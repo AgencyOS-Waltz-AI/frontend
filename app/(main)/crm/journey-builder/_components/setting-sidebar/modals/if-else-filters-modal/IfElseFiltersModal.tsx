@@ -12,7 +12,7 @@ export const IfElseFiltersModal: React.FC<IfElseFiltersModalProps> = ({
   onApply,
   initialFilters = []
 }) => {
-  console.log('initial if/else filters: ', initialFilters)
+  // console.log('initial if/else filters: ', initialFilters)
   const {
     filterGroups,
     addFilterGroup,

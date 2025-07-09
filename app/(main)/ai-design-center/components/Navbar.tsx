@@ -165,7 +165,7 @@ export default function Navbar() {
         {/* Right: Hamburger Icon */}
         <button
           onClick={() => {
-            console.log('Humburgeris clciked', isSidebarOpen)
+            // console.log('Humburgeris clciked', isSidebarOpen)
             setIsSidebarOpen(prev => !prev)
           }}
         >

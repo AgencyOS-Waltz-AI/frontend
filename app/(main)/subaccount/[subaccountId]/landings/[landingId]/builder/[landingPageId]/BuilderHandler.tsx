@@ -36,9 +36,10 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
   const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] =
     useState(false)
   const searchParams = useSearchParams()
-  const [isDnsSetupModalOpen, setIsDnsSetupModalOpen] = useState(false);
-  const [isSyncDomainDNSModalOpen, setIsSyncDomainDNSModalOpen] = useState(false);
-  const [dnsRecord, setDnsRecord] = useState(null);
+  const [isDnsSetupModalOpen, setIsDnsSetupModalOpen] = useState(false)
+  const [isSyncDomainDNSModalOpen, setIsSyncDomainDNSModalOpen] =
+    useState(false)
+  const [dnsRecord, setDnsRecord] = useState(null)
   const promptFromUrl = searchParams.get('prompt') || 'make a site'
   console.log('promptFromUrl', promptFromUrl)
 
@@ -179,7 +180,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           onClose={() => {
             // Only close if no modals are open
             if (!isDnsSetupModalOpen && !isSyncDomainDNSModalOpen) {
-              setPublishOpen(false);
+              setPublishOpen(false)
             }
           }}
           landingPageDetails={landingPageDetails}
@@ -195,13 +196,13 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         <DnsSetupModal
           open={isDnsSetupModalOpen}
           onClose={() => {
-            setIsDnsSetupModalOpen(false);
+            setIsDnsSetupModalOpen(false)
           }}
           dnsRecord={dnsRecord}
           landingPageDetails={landingPageDetails}
           onNext={() => {
-            setIsDnsSetupModalOpen(false);
-            setIsSyncDomainDNSModalOpen(true);
+            setIsDnsSetupModalOpen(false)
+            setIsSyncDomainDNSModalOpen(true)
           }}
         />
       )}
@@ -210,7 +211,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         <SyncDomainDnsModal
           open={isSyncDomainDNSModalOpen}
           onClose={() => {
-            setIsSyncDomainDNSModalOpen(false);
+            setIsSyncDomainDNSModalOpen(false)
           }}
           dnsRecord={dnsRecord}
           onOpen={() => setPublishOpen(true)}

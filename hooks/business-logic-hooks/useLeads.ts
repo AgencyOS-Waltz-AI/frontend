@@ -70,8 +70,7 @@ interface LeadPayload {
 }
 
 export const useLeads = () => {
-
-  let sessionPageSize = 5 ;
+  let sessionPageSize = 5
   if (typeof window !== 'undefined') {
     const stored = sessionStorage.getItem('crmPageSize')
     if (stored) {
@@ -79,26 +78,23 @@ export const useLeads = () => {
     }
   }
 
-
   const [leads, setLeads] = useState<Lead[]>([])
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(() => {
     return sessionPageSize || 5
   })
 
-
-
   const [totalPages, setTotalPages] = useState<number>(1)
   const [searchCurrentPage, setSearchCurrentPage] = useState<number>(1)
   const [isPaginationClicked, setIsPaginationClicked] = useState<boolean>(false)
-  const [pageMetaData,setPageMetaData] = useState<LeadsMetaData>({
+  const [pageMetaData, setPageMetaData] = useState<LeadsMetaData>({
     current_page: 1,
     limit: sessionPageSize || 5,
     sort_by: 'createdAt',
     sort_order: 'desc',
     total: 0,
     total_pages: 1
-  })    
+  })
 
   const [total, setTotal] = useState<number>(0)
   const [searchTerm, setSearchTerm] = useState('')
@@ -140,93 +136,87 @@ export const useLeads = () => {
     return () => clearTimeout(handler)
   }, [searchTerm])
 
-  const fetchLeads = 
-    async (
-      isFilters?: boolean,
-      defaultPage?: boolean,
-      filtersPayload?: any
-    ) => {
-      try {
-        crmDispatch({
-          type: 'SET_IS_LOADING_LEADS_TABLE',
-          payload: true
-        })
+  const fetchLeads = async (
+    isFilters?: boolean,
+    defaultPage?: boolean,
+    filtersPayload?: any
+  ) => {
+    try {
+      crmDispatch({
+        type: 'SET_IS_LOADING_LEADS_TABLE',
+        payload: true
+      })
 
-        const currentUser = getAgencyUser()
-        const agencyUser = currentUser?.agencyUserId?.id
-        if (!agencyUser) throw new Error('No agency user ID found')
-        setAgencyUserId(agencyUser)
+      const currentUser = getAgencyUser()
+      const agencyUser = currentUser?.agencyUserId?.id
+      if (!agencyUser) throw new Error('No agency user ID found')
+      setAgencyUserId(agencyUser)
 
-
-        if (
-          !debouncedSearchTerm &&
-          !isPaginationClicked &&
-          !paginationLoading
-        ) {
-          setIsLoading(true)
-        }
-
-        let response
-        const modifiedPayloadFilters = {
-          filters: crmState?.leadsFilters || [],
-          page: pageMetaData.current_page || 1,
-          pageSize: pageMetaData.limit || 5,
-          sortOrder: pageMetaData.sort_order || 'desc',
-          sortBy: pageMetaData.sort_by || 'createdAt',
-          ...filtersPayload
-        }
-
-        response = await getUniFiedFilters(modifiedPayloadFilters)
-
-        setPageMetaData(response.meta)
-
-        crmDispatch({
-          type: 'SET_LEADS_PAGINATION_META',
-          payload: response.meta as LeadsMetaData
-        })
-
-        response = {
-          leads: response.leads,
-          total: response.meta.total,
-          total_pages: response.meta.total_pages,
-          pageSize: response.meta.limit
-        }
-
-        if (defaultPage) {
-          localStorage.removeItem('selectedEmails')
-        }
-
-        setLeads(response.leads || [])
-
-        crmDispatch({
-          type: 'SET_LEADS',
-          payload: response.leads || []
-        })
-
-        if (
-          isPaginationClicked ||
-          searchTerm?.length == 0 ||
-          debouncedSearchTerm.length > 0
-        ) {
-          setLeads(response.leads || [])
-          setTotalPages(response.total_pages || 1)
-        }
-
-        setTotal(response.total || 0)
-        setTotalPages(response.total_pages || 1)
-        setTotalResults(response.total || 0)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (err: any) {
-        console.error(`Error fetching leads: ${err.message}`)
-      } finally {
-        setPaginationLoading(false)
-        setIsLoading(false)
-        crmDispatch({
-          type: 'SET_IS_LOADING_LEADS_TABLE',
-          payload: false
-        })
+      if (!debouncedSearchTerm && !isPaginationClicked && !paginationLoading) {
+        setIsLoading(true)
       }
+
+      let response
+      const modifiedPayloadFilters = {
+        filters: crmState?.leadsFilters || [],
+        page: pageMetaData.current_page || 1,
+        pageSize: pageMetaData.limit || 5,
+        sortOrder: pageMetaData.sort_order || 'desc',
+        sortBy: pageMetaData.sort_by || 'createdAt',
+        ...filtersPayload
+      }
+
+      response = await getUniFiedFilters(modifiedPayloadFilters)
+
+      setPageMetaData(response.meta)
+
+      crmDispatch({
+        type: 'SET_LEADS_PAGINATION_META',
+        payload: response.meta as LeadsMetaData
+      })
+
+      response = {
+        leads: response.leads,
+        total: response.meta.total,
+        total_pages: response.meta.total_pages,
+        pageSize: response.meta.limit
+      }
+
+      if (defaultPage) {
+        localStorage.removeItem('selectedEmails')
+      }
+
+      setLeads(response.leads || [])
+
+      crmDispatch({
+        type: 'SET_LEADS',
+        payload: response.leads || []
+      })
+
+      if (
+        isPaginationClicked ||
+        searchTerm?.length == 0 ||
+        debouncedSearchTerm.length > 0
+      ) {
+        setLeads(response.leads || [])
+        setTotalPages(response.total_pages || 1)
+      }
+
+      setTotal(response.total || 0)
+      setTotalPages(response.total_pages || 1)
+      setTotalResults(response.total || 0)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      console.error(`Error fetching leads: ${err.message}`)
+    } finally {
+      setPaginationLoading(false)
+      setIsLoading(false)
+      crmDispatch({
+        type: 'SET_IS_LOADING_LEADS_TABLE',
+        payload: false
+      })
     }
+  }
 
   const fetchLeadsForPopover = useCallback(
     async (append = false) => {
@@ -311,9 +301,9 @@ export const useLeads = () => {
     setPageMetaData(crmState.leadsPaginationMeta)
   }, [crmState.leadsPaginationMeta])
 
-  const handlePageChange = (page:number)=> {
-    fetchLeads(true,true,{
-      page: page,
+  const handlePageChange = (page: number) => {
+    fetchLeads(true, true, {
+      page: page
     })
   }
 
@@ -332,12 +322,7 @@ export const useLeads = () => {
       page: 1,
       pageSize: size
     })
-  }  
-
- 
-
-
-
+  }
 
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {
@@ -360,7 +345,7 @@ export const useLeads = () => {
 
   const exportLeads = useCallback(
     async (selectedEmails: string[] = []) => {
-      console.log(selectedEmails)
+      // console.log(selectedEmails)
       try {
         setIsLoading(true)
         setIsExporting(true)
@@ -396,7 +381,7 @@ export const useLeads = () => {
           payload.filter_field = ['userEmail']
           payload.filter_type = 'equals'
         }
-        console.log('payload: ', payload)
+        // console.log('payload: ', payload)
 
         const modifiedPayloadFilters = {
           filters: crmState?.leadsFilters || [],
@@ -404,9 +389,8 @@ export const useLeads = () => {
           pageSize: pageMetaData.limit || 5,
           sortOrder: pageMetaData.sort_order || 'desc',
           sortBy: pageMetaData.sort_by || 'createdAt',
-          export: true,
+          export: true
         }
-
 
         const response = await getUniFiedFilters(modifiedPayloadFilters)
 

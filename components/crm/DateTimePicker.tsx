@@ -27,7 +27,6 @@ export default function CalendarWithTime({
   const { crmDispatch, crmState } = useCRM()
   const { fetchLeads } = useLeads()
 
-
   const [localDateRange, setLocalDateRange] = useState<Range[]>([
     {
       startDate: crmState.datePicker.dateRange[0]?.startDate ?? new Date(),
@@ -60,7 +59,7 @@ export default function CalendarWithTime({
   const handleApply = async () => {
     setIsLoading(true)
 
-    console.log(localDateRange, 'localDateRange')
+    // console.log(localDateRange, 'localDateRange')
 
     const newStartDate = localDateRange[0]?.startDate
       ? new Date(localDateRange[0].startDate)
@@ -111,13 +110,16 @@ export default function CalendarWithTime({
         value: [newStartDate, newEndDate]
       }
 
-      const payload = [...currentFilters.filter(filter => filter.column !== newFilter.column), newFilter]
+      const payload = [
+        ...currentFilters.filter(filter => filter.column !== newFilter.column),
+        newFilter
+      ]
 
       crmDispatch({
         type: 'SET_LEADS_FILTERS',
         payload: payload
-      });
-  
+      })
+
       await fetchLeads(true, true, payload)
 
       setIsLoading(false)
@@ -142,7 +144,7 @@ export default function CalendarWithTime({
   return (
     <div className='flex flex-col items-center gap-4 rounded-sm border border-gray-100 bg-white p-2 shadow-md shadow-gray-300'>
       <div className='relative top-2 w-full max-w-md'>
-        <div className='flex cursor-pointer items-center rounded-lg border border-[#D3D6DA] text-[#1D2126] bg-white px-3 py-2 shadow-sm'>
+        <div className='flex cursor-pointer items-center rounded-lg border border-[#D3D6DA] bg-white px-3 py-2 text-[#1D2126] shadow-sm'>
           <input
             type='text'
             readOnly
@@ -155,7 +157,8 @@ export default function CalendarWithTime({
             width={20}
             height={20}
             style={{
-              filter: "brightness(0) saturate(100%) invert(36%) sepia(9%) saturate(636%) hue-rotate(182deg) brightness(94%) contrast(87%)"
+              filter:
+                'brightness(0) saturate(100%) invert(36%) sepia(9%) saturate(636%) hue-rotate(182deg) brightness(94%) contrast(87%)'
             }}
           />
         </div>

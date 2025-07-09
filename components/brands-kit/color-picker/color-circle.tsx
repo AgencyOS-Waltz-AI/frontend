@@ -17,7 +17,7 @@ export function ColorCircle({
   loading
 }: ColorCircleProps) {
   const [isHovered, setIsHovered] = useState(false)
-  console.log({loading})
+  // console.log({loading})
 
   return (
     <div
@@ -38,7 +38,11 @@ export function ColorCircle({
             className='absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white hover:bg-gray-100'
             aria-label='Remove color'
           >
-            {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : <X className='h-4 w-4' />}
+            {loading ? (
+              <Loader2 className='h-4 w-4 animate-spin' />
+            ) : (
+              <X className='h-4 w-4' />
+            )}
           </button>
         )}
       </div>

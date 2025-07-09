@@ -11,16 +11,19 @@ interface AnalyticsPageWrapperProps {
  * Wrapper component that conditionally renders analytics content or blocked page
  * based on cookie consent settings
  */
-export function AnalyticsPageWrapper({ children, pageName }: AnalyticsPageWrapperProps) {
+export function AnalyticsPageWrapper({
+  children,
+  pageName
+}: AnalyticsPageWrapperProps) {
   const { hasAccess, reason, missingConsent } = useAnalyticsAccess()
 
   // Debug logging in development
   if (process.env.NODE_ENV === 'development') {
-    console.log(`🔒 AnalyticsPageWrapper [${pageName}]:`, {
-      hasAccess,
-      reason,
-      missingConsent
-    })
+    // console.log(`🔒 AnalyticsPageWrapper [${pageName}]:`, {
+    //   hasAccess,
+    //   reason,
+    //   missingConsent
+    // })
   }
 
   if (!hasAccess) {
@@ -30,4 +33,4 @@ export function AnalyticsPageWrapper({ children, pageName }: AnalyticsPageWrappe
   return <>{children}</>
 }
 
-export default AnalyticsPageWrapper 
+export default AnalyticsPageWrapper

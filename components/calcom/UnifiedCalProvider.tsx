@@ -178,7 +178,7 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         variant: 'default'
       })
     } catch (error) {
-      console.log(error)
+      console.error(error)
       toast({
         title: 'Failed to copy',
         description: 'Please try copying the link manually.',

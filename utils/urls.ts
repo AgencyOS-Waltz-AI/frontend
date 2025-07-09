@@ -12,7 +12,7 @@ export const getRegionBasedBaseUrl = (region: string) => {
 }
 
 export const getRegionBasedSupabaseUrl = (region: string) => {
-  console.log('Getting region based supabase url for region', region)
+  // console.log('Getting region based supabase url for region', region)
   if (region.includes('us')) {
     return ENV.SUPABASE_URL_US
   } else if (region.includes('eu')) {

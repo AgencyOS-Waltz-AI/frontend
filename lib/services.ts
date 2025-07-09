@@ -546,7 +546,7 @@ export const getMatomoSite = async (
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -622,7 +622,7 @@ export const getRegionalMapTopFiveCountries = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return []
   }
 }
@@ -651,7 +651,7 @@ export const getRegionalMapCountriesIframe = async (
     // console.log('response', response.data)
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -674,7 +674,7 @@ export const getHeatMap = async (
     return response.data
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -698,7 +698,7 @@ export const createHeatMap = async (
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -736,7 +736,7 @@ export const getClickStreamVisitDetails = async ({
     // console.log('getClickStreamVisitDetails payload:', response.data)
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -776,7 +776,7 @@ export const getPageSpeedPerformance = async ({
     // )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -818,7 +818,7 @@ export const getPageImpactOnUserEngagement = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     // return null
     throw error
   }
@@ -852,7 +852,7 @@ export const getPageUserEngagementImpact = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return []
   }
 }
@@ -886,7 +886,7 @@ export const getUserBehaviourAnalysis = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -918,7 +918,7 @@ export const getDropOffAnalysis = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -1069,7 +1069,7 @@ export const getUserBehaviourScrollDepth = async ({
     // console.log('response.data', response.data)
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -1192,7 +1192,7 @@ export const getDropOffAnalysisByTrafficType = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -1214,7 +1214,7 @@ export const getDropOffAnalysisByVisitorType = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -1306,7 +1306,7 @@ export const SaveFormData = async (payload: saveFormPayload) => {
       ...payload
     })
   } catch (error) {
-    console.log(error)
+    console.error(error)
   }
 }
 
@@ -1316,7 +1316,7 @@ export const getAllCountries = async (): Promise<Countries[] | null> => {
     const response = await apiClient.get<Countries[]>(`/filter/countries`)
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -1327,7 +1327,7 @@ export const getAllStates = async (): Promise<States[] | null> => {
     const response = await apiClient.get<States[]>(`/filter/states`)
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -1338,7 +1338,7 @@ export const getAllCities = async (): Promise<Cities[] | null> => {
     const response = await apiClient.get<Cities[]>(`/filter/cities`)
     return response.data
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return null
   }
 }
@@ -1392,8 +1392,10 @@ export interface CreditStatus {
 
 export const getCreditStatus = async (): Promise<CreditStatus | null> => {
   try {
-    const apiClient = await getAxiosApiClientByUser();
-    const response = await apiClient.get<CreditStatus>('/credit-settings/status')
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.get<CreditStatus>(
+      '/credit-settings/status'
+    )
     return response.data
   } catch (error) {
     console.error('Error fetching credit status:', error)

@@ -15,8 +15,8 @@ import { toast } from '@/hooks/use-toast'
 import { useRouter } from 'next/navigation'
 import { EmailCampaignData, TemplateDetail } from '@/utils/interfaces'
 import dayjs from 'dayjs'
-import utc from 'dayjs/plugin/utc';
-import tz from "dayjs/plugin/timezone";
+import utc from 'dayjs/plugin/utc'
+import tz from 'dayjs/plugin/timezone'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function TemplatesOverview({ params }: any) {
@@ -88,7 +88,7 @@ export default function TemplatesOverview({ params }: any) {
         setIsCampaginLoaded(false)
       }
     } catch (error) {
-      console.log(error, 'error')
+      console.error(error, 'error')
       setIsCampaginLoaded(false)
     }
   }
@@ -96,9 +96,9 @@ export default function TemplatesOverview({ params }: any) {
   const handleCompaign = async (formData: EmailCampaignData) => {
     try {
       // Check if at least one email or tag is selected
-      const hasEmails = formData?.send_to_emails?.length > 0;
-      const hasTags = crmState?.campaignIncludedTags?.length > 0;
-      
+      const hasEmails = formData?.send_to_emails?.length > 0
+      const hasTags = crmState?.campaignIncludedTags?.length > 0
+
       if (!hasEmails && !hasTags) {
         toast({
           title: 'Error',
@@ -146,8 +146,8 @@ export default function TemplatesOverview({ params }: any) {
         contentHtml: templateDetail?.contentHtml || {},
         scheduled: formData?.scheduled === 'send-now' ? false : true,
         scheduledAt: formData.scheduledAt
-                  ? dayjs.tz(formData.scheduledAt, dayjs.tz.guess()).utc().format()
-                  : new Date().toISOString(),
+          ? dayjs.tz(formData.scheduledAt, dayjs.tz.guess()).utc().format()
+          : new Date().toISOString(),
         isSentAll: templateDetail?.isSentAll || false,
         status: 'CREATED',
         numberOfEmailsOpened: 0,
@@ -157,8 +157,13 @@ export default function TemplatesOverview({ params }: any) {
         targetAudience: {
           emails: formData.send_to_emails || [],
           exclude_tags:
-            crmState?.campaignExcludedTags.map((tag: Tag) => tag?.id)?.filter(e=>e) || [],
-          tags: crmState?.campaignIncludedTags.map((tag: Tag) => tag?.id)?.filter(e=>e) || [],
+            crmState?.campaignExcludedTags
+              .map((tag: Tag) => tag?.id)
+              ?.filter(e => e) || [],
+          tags:
+            crmState?.campaignIncludedTags
+              .map((tag: Tag) => tag?.id)
+              ?.filter(e => e) || [],
           exclude_emails: formData.dont_send_to_emails || []
         },
         sentAt: Date.now().toString(),
@@ -207,7 +212,6 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       // console.log('formData', formData)
-      
     } catch (error) {
       console.error('Error adding contact:', {
         error,

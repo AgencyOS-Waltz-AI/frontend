@@ -56,7 +56,7 @@ export async function saveLandingPage(
 ) {
   try {
     // Start a transaction to ensure all updates are atomic
-    console.log("============== saveLandingPage =============")
+    // console.log('============== saveLandingPage =============')
     const wrapper = content.pages?.[0]?.frames?.[0]?.component
     const sections = (wrapper?.components?.filter(comp => {
       const section = comp as Section
@@ -95,7 +95,7 @@ export async function saveLandingPage(
           utmParams: utmParams !== undefined ? utmParams : undefined,
           url: url || undefined
         }
-        console.log(updateData,"conten");
+        // console.log(updateData, 'conten')
 
         const updatedPage = await tx.landingPage.update({
           where: { landingPageId },
@@ -135,8 +135,7 @@ export async function saveLandingPage(
             }
           })
         } else {
-
-          console.log('===== page.update ====',page.pageId)
+          // console.log('===== page.update ====', page.pageId)
           // Update existing page with new content
           page = await tx.page.update({
             where: { pageId: page.pageId },
@@ -483,16 +482,16 @@ export async function saveCustomPage(
   pageId?: string
 ) {
   try {
-    console.log("====== pageId =======",pageId)
+    // console.log('====== pageId =======', pageId)
     if (pageId) {
-      console.log('=== yes page id ===')
+      // console.log('=== yes page id ===')
       const existingPage = await prisma.page.findFirst({
         where: {
           landingPageId,
           pagePath: pageName
         }
       })
-      
+
       if (existingPage && existingPage?.pageId !== pageId) {
         return {
           success: false,
@@ -506,136 +505,135 @@ export async function saveCustomPage(
             updatedAt: new Date()
           }
         })
-        
+
         return { success: true, data: updatedPage }
       }
     }
-      
-    if(!pageId){
-          console.log('=== no page id ===')
-    const result = await prisma.$transaction(
-      async tx => {
-        // 1. Update Landing Page
-        const updateData: Prisma.LandingPageUpdateInput = {
-          // content: content as unknown as Prisma.InputJsonValue,
-          updatedAt: new Date()
-        }
 
-        if (utmParams !== undefined) {
-          updateData.utmParams = utmParams
-        }
-
-        if (subDomain) {
-          updateData.allocatedDomain = subDomain
-        }
-
-        const updatedPage = await tx.landingPage.update({
-          where: { landingPageId },
-          data: updateData
-        })
-
-        // 2. Check if page exists with the custom pageName
-        // let page = await tx.page.findFirst({
-        //   where: {
-        //     landingPageId,
-        //     pageName
-        //   }
-        // })
-
-        // if (!page) {
-        // Create new page if it doesn't exist
-        const pageId = uuid()
-        const page = await tx.page.create({
-          data: {
-            pageId,
-            funnelId,
-            landingPageId,
-            pageName,
-            pageDescription: `Custom page - ${pageName}`,
-            contentJson: content as unknown as Prisma.InputJsonValue,
-            status: true,
-            conversionGoal: 0,
-            tagName: `${pageName} Page` // Add tagName for custom page
+    if (!pageId) {
+      // console.log('=== no page id ===')
+      const result = await prisma.$transaction(
+        async tx => {
+          // 1. Update Landing Page
+          const updateData: Prisma.LandingPageUpdateInput = {
+            // content: content as unknown as Prisma.InputJsonValue,
+            updatedAt: new Date()
           }
-        })
-        // console.log('Created new custom page:', page)
-        // } else {
-        //   // Update existing page
-        //   page = await tx.page.update({
-        //     where: { pageId: page.pageId },
-        //     data: {
-        //       contentJson: content as unknown as Prisma.InputJsonValue,
-        //       updatedAt: new Date()
-        //     }
-        //   })
-        //   console.log('Updated existing custom page:', page)
-        // }
 
-        // 3. Handle Sections
-        // await tx.section.deleteMany({
-        //   where: { pageId: page.pageId }
-        // })
+          if (utmParams !== undefined) {
+            updateData.utmParams = utmParams
+          }
 
-        const wrapper = content.pages?.[0]?.frames?.[0]?.component
-        const sections = (wrapper?.components?.filter(
-          comp => (comp as Section).attributes?.['data-is-section'] === 'true'
-        ) || []) as Section[]
+          if (subDomain) {
+            updateData.allocatedDomain = subDomain
+          }
 
-        const sectionPromises = sections.map(async (section: Section) => {
-          // console.log('section', section)
-          const position = parseInt(
-            section.attributes?.['data-section-position'] || '0',
-            10
-          )
+          const updatedPage = await tx.landingPage.update({
+            where: { landingPageId },
+            data: updateData
+          })
 
-          const sectionName =
-            section.attributes?.['data-section-name'] || 'Unknown Section'
-          const sectionDescription =
-            section.attributes?.['data-section-description'] ||
-            `Unknown Section at position ${position}`
+          // 2. Check if page exists with the custom pageName
+          // let page = await tx.page.findFirst({
+          //   where: {
+          //     landingPageId,
+          //     pageName
+          //   }
+          // })
 
-          // Set tagName based on various conditions, ensuring it matches data-section-name when present
-          const tagName =
-            section.attributes?.['data-section-name'] || // Use data-section-name as tagName if available
-            section.attributes?.['tagName'] || // Fallback to existing tagName
-            (section.attributes?.['data-block-id'] === 'column1'
-              ? '100% Width Column'
-              : section.attributes?.['data-block-id'] === 'column2'
-                ? 'Two Equal Columns'
-                : section.attributes?.['data-block-id'] === 'column3'
-                  ? 'Three Equal Columns'
-                  : section.attributes?.['data-block-id'] === 'column3-7'
-                    ? 'Asymmetric Columns (30/70)'
-                    : section.attributes?.['data-block-id'] === 'table'
-                      ? 'Layout Section' // New fallback for table sections
-                      : sectionName) // Use sectionName as final fallback
-
-          return tx.section.create({
+          // if (!page) {
+          // Create new page if it doesn't exist
+          const pageId = uuid()
+          const page = await tx.page.create({
             data: {
-              pageId: page.pageId,
-              sectionName,
-              sectionDescription,
-              contentJson: section as unknown as Prisma.InputJsonValue,
+              pageId,
+              funnelId,
+              landingPageId,
+              pageName,
+              pageDescription: `Custom page - ${pageName}`,
+              contentJson: content as unknown as Prisma.InputJsonValue,
               status: true,
-              order: position,
-              tagName // Always include tagName
+              conversionGoal: 0,
+              tagName: `${pageName} Page` // Add tagName for custom page
             }
           })
-        })
+          // console.log('Created new custom page:', page)
+          // } else {
+          //   // Update existing page
+          //   page = await tx.page.update({
+          //     where: { pageId: page.pageId },
+          //     data: {
+          //       contentJson: content as unknown as Prisma.InputJsonValue,
+          //       updatedAt: new Date()
+          //     }
+          //   })
+          //   console.log('Updated existing custom page:', page)
+          // }
 
-        await Promise.all(sectionPromises)
+          // 3. Handle Sections
+          // await tx.section.deleteMany({
+          //   where: { pageId: page.pageId }
+          // })
 
-        return { updatedPage, page }
-      },
-      {
-        timeout: 60000,
-        maxWait: 5000
-      }
-    )
-  
+          const wrapper = content.pages?.[0]?.frames?.[0]?.component
+          const sections = (wrapper?.components?.filter(
+            comp => (comp as Section).attributes?.['data-is-section'] === 'true'
+          ) || []) as Section[]
 
-    return { success: true, data: result.updatedPage, page: result.page }
-  }
+          const sectionPromises = sections.map(async (section: Section) => {
+            // console.log('section', section)
+            const position = parseInt(
+              section.attributes?.['data-section-position'] || '0',
+              10
+            )
+
+            const sectionName =
+              section.attributes?.['data-section-name'] || 'Unknown Section'
+            const sectionDescription =
+              section.attributes?.['data-section-description'] ||
+              `Unknown Section at position ${position}`
+
+            // Set tagName based on various conditions, ensuring it matches data-section-name when present
+            const tagName =
+              section.attributes?.['data-section-name'] || // Use data-section-name as tagName if available
+              section.attributes?.['tagName'] || // Fallback to existing tagName
+              (section.attributes?.['data-block-id'] === 'column1'
+                ? '100% Width Column'
+                : section.attributes?.['data-block-id'] === 'column2'
+                  ? 'Two Equal Columns'
+                  : section.attributes?.['data-block-id'] === 'column3'
+                    ? 'Three Equal Columns'
+                    : section.attributes?.['data-block-id'] === 'column3-7'
+                      ? 'Asymmetric Columns (30/70)'
+                      : section.attributes?.['data-block-id'] === 'table'
+                        ? 'Layout Section' // New fallback for table sections
+                        : sectionName) // Use sectionName as final fallback
+
+            return tx.section.create({
+              data: {
+                pageId: page.pageId,
+                sectionName,
+                sectionDescription,
+                contentJson: section as unknown as Prisma.InputJsonValue,
+                status: true,
+                order: position,
+                tagName // Always include tagName
+              }
+            })
+          })
+
+          await Promise.all(sectionPromises)
+
+          return { updatedPage, page }
+        },
+        {
+          timeout: 60000,
+          maxWait: 5000
+        }
+      )
+
+      return { success: true, data: result.updatedPage, page: result.page }
+    }
   } catch (error) {
     console.error('Error in saveCustomPage:', error)
     return { success: false, error }
