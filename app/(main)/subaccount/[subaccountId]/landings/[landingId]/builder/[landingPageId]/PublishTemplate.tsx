@@ -117,6 +117,7 @@ export default function PublishTemplate({
   useEffect(() => {
     if (landingPageDetails?.Page && landingPageDetails?.Page?.length > 0) {
       const currentPage = landingPageDetails.Page.find(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (page: any) => page.pageName === editorData?.selectedDropdownPage
       )
       if (currentPage) {

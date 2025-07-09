@@ -147,8 +147,8 @@ export function registerAddStepCommand(editor: Editor) {
         steps.push(`Step ${newStep}`)
 
         // Update the trait and attribute
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const stepsTrait = traits?.models?.find(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (t: any) => t.get('name') === 'steps-list'
         )
         if (stepsTrait) {
