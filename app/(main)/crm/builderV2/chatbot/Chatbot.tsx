@@ -216,7 +216,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                   <span className="text-sm font-medium text-blue-600">!</span>
                 </div>
                 <span className="text-[16px] font-normal ml-3">
-                  Email creation will cost 0.04 credits
+                  Email creation will cost 50 credits
                 </span>
               </div>
             )}

@@ -118,6 +118,14 @@ export default function Sidebar({
     [pathname]
   )
 
+  const isSubLinkExactlyActive = useCallback(
+    (subLink: ISidebarLink) => {
+      const fullPath = getFullPath(subLink)
+      return pathname === fullPath
+    },
+    [pathname, getFullPath]
+  )
+
   const handleSignOut = async () => {
     setIsLoggingOut(true)
     localStorage.removeItem('landingPage')
@@ -126,14 +134,6 @@ export default function Sidebar({
     setIsLoggingOut(false)
     router.push('/agency/signin')
   }
-
-  const isExactPathActive = useCallback(
-    (path: string | undefined) => {
-      if (!path) return false
-      return pathname === `/${path}`
-    },
-    [pathname]
-  )
 
   useEffect(() => {
     const initialOpenMenus: Record<string, boolean> = {}
@@ -269,7 +269,7 @@ export default function Sidebar({
                     <button
                       onClick={e => {
                         e.stopPropagation()
-                        handleMainMenuClick(link)
+                        setOpenMenus(prev => ({ ...prev, [link.id]: true }))
                       }}
                       className='focus:outline-none'
                     >
@@ -302,7 +302,7 @@ export default function Sidebar({
             >
               <div className='pl-[37px]'>
                 {link.subLinks.map(subLink => {
-                  const isSubLinkActive = isExactPathActive(subLink.path)
+                  const isSubLinkActive = isSubLinkExactlyActive(subLink)
                   const subLinkTextColor = isSubLinkActive
                     ? 'text-[#FE6434]'
                     : 'text-gray-500'
@@ -311,7 +311,11 @@ export default function Sidebar({
                       <div className='flex w-full cursor-pointer items-center gap-4 px-3 py-2.5'>
                         <Link
                           href={getFullPath(subLink)}
-                          className='flex w-full items-center gap-4'
+                          className={` ${
+                            isSubLinkActive
+                              ? `rounded-[10px] bg-[#FFF0EB] p-2`
+                              : ''
+                          } flex w-full items-center gap-4 text-[#5C6167]`}
                           onClick={() => {
                             onClose()
                           }}
@@ -323,7 +327,7 @@ export default function Sidebar({
                                 })
                               : null}
                             <span
-                              className={`text-sm font-medium ${subLinkTextColor} w-full`}
+                              className={`w-full text-sm font-medium text-[#5C6167]`}
                             >
                               {subLink.title}
                             </span>

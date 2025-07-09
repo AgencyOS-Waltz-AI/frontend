@@ -14,6 +14,7 @@ import { FormStateManager } from './utils/state-manager'
 import { initializeFormNavigation, updateFormButtons } from './utils/form-handlers'
 import { fetchCustomFields } from '../../utils/api'
 import type { CustomFieldOption } from '../../types'
+import { Component } from 'grapesjs'
 
 interface TagObject {
   value: string
@@ -92,6 +93,20 @@ export class customFormPlugin {
       // attributes: {
       //   class: 'fa fa-wpforms fa-4x'
       // }
+    })
+    this.editor.on('component:add', async (component: Component) => {
+      if (component.get('type') === 'custom-form' || component.get('type') === 'contact-form') {
+        try {
+          // Fetch custom fields when the multi-form is added
+          const customFields = await fetchCustomFields()
+          
+          // Register field components with all fields
+          registerFieldComponents(this.editor, customFields)
+          
+        } catch (error) {
+          console.error('Error fetching custom fields for multi-form:', error)
+        }
+      }
     })
   }
 
