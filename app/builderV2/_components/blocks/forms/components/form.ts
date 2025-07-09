@@ -82,234 +82,183 @@ export function registerFormComponent(
             text: 'Add New Step',
             full: false,
             command: 'add-form-step'
-          },
-          
-        ],
-        script: function () {
-          const formEl = this.querySelector('form')
-          // eslint-disable-next-line @typescript-eslint/no-this-alias
-          const formContainer = this
-
-          const nextButtons = formContainer.querySelectorAll('.next-step-btn')
-          const prevButtons = formContainer.querySelectorAll('.prev-step-btn')
-
-          Array.from(nextButtons as NodeListOf<HTMLElement>).forEach(btn => {
-            btn.addEventListener(
-              'click',
-              (e: { preventDefault: () => void; currentTarget: any }) => {
-                e.preventDefault()
-
-                const clickedBtn = e.currentTarget
-                const currentStep = clickedBtn.closest('.form-step')
-                if (!currentStep) return
-
-                const stepNum = parseInt(
-                  currentStep.getAttribute('data-step') || '0'
-                )
-                const form = currentStep.closest('form')
-                if (!form) return
-
-                const formContainer = form.closest('.custom-form-container')
-                if (!formContainer) return
-
-                const nextStep = form.querySelector(
-                  `.form-step[data-step="${stepNum + 1}"]`
-                )
-
-                if (nextStep) {
-                  currentStep.classList.remove('active')
-                  nextStep.classList.add('active')
-
-                  const progressSteps = formContainer.querySelectorAll(
-                    '.form-progress .step'
-                  )
-
-                  Array.from(progressSteps as NodeListOf<HTMLElement>).forEach(
-                    step => {
-                      const progressStepNum = parseInt(
-                        step.getAttribute('data-step') || '0'
-                      )
-                      if (progressStepNum <= stepNum + 1) {
-                        step.classList.add('active')
-                      }
-                    }
-                  )
-                }
-              }
-            )
-          })
-
-          Array.from(prevButtons as NodeListOf<HTMLElement>).forEach(btn => {
-            btn.addEventListener(
-              'click',
-              (e: { preventDefault: () => void; currentTarget: any }) => {
-                e.preventDefault()
-
-                const clickedBtn = e.currentTarget
-                const currentStep = clickedBtn.closest('.form-step')
-                if (!currentStep) return
-
-                const stepNum = parseInt(
-                  currentStep.getAttribute('data-step') || '0'
-                )
-                const form = currentStep.closest('form')
-                if (!form) return
-
-                const formContainer = form.closest('.custom-form-container')
-                if (!formContainer) return
-
-                const prevStep = form.querySelector(
-                  `.form-step[data-step="${stepNum - 1}"]`
-                )
-
-                if (prevStep) {
-                  currentStep.classList.remove('active')
-                  prevStep.classList.add('active')
-
-                  const progressSteps = formContainer.querySelectorAll(
-                    '.form-progress .step'
-                  )
-
-                  Array.from(progressSteps as NodeListOf<HTMLElement>).forEach(
-                    step => {
-                      const progressStepNum = parseInt(
-                        step.getAttribute('data-step') || '0'
-                      )
-                      if (progressStepNum > stepNum - 1) {
-                        step.classList.remove('active')
-                      }
-                    }
-                  )
-                }
-              }
-            )
-          })
-
-          if (formEl) {
-            formEl.addEventListener(
-              'submit',
-              async function (this: HTMLFormElement, e: any) {
-                e.preventDefault()
-
-                try {
-                  const formData = new FormData(this)
-                  const jsonData = {} as any
-                  formData.forEach((value, key) => {
-                    jsonData[key] = value
-                  })
-                  const savedTags =
-                    formContainer.getAttribute('data-tags') || '[]'
-                  const parsedTags = JSON.parse(savedTags)
-
-                  // console.log('Form jsonData:', jsonData)
-
-                  const sectionEl = formContainer.closest(
-                    '[data-gjs-type="section"]'
-                  )
-                  const sectionId = sectionEl ? sectionEl.id : ''
-
-                  const formName =
-                    formContainer.getAttribute('form_name') || 'Multi Form'
-
-                  const request_body = {
-                    typeOf: formContainer.getAttribute('form_type') || 'Lead',
-                    userEmail: jsonData.email || '',
-                    formData: jsonData,
-                    agencyUserId: formContainer.getAttribute('agency_user_id'),
-                    lpSource:
-                      formContainer.getAttribute('lpSource') || 'notprovided',
-                    formName,
-                    tags: parsedTags
-                    // sectionId
-                  }
-
-                  // console.log('Form submission data:', request_body)
-                  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
-
-                  fetch(`${baseUrl}/form/submit`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(request_body)
-                  })
-                    .then(response => {
-                      if (response.ok) {
-                        showToast(
-                          formContainer.getAttribute('success_message') ||
-                            'Data has been submitted',
-                          true
-                        )
-                        this.reset()
-
-                        const steps =
-                          formContainer.querySelectorAll('.form-step')
-                        steps.forEach((step: any) =>
-                          step.classList.remove('active')
-                        )
-                        if (steps[0]) steps[0].classList.add('active')
-
-                        const progressSteps = formContainer.querySelectorAll(
-                          '.form-progress .step'
-                        )
-                        progressSteps.forEach((step: any, index: any) => {
-                          if (index === 0) {
-                            step.classList.add('active')
-                          } else {
-                            step.classList.remove('active')
-                          }
-                        })
-                      } else {
-                        response.json().then(data => {
-                          let errorMessage = 'Submission failed'
-
-                          if (typeof data.detail === 'string') {
-                            errorMessage = data.detail
-                          } else if (
-                            Array.isArray(data.detail) &&
-                            data.detail.length > 0
-                          ) {
-                            errorMessage = data.detail[0]?.msg || errorMessage
-                          }
-                          showToast(errorMessage, false)
-                        })
-                      }
-                    })
-                    .catch(error => {
-                      console.error('Form submission error:', error)
-                      showToast('Error occurred while saving data', false)
-                    })
-                } catch (error) {
-                  showToast('Error occurred while saving data', false)
-                  console.error(error)
-                }
-
-                function showToast(message: any, isSuccess: any) {
-                  const toast = document.createElement('div')
-                  toast.className = isSuccess
-                    ? 'form-toast success'
-                    : 'form-toast error'
-                  toast.textContent = message
-                  document.body.appendChild(toast)
-
-                  setTimeout(() => {
-                    toast.classList.add('show')
-                  }, 100)
-
-                  setTimeout(() => {
-                    toast.classList.remove('show')
-                    setTimeout(() => {
-                      document.body.removeChild(toast)
-                    }, 300)
-                  }, 3000)
-                }
-              }
-            )
           }
+        ],
+        script: `
+        const formEl = this.querySelector('form');
+        const formContainer = this;
+      
+        const nextButtons = formContainer.querySelectorAll('.next-step-btn');
+        const prevButtons = formContainer.querySelectorAll('.prev-step-btn');
+      
+        Array.from(nextButtons).forEach(btn => {
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+      
+            const clickedBtn = e.currentTarget;
+            const currentStep = clickedBtn.closest('.form-step');
+            if (!currentStep) return;
+      
+            const stepNum = parseInt(currentStep.getAttribute('data-step') || '0');
+            const form = currentStep.closest('form');
+            if (!form) return;
+      
+            const formContainer = form.closest('.custom-form-container');
+            if (!formContainer) return;
+      
+            const nextStep = form.querySelector(\`.form-step[data-step="\${stepNum + 1}"]\`);
+            if (nextStep) {
+              currentStep.classList.remove('active');
+              nextStep.classList.add('active');
+      
+              const progressSteps = formContainer.querySelectorAll('.form-progress .step');
+              Array.from(progressSteps).forEach(step => {
+                const progressStepNum = parseInt(step.getAttribute('data-step') || '0');
+                if (progressStepNum <= stepNum + 1) {
+                  step.classList.add('active');
+                }
+              });
+            }
+          });
+        });
+      
+        Array.from(prevButtons).forEach(btn => {
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+      
+            const clickedBtn = e.currentTarget;
+            const currentStep = clickedBtn.closest('.form-step');
+            if (!currentStep) return;
+      
+            const stepNum = parseInt(currentStep.getAttribute('data-step') || '0');
+            const form = currentStep.closest('form');
+            if (!form) return;
+      
+            const formContainer = form.closest('.custom-form-container');
+            if (!formContainer) return;
+      
+            const prevStep = form.querySelector(\`.form-step[data-step="\${stepNum - 1}"]\`);
+            if (prevStep) {
+              currentStep.classList.remove('active');
+              prevStep.classList.add('active');
+      
+              const progressSteps = formContainer.querySelectorAll('.form-progress .step');
+              Array.from(progressSteps).forEach(step => {
+                const progressStepNum = parseInt(step.getAttribute('data-step') || '0');
+                if (progressStepNum > stepNum - 1) {
+                  step.classList.remove('active');
+                }
+              });
+            }
+          });
+        });
+      
+        if (formEl) {
+          formEl.addEventListener('submit', async function(e) {
+            e.preventDefault();
+      
+            try {
+              const formData = new FormData(this);
+              const jsonData = {};
+              formData.forEach((value, key) => {
+                jsonData[key] = value;
+              });
+      
+              const savedTags = formContainer.getAttribute('data-tags') || '[]';
+              const parsedTags = JSON.parse(savedTags);
+              const sectionEl = formContainer.closest('[data-gjs-type="section"]');
+              const sectionId = sectionEl ? sectionEl.id : '';
+              const formName = formContainer.getAttribute('form_name') || 'Multi Form';
+      
+              const request_body = {
+                typeOf: formContainer.getAttribute('form_type') || 'Lead',
+                userEmail: jsonData.email || '',
+                formData: jsonData,
+                agencyUserId: formContainer.getAttribute('agency_user_id'),
+                lpSource: formContainer.getAttribute('lpSource') || 'notprovided',
+                formName,
+                tags: parsedTags
+              };
+      
+              const baseUrl = await window.getRegionBasedBaseUrlFromUserRegion();
+      
+              fetch(\`\${baseUrl}/form/submit\`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(request_body)
+              })
+              .then(response => {
+                if (response.ok) {
+                  showToast(formContainer.getAttribute('success_message') || 'Data has been submitted', true);
+                  this.reset();
+      
+                  const steps = formContainer.querySelectorAll('.form-step');
+                  steps.forEach(step => step.classList.remove('active'));
+                  if (steps[0]) steps[0].classList.add('active');
+      
+                  const progressSteps = formContainer.querySelectorAll('.form-progress .step');
+                  progressSteps.forEach((step, index) => {
+                    if (index === 0) {
+                      step.classList.add('active');
+                    } else {
+                      step.classList.remove('active');
+                    }
+                  });
+                } else {
+                  response.json().then(data => {
+                    let errorMessage = 'Submission failed';
+                    if (typeof data.detail === 'string') {
+                      errorMessage = data.detail;
+                    } else if (Array.isArray(data.detail) && data.detail.length > 0) {
+                      errorMessage = data.detail[0]?.msg || errorMessage;
+                    }
+                    showToast(errorMessage, false);
+                  });
+                }
+              })
+              .catch(error => {
+                console.error('Form submission error:', error);
+                showToast('Error occurred while saving data', false);
+              });
+            } catch (error) {
+              showToast('Error occurred while saving data', false);
+              console.error(error);
+            }
+      
+            function showToast(message, isSuccess) {
+              const toast = document.createElement('div');
+              toast.className = isSuccess ? 'form-toast success' : 'form-toast error';
+              toast.textContent = message;
+              document.body.appendChild(toast);
+      
+              setTimeout(() => {
+                toast.classList.add('show');
+              }, 100);
+      
+              setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                  document.body.removeChild(toast);
+                }, 300);
+              }, 3000);
+            }
+          });
         }
+      `
       },
       init() {
         this.on('change:attributes', this.handleAttrChange)
       },
-      handleAttrChange() {}
+      handleAttrChange() {},
+
+      toJSON(opts = {}) {
+        const obj = super.toJSON ? super.toJSON(opts) : { ...this.attributes }
+        if (!obj.tagName) obj.tagName = this.get('tagName')
+        if (!obj.script && this.get('script')) obj.script = this.get('script')
+        if (!obj.style && this.get('style')) obj.style = this.get('style')
+
+        return obj
+      }
     },
     view: {
       init() {
@@ -341,21 +290,21 @@ export function registerFormComponent(
   //     container.style.display = 'flex';
   //     container.style.flexDirection = 'column';
   //     container.style.gap = '8px';
-  
+
   //     // Helper to render the list
   //     const render = () => {
   //       // Always get the latest steps from component attributes
   //       let steps = component.get('attributes')?.['steps-list'] || [];
   //       console.log({steps})
   //       steps = Array.isArray(steps) ? steps : [];
-  
+
   //       container.innerHTML = '';
   //       steps.forEach((step: string, idx: number) => {
   //         const row = document.createElement('div');
   //         row.style.display = 'flex';
   //         row.style.alignItems = 'center';
   //         row.style.gap = '8px';
-  
+
   //         const input = document.createElement('input');
   //         input.type = 'text';
   //         input.value = step;
@@ -366,7 +315,7 @@ export function registerFormComponent(
   //           steps[idx] = input.value;
   //           updateTrait(steps);
   //         };
-  
+
   //         // Lucide Trash SVG icon
   //         const del = document.createElement('span');
   //         del.innerHTML = `
@@ -384,14 +333,10 @@ export function registerFormComponent(
   //         del.style.alignItems = 'center';
   //         del.style.color = '#ff4d4f';
   //         del.title = 'Delete step';
-  
+
   //         del.onclick = () => {
 
-            
-
-          
-
-  //           const stepName = steps[idx]; 
+  //           const stepName = steps[idx];
   //           steps.splice(idx, 1);
   //           const renumberedSteps = steps.map((_: any, i: number) => `Step ${i + 1}`);
 
@@ -399,9 +344,9 @@ export function registerFormComponent(
   //           if (stepName) {
   //             editor.runCommand('remove-form-step-by-name', { stepName });
   //           }
-            
+
   //         };
-  
+
   //         row.appendChild(input);
   //         row.appendChild(del);
   //         container.appendChild(row);
@@ -411,9 +356,9 @@ export function registerFormComponent(
   //     //   // Always get the latest steps from component attributes
   //     //   let steps = component.get('attributes')?.['steps-list'] || [];
   //     //   steps = Array.isArray(steps) ? steps : [];
-      
+
   //     //   container.innerHTML = '';
-      
+
   //     //   steps.forEach((step: string, idx: number) => {
   //     //     const row = document.createElement('div');
   //     //     row.style.display = 'flex';
@@ -421,7 +366,7 @@ export function registerFormComponent(
   //     //     row.style.gap = '8px';
   //     //     row.draggable = true;
   //     //     row.style.cursor = 'grab';
-      
+
   //     //     // Drag handle (3 dots)
   //     //     const dragHandle = document.createElement('span');
   //     //     dragHandle.innerHTML = '&#8942;&#8942;'
@@ -434,7 +379,7 @@ export function registerFormComponent(
   //     //     dragHandle.addEventListener('mousedown', (e) => {
   //     //       row.draggable = true;
   //     //     });
-      
+
   //     //     // Drag events (on row)
   //     //     row.addEventListener('dragstart', (e) => {
   //     //       e.dataTransfer?.setData('text/plain', idx.toString());
@@ -462,7 +407,7 @@ export function registerFormComponent(
   //     //       // Do NOT renumber here, just update order
   //     //       updateTrait(newSteps);
   //     //     });
-      
+
   //     //     const input = document.createElement('input');
   //     //     input.type = 'text';
   //     //     input.value = step;
@@ -474,7 +419,7 @@ export function registerFormComponent(
   //     //       steps[idx] = input.value;
   //     //       updateTrait(steps);
   //     //     };
-      
+
   //     //     // Trash icon SVG
   //     //     const del = document.createElement('span');
   //     //     del.innerHTML = `
@@ -492,7 +437,7 @@ export function registerFormComponent(
   //     //     del.style.alignItems = 'center';
   //     //     del.style.color = '#ff4d4f';
   //     //     del.title = 'Delete step';
-      
+
   //     //     del.onclick = () => {
   //     //       const stepName = steps[idx];
   //     //       steps.splice(idx, 1);
@@ -503,7 +448,7 @@ export function registerFormComponent(
   //     //         editor.runCommand('remove-form-step-by-name', { stepName });
   //     //       }
   //     //     };
-      
+
   //     //     // Append in order: drag handle, input, delete icon
   //     //     row.appendChild(dragHandle);
   //     //     row.appendChild(input);
@@ -511,21 +456,20 @@ export function registerFormComponent(
   //     //     container.appendChild(row);
   //     //   });
   //     // };
-  
+
   //     const updateTrait = (steps: string[]) => {
   //       trait.set('value', [...steps]);
   //       component.addAttributes({ 'steps-list': steps });
   //       render();
   //     };
-  
+
   //     render();
   //     // Listen for attribute changes to re-render the trait UI
   //     component.on('change:attributes', render);
-  
+
   //     return container;
   //   }
   // });
-
 
   // editor.TraitManager.addType('steps-list', {
   //   createInput({ trait, component }) {
@@ -533,14 +477,14 @@ export function registerFormComponent(
   //     container.style.display = 'flex';
   //     container.style.flexDirection = 'column';
   //     container.style.gap = '8px';
-  
+
   //     const render = () => {
   //       // Always get the latest steps from component attributes
   //       let steps = component.get('attributes')?.['steps-list'] || [];
   //       steps = Array.isArray(steps) ? steps : [];
-      
+
   //       container.innerHTML = '';
-      
+
   //       steps.forEach((step: string, idx: number) => {
   //         const row = document.createElement('div');
   //         row.style.display = 'flex';
@@ -548,7 +492,7 @@ export function registerFormComponent(
   //         row.style.gap = '8px';
   //         row.draggable = true;
   //         row.style.cursor = 'grab';
-      
+
   //         // Drag handle (3 dots)
   //         const dragHandle = document.createElement('span');
   //         dragHandle.innerHTML = '&#8942;&#8942;'
@@ -557,48 +501,48 @@ export function registerFormComponent(
   //         dragHandle.style.color = '#FFFFFF';
   //         dragHandle.style.marginRight = '8px';
   //         dragHandle.style.userSelect = 'none';
-          
+
   //         dragHandle.addEventListener('mousedown', (e) => {
   //           row.draggable = true;
   //         });
-      
+
   //         // Drag events (on row)
   //         row.addEventListener('dragstart', (e) => {
   //           e.dataTransfer?.setData('text/plain', idx.toString());
   //           row.style.opacity = '0.5';
   //         });
-          
+
   //         row.addEventListener('dragend', () => {
   //           row.style.opacity = '1';
   //         });
-          
+
   //         row.addEventListener('dragover', (e) => {
   //           e.preventDefault();
   //           row.style.background = '#333';
   //         });
-          
+
   //         row.addEventListener('dragleave', () => {
   //           row.style.background = 'transparent';
   //         });
-          
+
   //         row.addEventListener('drop', (e) => {
   //           e.preventDefault();
   //           row.style.background = 'transparent';
   //           const fromIdx = parseInt(e.dataTransfer?.getData('text/plain') || '-1', 10);
   //           if (fromIdx === -1 || fromIdx === idx) return;
-            
+
   //           // Move the step in the array
   //           const newSteps = [...steps];
   //           const [moved] = newSteps.splice(fromIdx, 1);
   //           newSteps.splice(idx, 0, moved);
-            
+
   //           // Update trait and component
   //           updateTrait(newSteps);
-            
+
   //           // Call the reorder command to update the actual form DOM
   //           editor.runCommand('reorder-form-steps', { newOrder: newSteps });
   //         });
-      
+
   //         const input = document.createElement('input');
   //         input.type = 'text';
   //         input.value = step;
@@ -610,7 +554,7 @@ export function registerFormComponent(
   //           steps[idx] = input.value;
   //           updateTrait(steps);
   //         };
-      
+
   //         // Trash icon SVG
   //         const del = document.createElement('span');
   //         del.innerHTML = `
@@ -628,7 +572,7 @@ export function registerFormComponent(
   //         del.style.alignItems = 'center';
   //         del.style.color = '#ff4d4f';
   //         del.title = 'Delete step';
-      
+
   //         del.onclick = () => {
   //           const stepName = steps[idx];
   //           steps.splice(idx, 1);
@@ -639,7 +583,7 @@ export function registerFormComponent(
   //             editor.runCommand('remove-form-step-by-name', { stepName });
   //           }
   //         };
-      
+
   //         // Append in order: drag handle, input, delete icon
   //         row.appendChild(dragHandle);
   //         row.appendChild(input);
@@ -647,17 +591,17 @@ export function registerFormComponent(
   //         container.appendChild(row);
   //       });
   //     };
-  
+
   //     const updateTrait = (steps: string[]) => {
   //       trait.set('value', [...steps]);
   //       component.addAttributes({ 'steps-list': steps });
   //       render();
   //     };
-  
+
   //     render();
   //     // Listen for attribute changes to re-render the trait UI
   //     component.on('change:attributes', render);
-  
+
   //     return container;
   //   }
   // });
@@ -665,141 +609,139 @@ export function registerFormComponent(
   // rename functionality
   // Replace the existing steps-list trait in your form.ts file with this updated version
 
-editor.TraitManager.addType('steps-list', {
-  createInput({ trait, component }) {
-    const container = document.createElement('div');
-    container.style.display = 'flex';
-    container.style.flexDirection = 'column';
-    container.style.gap = '8px';
+  editor.TraitManager.addType('steps-list', {
+    createInput({ trait, component }) {
+      const container = document.createElement('div')
+      container.style.display = 'flex'
+      container.style.flexDirection = 'column'
+      container.style.gap = '8px'
 
-    // Helper to render the list
-    const render = () => {
-      // Always get the latest steps from component attributes
-      let steps = component.get('attributes')?.['steps-list'] || [];
-      steps = Array.isArray(steps) ? steps : [];
+      // Helper to render the list
+      const render = () => {
+        // Always get the latest steps from component attributes
+        let steps = component.get('attributes')?.['steps-list'] || []
+        steps = Array.isArray(steps) ? steps : []
 
-      container.innerHTML = '';
-      steps.forEach((step: string, idx: number) => {
-        const row = document.createElement('div');
-        row.style.display = 'flex';
-        row.style.alignItems = 'center';
-        row.style.gap = '4px';
+        container.innerHTML = ''
+        steps.forEach((step: string, idx: number) => {
+          const row = document.createElement('div')
+          row.style.display = 'flex'
+          row.style.alignItems = 'center'
+          row.style.gap = '4px'
 
-        
+          const dragHandle = document.createElement('span')
+          dragHandle.innerHTML = `<img src="/images/drag-builder.png" alt="Delete"  style="display: block;" />`
+          dragHandle.style.cursor = 'pointer'
+          dragHandle.style.marginLeft = '8px'
+          dragHandle.style.display = 'flex'
+          dragHandle.style.alignItems = 'center'
+          dragHandle.style.color = '#EB0004'
+          dragHandle.title = 'Drag step'
 
-        const dragHandle = document.createElement('span');
-        dragHandle.innerHTML = `<img src="/images/drag-builder.png" alt="Delete"  style="display: block;" />`;
-        dragHandle.style.cursor = 'pointer';
-        dragHandle.style.marginLeft = '8px';
-        dragHandle.style.display = 'flex';
-        dragHandle.style.alignItems = 'center';
-        dragHandle.style.color = '#EB0004';
-        dragHandle.title = 'Drag step';
+          const input = document.createElement('input')
+          input.type = 'text'
+          input.value = step
+          input.style.flex = '1'
+          input.style.backgroundColor = '#1D2126'
+          input.style.color = '#ffffff'
+          input.style.border = '1px solid #333'
+          input.style.borderRadius = '8px'
+          input.style.padding = '4px 8px'
 
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.value = step;
-        input.style.flex = '1';
-        input.style.backgroundColor = '#1D2126';
-        input.style.color = '#ffffff';
-        input.style.border = '1px solid #333';
-        input.style.borderRadius = '8px';
-        input.style.padding = '4px 8px';
+          // Handle input changes with debouncing
+          let timeoutId: NodeJS.Timeout
+          input.oninput = e => {
+            clearTimeout(timeoutId)
+            timeoutId = setTimeout(() => {
+              const newValue = input.value.trim()
+              if (newValue && newValue !== step) {
+                // Update the steps array
+                const updatedSteps = [...steps]
+                updatedSteps[idx] = newValue
 
-        // Handle input changes with debouncing
-        let timeoutId: NodeJS.Timeout;
-        input.oninput = (e) => {
-          clearTimeout(timeoutId);
-          timeoutId = setTimeout(() => {
-            const newValue = input.value.trim();
-            if (newValue && newValue !== step) {
+                // Run the rename command
+                editor.runCommand('rename-form-step', {
+                  oldStepName: step,
+                  newStepName: newValue,
+                  stepIndex: idx
+                })
+
+                // Update the trait
+                updateTrait(updatedSteps)
+              }
+            }, 1000)
+          }
+
+          // Handle Enter key
+          input.onkeydown = e => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              input.blur() // Trigger the blur event to save changes
+            }
+          }
+
+          // Handle blur (when user clicks away or tabs out)
+          input.onblur = () => {
+            const newValue = input.value.trim()
+            if (!newValue) {
+              // If empty, revert to original value
+              input.value = step
+            } else if (newValue !== step) {
               // Update the steps array
-              const updatedSteps = [...steps];
-              updatedSteps[idx] = newValue;
-              
+              const updatedSteps = [...steps]
+              updatedSteps[idx] = newValue
+
               // Run the rename command
               editor.runCommand('rename-form-step', {
                 oldStepName: step,
                 newStepName: newValue,
                 stepIndex: idx
-              });
-              
+              })
+
               // Update the trait
-              updateTrait(updatedSteps);
+              updateTrait(updatedSteps)
             }
-          }, 1000);
-        };
-
-        // Handle Enter key
-        input.onkeydown = (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            input.blur(); // Trigger the blur event to save changes
           }
-        };
 
-        // Handle blur (when user clicks away or tabs out)
-        input.onblur = () => {
-          const newValue = input.value.trim();
-          if (!newValue) {
-            // If empty, revert to original value
-            input.value = step;
-          } else if (newValue !== step) {
-            // Update the steps array
-            const updatedSteps = [...steps];
-            updatedSteps[idx] = newValue;
-            
-            // Run the rename command
-            editor.runCommand('rename-form-step', {
-              oldStepName: step,
-              newStepName: newValue,
-              stepIndex: idx
-            });
-            
-            // Update the trait
-            updateTrait(updatedSteps);
+          // Lucide Trash SVG icon
+          const del = document.createElement('span')
+          del.innerHTML = `<img src="/images/trash-builder.png" alt="Delete" width="18" height="18" style="display: block;" />`
+          del.style.cursor = 'pointer'
+          del.style.marginLeft = '8px'
+          del.style.display = 'flex'
+          del.style.alignItems = 'center'
+          del.style.color = '#EB0004'
+          del.title = 'Delete step'
+
+          del.onclick = () => {
+            const stepName = steps[idx]
+            steps.splice(idx, 1)
+
+            updateTrait(steps)
+            if (stepName) {
+              editor.runCommand('remove-form-step-by-name', { stepName })
+            }
           }
-        };
+          row.append(dragHandle)
+          row.appendChild(input)
+          row.appendChild(del)
+          container.appendChild(row)
+        })
+      }
 
-        // Lucide Trash SVG icon
-        const del = document.createElement('span');
-        del.innerHTML = `<img src="/images/trash-builder.png" alt="Delete" width="18" height="18" style="display: block;" />`;
-        del.style.cursor = 'pointer';
-        del.style.marginLeft = '8px';
-        del.style.display = 'flex';
-        del.style.alignItems = 'center';
-        del.style.color = '#EB0004';
-        del.title = 'Delete step';
+      const updateTrait = (steps: string[]) => {
+        trait.set('value', [...steps])
+        component.addAttributes({ 'steps-list': steps })
+        render()
+      }
 
-        del.onclick = () => {
-          const stepName = steps[idx]; 
-          steps.splice(idx, 1);
+      render()
+      // Listen for attribute changes to re-render the trait UI
+      component.on('change:attributes', render)
 
-          updateTrait(steps);
-          if (stepName) {
-            editor.runCommand('remove-form-step-by-name', { stepName });
-          }
-        };
-        row.append(dragHandle)
-        row.appendChild(input);
-        row.appendChild(del);
-        container.appendChild(row);
-      });
-    };
-
-    const updateTrait = (steps: string[]) => {
-      trait.set('value', [...steps]);
-      component.addAttributes({ 'steps-list': steps });
-      render();
-    };
-
-    render();
-    // Listen for attribute changes to re-render the trait UI
-    component.on('change:attributes', render);
-
-    return container;
-  }
-});
+      return container
+    }
+  })
 
   editor.TraitManager.addType('ghost-button', {
     createInput({ trait, component }) {
@@ -810,7 +752,7 @@ editor.TraitManager.addType('steps-list', {
       button.style.color = '#FE6434'
       button.style.padding = '0px'
       button.style.paddingTop = '-20px'
-      button.style.fontWeight = '700';
+      button.style.fontWeight = '700'
       button.style.cursor = 'pointer'
       button.style.margin = '4px 0'
 

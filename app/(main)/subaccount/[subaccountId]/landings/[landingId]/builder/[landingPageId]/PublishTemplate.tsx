@@ -64,6 +64,11 @@ interface PageData {
   tagName?: string | null // Update to allow null
 }
 
+interface ExtendedEditor extends Editor {
+  allPages?: { success: boolean; data?: PageData[]; error?: string }
+  selectedDropdownPage?: string
+}
+
 export default function PublishTemplate({
   onClose,
   onOpen,
@@ -81,6 +86,8 @@ export default function PublishTemplate({
     url: null,
     utmUrl: null
   })
+  const editorData = editor as ExtendedEditor
+  console.log('selectedDropdownPage', editorData?.selectedDropdownPage)
   const { toast } = useToast()
   const userRef = useRef<User | null>(null)
   const isCheckingCertificate = useRef(false)
@@ -105,25 +112,31 @@ export default function PublishTemplate({
     return tldPattern.test(domain)
   }
 
-  const currentPageRef = useRef<PageData | null>(
-    landingPageDetails?.Page[0]
-      ? {
+  const currentPageRef = useRef<PageData | null>(null)
+
+  useEffect(() => {
+    if (landingPageDetails?.Page && landingPageDetails?.Page?.length > 0) {
+      const currentPage = landingPageDetails.Page.find(
+        (page: any) => page.pageName === editorData?.selectedDropdownPage
+      )
+      if (currentPage) {
+        currentPageRef.current = {
+          ...currentPage,
+          tagName: currentPage.tagName || null // Ensure proper null handling
+        }
+      } else {
+        currentPageRef.current = {
           ...landingPageDetails.Page[0],
           tagName: landingPageDetails.Page[0].tagName || null // Ensure proper null handling
         }
-      : null
-  )
-
-  useEffect(() => {
-    const formattedDomain = `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails?.name || '')}`
-    setSubDomain(sanitizeDomain(formattedDomain))
-  }, [landingPageDetails?.name])
+      }
+    }
+  }, [editorData?.selectedDropdownPage, landingPageDetails?.Page])
 
   const [step, setStep] = useState(PUBLISH_STEPS.MAIN)
   const [subDomain, setSubDomain] = useState('')
   const [domainName, setDomainName] = useState('')
   const [domainEdit, setDomainEdit] = useState(false)
-  const [siteName, setSiteName] = useState('')
   const [subPath, setSubPath] = useState('')
   const [unpublishedCount, setUnpublishedCount] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
@@ -163,16 +176,18 @@ export default function PublishTemplate({
   }>({})
 
   useEffect(() => {
-    // Get user data from helper
-    const userData = getUserData()
-    if (userData) {
+    // Get user data from helper                                                                                                                                                                                                                                                                                                                                                                                                                  s
+    if (domainData?.allocatedDomain) {
+      setSubDomain(domainData?.allocatedDomain || '')
+    } else {
+      const userData = getUserData()
       userRef.current = userData as User
 
       // Set the initial subdomain with user data
-      const formattedDomain = `${formatClientName(userData.email)}-${formatPageName(landingPageDetails?.name || '')}`
+      const formattedDomain = `${formatClientName(userData?.email)}-${formatPageName(landingPageDetails?.name || '')}`
       setSubDomain(sanitizeDomain(formattedDomain))
     }
-  }, [landingPageDetails?.name])
+  }, [landingPageDetails?.name, domainData])
 
   const handleCustomDomainSelection = useCallback(async () => {
     if (domainData?.certAttached) {
@@ -452,7 +467,7 @@ export default function PublishTemplate({
 
   const handleCopyPage = async () => {
     try {
-      const pageValue = siteName.trim().toLowerCase()
+      const pageValue = subPath.trim().toLowerCase()
       const domainValue = subDomain.trim()
 
       const latestPagePath = currentPageRef.current?.pagePath || pageValue
@@ -705,18 +720,8 @@ export default function PublishTemplate({
 
   // Add a debug log to see the values
   useEffect(() => {
-    // console.log('Domain Data:', {
-    //   userDomain: domainData?.userDomain,
-    //   certAttached: domainData?.certAttached,
-    //   createdResources: landingPageDetails?.createdResources
-    // })
-
-    // Show DNS configuration message when:
-    // 1. We have a custom domain
-    // 2. Certificate is not attached (certAttached is false, not undefined/null)
     const shouldShow =
       !!domainData?.userDomain && domainData?.certAttached === false
-    // console.log("Should show DNS config:", shouldShow);
 
     setIsDomainPendingValidation(shouldShow)
   }, [
@@ -1020,8 +1025,8 @@ export default function PublishTemplate({
                     placeholder='/sitename'
                     id='sub-path'
                     disabled={isLoading}
-                    value={siteName}
-                    onChange={e => setSiteName(e.target.value)}
+                    value={subPath}
+                    onChange={e => setSubPath(e.target.value)}
                   />
                   <button
                     id='copy-page-btn'

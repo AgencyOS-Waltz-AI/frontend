@@ -341,7 +341,7 @@ export async function setupDropdownMenu(
             const badge = document.createElement('span')
             // Check if item has status property (PageData type)
             const pageData = item as PageData
-            const isPublished = pageData.status === true
+            const isPublished = pageData.publishedStatus === true
             badge.textContent = isPublished ? 'Published' : 'Unpublished'
             badge.style.cssText = `
               border: 1px solid ${isPublished ? '#165020' : '#F79698'};

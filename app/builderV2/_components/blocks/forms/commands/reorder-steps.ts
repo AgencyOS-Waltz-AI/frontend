@@ -176,7 +176,7 @@ export function registerReorderStepsCommand(
               submitBtn.set({
                 attributes: {
                   type: 'button',
-                  class: 'next-step-btn'
+                  class: 'next-step-btn submit-btn'
                 },
                 content: 'Next'
               })
@@ -188,6 +188,8 @@ export function registerReorderStepsCommand(
         editor.select(formComponent)
 
         // console.log('Steps reordered successfully')
+
+        console.log('Steps reordered successfully')
         return true
       } catch (error) {
         console.error('Error reordering steps:', error)

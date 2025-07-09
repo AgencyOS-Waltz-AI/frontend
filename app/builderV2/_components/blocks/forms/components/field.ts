@@ -1,7 +1,10 @@
 import { Editor } from 'grapesjs'
 import type { CustomFieldOption } from '../../../types'
 
-export function registerFieldComponents(editor: Editor, allFields: CustomFieldOption[] = []) {
+export function registerFieldComponents(
+  editor: Editor,
+  allFields: CustomFieldOption[] = []
+) {
   const domc = editor.DomComponents
 
   const fieldTraits = [
@@ -30,6 +33,12 @@ export function registerFieldComponents(editor: Editor, allFields: CustomFieldOp
         tagName: 'h3',
         draggable: false,
         attributes: { 'data-gjs-type': 'form-heading' }
+      },
+      toJSON(opts = {}) {
+        const obj = super.toJSON ? super.toJSON(opts) : { ...this.attributes }
+        if (!obj.tagName) obj.tagName = this.get('tagName')
+
+        return obj
       }
     }
   })
@@ -49,6 +58,22 @@ export function registerFieldComponents(editor: Editor, allFields: CustomFieldOp
             label: 'For'
           }
         ]
+      },
+      toJSON(opts = {}) {
+        const obj = super.toJSON ? super.toJSON(opts) : { ...this.attributes }
+        if (!obj.tagName) obj.tagName = this.get('tagName')
+
+        return obj
+      }
+    },
+    view: {
+      init() {
+        this.listenTo(this.model, 'change:attributes', this.updateLabel)
+        this.updateLabel()
+      },
+      updateLabel() {
+        const labelText = this.model.getAttributes().label || ''
+        this.el.textContent = labelText
       }
     }
   })
@@ -98,62 +123,68 @@ export function registerFieldComponents(editor: Editor, allFields: CustomFieldOp
             type: 'checkbox',
             name: 'required',
             label: 'Required'
-          },
+          }
         ]
       },
       init() {
-          this.on('change:traits', this.handleTraitChange);
-          
-          // Set default values on initialization
-          const type = this.get('attributes')?.type || 'text';
-          if (type === 'email') {
-            this.addAttributes({ name: 'userEmail' });
-            const nameTrait = this.getTrait('name');
-            if (nameTrait) nameTrait.set('value', 'userEmail');
-          } else if (type === 'text') {
-            this.addAttributes({ name: 'firstName' });
-            const nameTrait = this.getTrait('name');
-            if (nameTrait) nameTrait.set('value', 'firstName');
-          } else if (type === 'tel') {
-            this.addAttributes({ name: 'phoneNumber' });
-            const nameTrait = this.getTrait('name');
-            if (nameTrait) nameTrait.set('value', 'phoneNumber');
+        this.on('change:traits', this.handleTraitChange)
+
+        // Set default values on initialization
+        const type = this.get('attributes')?.type || 'text'
+        if (type === 'email') {
+          this.addAttributes({ name: 'userEmail' })
+          const nameTrait = this.getTrait('name')
+          if (nameTrait) nameTrait.set('value', 'userEmail')
+        } else if (type === 'text') {
+          this.addAttributes({ name: 'firstName' })
+          const nameTrait = this.getTrait('name')
+          if (nameTrait) nameTrait.set('value', 'firstName')
+        } else if (type === 'tel') {
+          this.addAttributes({ name: 'phoneNumber' })
+          const nameTrait = this.getTrait('name')
+          if (nameTrait) nameTrait.set('value', 'phoneNumber')
         }
       },
       handleTraitChange() {
-        const nameTrait = this.getTrait('name');
+        const nameTrait = this.getTrait('name')
         if (nameTrait) {
-          const nameValue = nameTrait.get('value');
+          const nameValue = nameTrait.get('value')
           if (nameValue) {
-            this.addAttributes({ name: nameValue });
+            this.addAttributes({ name: nameValue })
           }
         }
-        
-        const typeTrait = this.getTrait('type');
+
+        const typeTrait = this.getTrait('type')
         if (typeTrait) {
-          const typeValue = typeTrait.get('value');
+          const typeValue = typeTrait.get('value')
           if (typeValue) {
-            this.addAttributes({ type: typeValue });
+            this.addAttributes({ type: typeValue })
           }
         }
-        
-        const placeholderTrait = this.getTrait('placeholder');
+
+        const placeholderTrait = this.getTrait('placeholder')
         if (placeholderTrait) {
-          const placeholderValue = placeholderTrait.get('value');
+          const placeholderValue = placeholderTrait.get('value')
           if (placeholderValue) {
-            this.addAttributes({ placeholder: placeholderValue });
+            this.addAttributes({ placeholder: placeholderValue })
           }
         }
-        
-        const requiredTrait = this.getTrait('required');
+
+        const requiredTrait = this.getTrait('required')
         if (requiredTrait) {
-          const requiredValue = requiredTrait.get('value');
+          const requiredValue = requiredTrait.get('value')
           if (requiredValue) {
-            this.addAttributes({ required: 'required' });
+            this.addAttributes({ required: 'required' })
           } else {
-            this.removeAttributes(['required']);
+            this.removeAttributes(['required'])
           }
         }
+      },
+      toJSON(opts = {}) {
+        const obj = super.toJSON ? super.toJSON(opts) : { ...this.attributes }
+        if (!obj.tagName) obj.tagName = this.get('tagName')
+
+        return obj
       }
     }
   })
@@ -197,42 +228,48 @@ export function registerFieldComponents(editor: Editor, allFields: CustomFieldOp
         ]
       },
       init() {
-        this.on('change:traits', this.handleTraitChange);
+        this.on('change:traits', this.handleTraitChange)
       },
       handleTraitChange() {
-        const nameTrait = this.getTrait('name');
+        const nameTrait = this.getTrait('name')
         if (nameTrait) {
-          const nameValue = nameTrait.get('value');
+          const nameValue = nameTrait.get('value')
           if (nameValue) {
-            this.addAttributes({ name: nameValue });
+            this.addAttributes({ name: nameValue })
           }
         }
-        
-        const placeholderTrait = this.getTrait('placeholder');
+
+        const placeholderTrait = this.getTrait('placeholder')
         if (placeholderTrait) {
-          const placeholderValue = placeholderTrait.get('value');
+          const placeholderValue = placeholderTrait.get('value')
           if (placeholderValue) {
-            this.addAttributes({ placeholder: placeholderValue });
+            this.addAttributes({ placeholder: placeholderValue })
           }
         }
-        
-        const requiredTrait = this.getTrait('required');
+
+        const requiredTrait = this.getTrait('required')
         if (requiredTrait) {
-          const requiredValue = requiredTrait.get('value');
+          const requiredValue = requiredTrait.get('value')
           if (requiredValue) {
-            this.addAttributes({ required: 'required' });
+            this.addAttributes({ required: 'required' })
           } else {
-            this.removeAttributes(['required']);
+            this.removeAttributes(['required'])
           }
         }
-        
-        const rowsTrait = this.getTrait('rows');
+
+        const rowsTrait = this.getTrait('rows')
         if (rowsTrait) {
-          const rowsValue = rowsTrait.get('value');
+          const rowsValue = rowsTrait.get('value')
           if (rowsValue) {
-            this.addAttributes({ rows: rowsValue });
+            this.addAttributes({ rows: rowsValue })
           }
         }
+      },
+      toJSON(opts = {}) {
+        const obj = super.toJSON ? super.toJSON(opts) : { ...this.attributes }
+        if (!obj.tagName) obj.tagName = this.get('tagName')
+
+        return obj
       }
     }
   })
@@ -293,23 +330,29 @@ export function registerFieldComponents(editor: Editor, allFields: CustomFieldOp
         }
       },
       handleTraitChange() {
-        const nameTrait = this.getTrait('name');
+        const nameTrait = this.getTrait('name')
         if (nameTrait) {
-          const nameValue = nameTrait.get('value');
+          const nameValue = nameTrait.get('value')
           if (nameValue) {
-            this.addAttributes({ name: nameValue });
+            this.addAttributes({ name: nameValue })
           }
         }
-        
-        const requiredTrait = this.getTrait('required');
+
+        const requiredTrait = this.getTrait('required')
         if (requiredTrait) {
-          const requiredValue = requiredTrait.get('value');
+          const requiredValue = requiredTrait.get('value')
           if (requiredValue) {
-            this.addAttributes({ required: 'required' });
+            this.addAttributes({ required: 'required' })
           } else {
-            this.removeAttributes(['required']);
+            this.removeAttributes(['required'])
           }
         }
+      },
+      toJSON(opts = {}) {
+        const obj = super.toJSON ? super.toJSON(opts) : { ...this.attributes }
+        if (!obj.tagName) obj.tagName = this.get('tagName')
+
+        return obj
       }
     }
   })
