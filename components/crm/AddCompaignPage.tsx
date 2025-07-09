@@ -496,21 +496,18 @@ export function AddCompaignPage({
 
   // Calculate total emails to be sent
   const totalEmailsToSend = useMemo(() => {
-    const totalFromEmails = sendToEmails.length
+    // Exclude emails that are present in both lists
+    const uniqueSendTo = sendToEmails.filter(email => !dontSendToEmails.includes(email));
+    const totalFromEmails = uniqueSendTo.length;
     // Calculate total from tags using leadsCount
     const totalFromTags =
       crmState?.campaignIncludedTags?.reduce((acc, tag) => {
-        return acc + (tag.leadsCount || 0) // Use leadsCount if available, otherwise assume 0
-      }, 0) || 0
-
-    // Calculate excluded emails
-    const excludedEmails = dontSendToEmails.length
-
+        return acc + (tag.leadsCount || 0); // Use leadsCount if available, otherwise assume 0
+      }, 0) || 0;
     // Calculate total, ensuring it doesn't go negative
-    const total = Math.max(0, totalFromEmails + totalFromTags - excludedEmails)
-
-    return total
-  }, [sendToEmails, crmState?.campaignIncludedTags, dontSendToEmails])
+    const total = Math.max(0, totalFromEmails + totalFromTags);
+    return total;
+  }, [sendToEmails, crmState?.campaignIncludedTags, dontSendToEmails]);
 
   const isEmailFeatureAvailable = useMemo(() => {
     return user?.subscriptionStatus === 'ACTIVE'
@@ -907,7 +904,7 @@ export function AddCompaignPage({
                     </div>
                     <div className='text-[12px] font-normal text-[#9BA2AB]'>
                       Send to as many recipients as you wish, within your credit
-                      limits. 
+                      limits. 
                     </div>
                   </div>
                 </div>
