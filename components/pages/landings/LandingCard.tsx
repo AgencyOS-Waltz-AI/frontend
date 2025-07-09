@@ -41,7 +41,7 @@ export default function LandingCard({
   const [showMobileOverlay, setShowMobileOverlay] = React.useState(false)
 
   const handleViewLanding = () => {
-    console.log("jsbsfbhdfbhfb",subaccountId,landingId,landingPageId)
+    console.log('jsbsfbhdfbhfb', subaccountId, landingId, landingPageId)
     router.push(
       `/subaccount/${subaccountId}/landings/${landingId}/builder/${landingPageId}`
     )
@@ -49,8 +49,9 @@ export default function LandingCard({
 
   const handleEditClick = () => {
     // Check if we're on mobile using either the hook or immediate window check
-    const isCurrentlyMobile = isMobile || (typeof window !== 'undefined' && window.innerWidth < 768)
-    
+    const isCurrentlyMobile =
+      isMobile || (typeof window !== 'undefined' && window.innerWidth < 768)
+
     if (isCurrentlyMobile) {
       setShowMobileOverlay(true)
     } else {
@@ -61,7 +62,8 @@ export default function LandingCard({
   }
 
   const handleImageClick = () => {
-    const isCurrentlyMobile = isMobile || (typeof window !== 'undefined' && window.innerWidth < 768)
+    const isCurrentlyMobile =
+      isMobile || (typeof window !== 'undefined' && window.innerWidth < 768)
     if (isCurrentlyMobile) {
       handleEditClick()
     }
@@ -72,7 +74,7 @@ export default function LandingCard({
       {/* <div className='w-[191px]'> // Use w-full for more responsive design */}
       <div className='w-full'>
         <div
-          className='relative mb-4 h-[120px] w-full overflow-hidden rounded-lg cursor-pointer'
+          className='relative mb-4 h-[180px] w-full cursor-pointer overflow-hidden rounded-lg'
           onMouseEnter={() => !isMobile && setIsHovered(true)}
           onMouseLeave={() => !isMobile && setIsHovered(false)}
           onClick={handleImageClick}
@@ -82,7 +84,7 @@ export default function LandingCard({
               src={imageUrl}
               alt={title}
               fill
-              sizes='191px'
+              sizes='(max-width: 640px) 250px, (max-width: 768px) 300px, (max-width: 1024px) 320px, 340px'
               className='object-cover object-center'
               style={{
                 width: '100%',
@@ -94,7 +96,7 @@ export default function LandingCard({
               src={landingCardPlaceholder.src}
               alt={title}
               fill
-              sizes='191px'
+              sizes='(max-width: 640px) 250px, (max-width: 768px) 300px, (max-width: 1024px) 320px, 340px'
               className='object-cover object-center'
               style={{
                 width: '100%',
@@ -109,7 +111,7 @@ export default function LandingCard({
                   variant={'cta'}
                   size={'cta'}
                   className='flex w-full flex-grow items-center justify-center gap-2 bg-orange-500 px-4 py-3 text-white duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation()
                     handleEditClick()
                   }}
@@ -122,7 +124,10 @@ export default function LandingCard({
           )}
         </div>
         <div className='relative mb-1 flex justify-between'>
-          <div className='font-semibold h-11 truncate text-balance' title={title}>
+          <div
+            className='h-11 truncate text-balance font-semibold'
+            title={title}
+          >
             {title.length > 25 ? `${title.substring(0, 25)}...` : title}
           </div>
           <CustomMenu
@@ -147,16 +152,16 @@ export default function LandingCard({
           />
         </div>
         <div className='text-sm text-ui-gray'>
-          Last updated: {updateDate? formatDate(new Date(updateDate)): '-'}
+          Last updated: {updateDate ? formatDate(new Date(updateDate)) : '-'}
         </div>
         <button
           onClick={handleViewLanding}
-          className='mt-2 block text-sm font-semibold text-orange-500 text-left'
+          className='mt-2 block text-left text-sm font-semibold text-orange-500'
         >
           View Web Page
         </button>
       </div>
-      
+
       <MobileLandingOverlay
         isOpen={showMobileOverlay}
         onClose={() => setShowMobileOverlay(false)}
