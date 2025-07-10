@@ -19,6 +19,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import MobileSidebar from './MobileSideBar'
 import ChatbotWrapper from '@/components/shared/chatbox/NewChatbotWrapper'
 import { useChatbot } from '@/context/chatbot-context/chatbotContext'
+import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import {
   Popover,
   PopoverTrigger,
@@ -92,6 +93,10 @@ export default function Navbar() {
   }
   const handleGetMoreCredit = () => {
     router.push('/settings/workspace?view=credits')
+  }
+
+  const handleBackClick = (): void => {
+    router.push(`/subaccount/${DEFAULT_SUBACCOUNT_ID}/landings/${DEFAULT_LANDING_ID}/landings`)
   }
 
   const calculateDaysUntilNextBilling = (nextChargeDate: string) => {
@@ -200,7 +205,7 @@ export default function Navbar() {
     <div
       className={`w-full border-b ${isDarkMode ? 'border-gray-800 bg-heading-black' : 'border-gray-200 bg-white'}`}
     >
-      <div className='mx-auto flex h-16 items-center px-6'>
+      <div className='mx-auto flex h-16 items-center px-8 md:px-12 lg:px-16'>
         {/* Left Section */}
         <div className='flex items-center'>
           {isDarkMode ? (
@@ -230,7 +235,7 @@ export default function Navbar() {
               </Link>
             </>
           ) : (
-            <Link href='/ai-design-center/main'>
+            <button onClick={() => handleBackClick()}>
               <Image
                 src={
                   isMobile
@@ -244,7 +249,7 @@ export default function Navbar() {
                 style={{ objectFit: 'contain' }}
                 priority
               />
-            </Link>
+            </button>
           )}
         </div>
 
