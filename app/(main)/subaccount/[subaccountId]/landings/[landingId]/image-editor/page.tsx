@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast'
 import { Loader } from 'lucide-react'
 import { EmailCredits1, getEmailsMyUsage } from '@/lib/email-services'
 import { useSettings } from '@/context/settings-context/SettingsContext'
-import { useCredits } from "@/context/credits-context/Credits-context"
+import { useCredits } from '@/context/credits-context/Credits-context'
 
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
@@ -108,15 +108,13 @@ const ImageEditor = () => {
   const [imageName, setImageName] = useState('')
   const [imageAltText, setImageAltText] = useState('')
 
-
-
   const { settingsState } = useSettings()
 
   const { fetchUserUsage } = useSettingsActions()
   const { user } = settingsState
-  const { creditsSummary, fetchCreditsSummary } = useCredits();
+  const { creditsSummary, fetchCreditsSummary } = useCredits()
 
-  console.log("isAIFeatureDisabled",  creditsSummary?.remaining, )
+  // console.log("isAIFeatureDisabled",  creditsSummary?.remaining, )
   // const isNoCredits = typeof creditsSummary?.remaining === 'number' && creditsSummary.remaining <= 0;
 
   const sidebarOptions = [
@@ -125,7 +123,7 @@ const ImageEditor = () => {
       label: 'Crop',
       icon: '/images/CropImage.svg'
     },
-       {
+    {
       id: 'ai-replace',
       label: 'Magic Replace',
       icon: '/images/AIReplaceText.svg'
@@ -135,7 +133,7 @@ const ImageEditor = () => {
       label: 'AI Brush ',
       icon: '/images/AIBrush.svg'
     },
- 
+
     {
       id: 'add-text',
       label: 'Add Text',
@@ -261,10 +259,8 @@ const ImageEditor = () => {
           setCanvas(null)
         }
 
-    
         const dimensions = await getImageDimensions(imageUrl)
 
-     
         const maxWidth = window.innerWidth - 160 // 120px sidebar + 40px padding
         const maxHeight = window.innerHeight - 120 // navbar + padding
 
@@ -352,7 +348,6 @@ const ImageEditor = () => {
     maskBrush.width = scaledBrushSize
     newMaskCanvas.freeDrawingBrush = maskBrush
 
-
     canvas.isDrawingMode = true
     const mainBrush = new fabric.PencilBrush(canvas)
     mainBrush.color = '#D1050F80'
@@ -435,7 +430,6 @@ const ImageEditor = () => {
     if (!canvas || undoStack.length === 0) return
 
     try {
-
       const currentObjects = canvas.getObjects()
       const currentState = {
         objects: currentObjects.map(obj => obj.toJSON()),
@@ -445,10 +439,9 @@ const ImageEditor = () => {
               ...canvas.backgroundImage.toObject()
             }
           : null,
-        modifiedImage: modifiedImage 
+        modifiedImage: modifiedImage
       }
       setRedoStack(prev => [...prev, JSON.stringify(currentState)])
-
 
       const previousState = JSON.parse(undoStack[undoStack.length - 1])
       setUndoStack(prev => prev.slice(0, -1))
@@ -1385,7 +1378,7 @@ const ImageEditor = () => {
 
       const response = await removeObjectFromImage(
         sourceImageUrl,
-        resizedMaskData,
+        resizedMaskData
       )
       fetchCreditsSummary()
 
@@ -1579,7 +1572,7 @@ const ImageEditor = () => {
       const response = await replaceTextInImage(
         sourceImageUrl,
         resizedMaskData,
-        replaceText,
+        replaceText
         // folderName
       )
 
@@ -1725,9 +1718,10 @@ const ImageEditor = () => {
           {sidebarOptions.map(option => {
             const isAIOption =
               option.id === 'ai-brush' || option.id === 'ai-replace'
-            const isAIDisabled = isAIOption && (creditsSummary?.remaining === 0||!creditsSummary)
+            const isAIDisabled =
+              isAIOption && (creditsSummary?.remaining === 0 || !creditsSummary)
             const isActive = activeOption === option.id
-   
+
             const button = (
               <button
                 disabled={isAIDisabled}
@@ -1854,9 +1848,9 @@ const ImageEditor = () => {
         </div>
 
         {isAIReplaceMode && (
-          <div className='absolute left-[128px] top-[102px] h-[318px] w-[323px] rounded-[8px] bg-white px-5   shadow-lg'>
+          <div className='absolute left-[128px] top-[102px] h-[318px] w-[323px] rounded-[8px] bg-white px-5 shadow-lg'>
             {/* Header with close button */}
-              <div className='flex justify-end mt-4'>
+            <div className='mt-4 flex justify-end'>
               <button
                 onClick={() => {
                   setIsAIBrushMode(false)
@@ -1911,31 +1905,30 @@ const ImageEditor = () => {
             </div>
 
             {/* Brush Size Control */}
-              <div className='mb-4 flex items-center gap-3'>
-              <label className='text-sm font-medium text-gray-700 whitespace-nowrap mb-0'>
+            <div className='mb-4 flex items-center gap-3'>
+              <label className='mb-0 whitespace-nowrap text-sm font-medium text-gray-700'>
                 Brush sizes
               </label>
-            <input
-  type="range"
-  min="1"
-  max="50"
-  value={brushSize}
-  onChange={e => {
-    const size = parseInt(e.target.value)
-    setBrushSize(size)
-    if (canvas?.freeDrawingBrush) {
-      canvas.freeDrawingBrush.width = size
-    }
-    if (maskCanvas?.freeDrawingBrush) {
-      maskCanvas.freeDrawingBrush.width = size
-    }
-  }}
-  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200"
-  style={{
-    background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(brushSize - 1) * 2}%, #e5e7eb ${(brushSize - 1) * 2}%, #e5e7eb 100%)`
-  }}
-/>
-
+              <input
+                type='range'
+                min='1'
+                max='50'
+                value={brushSize}
+                onChange={e => {
+                  const size = parseInt(e.target.value)
+                  setBrushSize(size)
+                  if (canvas?.freeDrawingBrush) {
+                    canvas.freeDrawingBrush.width = size
+                  }
+                  if (maskCanvas?.freeDrawingBrush) {
+                    maskCanvas.freeDrawingBrush.width = size
+                  }
+                }}
+                className='h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200'
+                style={{
+                  background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(brushSize - 1) * 2}%, #e5e7eb ${(brushSize - 1) * 2}%, #e5e7eb 100%)`
+                }}
+              />
             </div>
 
             {/* Text Input */}
@@ -1966,7 +1959,7 @@ const ImageEditor = () => {
                 </>
               ) : (
                 <>
-                      <Image
+                  <Image
                     src='/images/star.svg'
                     alt='AI Brush '
                     width={24}
@@ -1976,10 +1969,8 @@ const ImageEditor = () => {
                 </>
               )}
             </button>
-           
           </div>
         )}
-
 
         {isAIBrushMode && (
           <div className='absolute left-[128px] top-[185px] h-[230px] w-[326px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
@@ -2039,30 +2030,29 @@ const ImageEditor = () => {
 
             {/* Brush Size Control */}
             <div className='mb-4 flex items-center gap-2'>
-              <label className='text-sm font-medium text-gray-700 whitespace-nowrap mb-0'>
+              <label className='mb-0 whitespace-nowrap text-sm font-medium text-gray-700'>
                 Brush size
               </label>
-           <input
-  type="range"
-  min="1"
-  max="50"
-  value={brushSize}
-  onChange={e => {
-    const size = parseInt(e.target.value)
-    setBrushSize(size)
-    if (canvas?.freeDrawingBrush) {
-      canvas.freeDrawingBrush.width = size
-    }
-    if (maskCanvas?.freeDrawingBrush) {
-      maskCanvas.freeDrawingBrush.width = size
-    }
-  }}
-  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200"
-  style={{
-    background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(brushSize - 1) * 2}%, #e5e7eb ${(brushSize - 1) * 2}%, #e5e7eb 100%)`
-  }}
-/>
-
+              <input
+                type='range'
+                min='1'
+                max='50'
+                value={brushSize}
+                onChange={e => {
+                  const size = parseInt(e.target.value)
+                  setBrushSize(size)
+                  if (canvas?.freeDrawingBrush) {
+                    canvas.freeDrawingBrush.width = size
+                  }
+                  if (maskCanvas?.freeDrawingBrush) {
+                    maskCanvas.freeDrawingBrush.width = size
+                  }
+                }}
+                className='h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200'
+                style={{
+                  background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(brushSize - 1) * 2}%, #e5e7eb ${(brushSize - 1) * 2}%, #e5e7eb 100%)`
+                }}
+              />
             </div>
 
             {/* Action Button */}
@@ -2118,11 +2108,7 @@ const ImageEditor = () => {
                 </>
               )}
             </button>
-            <div className='group relative mt-2 flex items-center justify-center text-xs'>
-           
-
-             
-            </div>
+            <div className='group relative mt-2 flex items-center justify-center text-xs'></div>
           </div>
         )}
 

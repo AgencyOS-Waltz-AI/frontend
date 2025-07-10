@@ -17,7 +17,7 @@ const EditLocationModal = ({
   onClose,
   onSubmit
 }: IEditLocationModalProps) => {
-  const { isModalLoading, conferencingOptions } = useCal()
+  const { isModalLoading, conferencingOptions, isLoadingConferencing, fetchConferencing } = useCal()
   const [selectedLocation, setSelectedLocation] = useState<string>('')
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false)
   const [address, setAddress] = useState<string>('')
@@ -111,6 +111,12 @@ const EditLocationModal = ({
   }
 
   useEffect(() => {
+    if (open) {
+      fetchConferencing()
+    }
+  }, [open])
+
+  useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
         dropdownRef.current &&
@@ -166,10 +172,17 @@ const EditLocationModal = ({
         </div>
         <div className='relative mb-6' ref={dropdownRef}>
           <div
-            className='flex w-full cursor-pointer items-center rounded-md border border-gray-300 bg-white p-3'
-            onClick={() => setDropdownOpen(v => !v)}
+            className={`flex w-full items-center rounded-md border border-gray-300 bg-white p-3 ${isLoadingConferencing ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+            onClick={() =>
+              !isLoadingConferencing && setDropdownOpen(!dropdownOpen)
+            }
           >
-            {selectedOption ? (
+            {isLoadingConferencing ? (
+              <span className='flex items-center gap-2 text-neutral-500'>
+                <div className='h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600'></div>
+                Loading conferencing options...
+              </span>
+            ) : selectedOption ? (
               <span className='flex items-center'>
                 {selectedOption.icon}
                 {selectedOption.text}
@@ -181,34 +194,43 @@ const EditLocationModal = ({
           </div>
           {dropdownOpen && (
             <div className='absolute z-10 mt-1 max-h-[300px] w-full overflow-y-auto rounded-md border border-gray-300 bg-white shadow-lg'>
-              {LOCATION_GROUPED_OPTIONS.map(group => (
-                <div key={group.group}>
-                  <div className='px-3 pb-1 pt-3 text-xs font-semibold uppercase text-gray-500'>
-                    {group.group}
+              {isLoadingConferencing && (
+                <div className='px-3 py-4 text-center text-sm text-gray-500'>
+                  <div className='flex items-center justify-center gap-2'>
+                    <div className='h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600'></div>
+                    Loading conferencing options...
                   </div>
-                  {group.options.map(option => (
-                    <div
-                      key={option.type}
-                      className={`flex cursor-pointer items-center gap-2 p-3 hover:bg-[#EAF0FF] ${selectedLocation === option.type ? 'bg-[#EAF0FF]' : ''}`}
-                      onClick={() => handleLocationSelect(option)}
-                    >
-                      {option.icon}
-                      <span
-                        className={
-                          selectedLocation === option.type
-                            ? 'text-[#2E6CFF]'
-                            : ''
-                        }
-                      >
-                        {option.text}
-                      </span>
-                      {selectedLocation === option.type && (
-                        <Check className='ml-auto h-4 w-4 text-[#2E6CFF]' />
-                      )}
-                    </div>
-                  ))}
                 </div>
-              ))}
+              )}
+              {!isLoadingConferencing &&
+                LOCATION_GROUPED_OPTIONS.map(group => (
+                  <div key={group.group}>
+                    <div className='px-3 pb-1 pt-3 text-xs font-semibold uppercase text-gray-500'>
+                      {group.group}
+                    </div>
+                    {group.options.map(option => (
+                      <div
+                        key={option.type}
+                        className={`flex cursor-pointer items-center gap-2 p-3 hover:bg-[#EAF0FF] ${selectedLocation === option.type ? 'bg-[#EAF0FF]' : ''}`}
+                        onClick={() => handleLocationSelect(option)}
+                      >
+                        {option.icon}
+                        <span
+                          className={
+                            selectedLocation === option.type
+                              ? 'text-[#2E6CFF]'
+                              : ''
+                          }
+                        >
+                          {option.text}
+                        </span>
+                        {selectedLocation === option.type && (
+                          <Check className='ml-auto h-4 w-4 text-[#2E6CFF]' />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
             </div>
           )}
         </div>

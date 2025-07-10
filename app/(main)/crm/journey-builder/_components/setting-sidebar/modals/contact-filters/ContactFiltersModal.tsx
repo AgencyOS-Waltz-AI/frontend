@@ -11,7 +11,7 @@ export const ContactFiltersModal: React.FC<ContactFiltersModalProps> = ({
   onApply,
   initialFilters = []
 }) => {
-  console.log('initial filters: ', initialFilters)
+  // console.log('initial filters: ', initialFilters)
   const {
     filterGroups,
     addFilterGroup,
@@ -72,7 +72,11 @@ export const ContactFiltersModal: React.FC<ContactFiltersModalProps> = ({
           ))}
 
           <div className='flex justify-end gap-2 border-t p-4'>
-            <Button variant='ghost' className='rounded-[28px] px-5 py-2' onClick={onClose}>
+            <Button
+              variant='ghost'
+              className='rounded-[28px] px-5 py-2'
+              onClick={onClose}
+            >
               Cancel
             </Button>
             <Button

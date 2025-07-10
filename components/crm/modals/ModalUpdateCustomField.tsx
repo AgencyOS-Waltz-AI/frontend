@@ -1,5 +1,3 @@
-
-
 'use client'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import React, { useState, KeyboardEvent } from 'react'
@@ -13,7 +11,6 @@ import FormSelect from '@/components/ui/Forms/FormSelect'
 import { customFieldTypeOptions } from '@/utils/constants'
 import { Control, FieldValues, useForm, useWatch } from 'react-hook-form'
 import { FieldType } from '@/context/crm-context/types'
-
 
 interface UpdateCustomFieldForm {
   name: string
@@ -36,7 +33,12 @@ export default function ModalUpdateCustomField({
   initialValue,
   onUpdated
 }: ModalUpdateCustomFieldProps) {
-  const { control, handleSubmit, register, formState: { isSubmitting } } = useForm<UpdateCustomFieldForm>({
+  const {
+    control,
+    handleSubmit,
+    register,
+    formState: { isSubmitting }
+  } = useForm<UpdateCustomFieldForm>({
     defaultValues: {
       name: initialValue.name,
       description: initialValue.description,
@@ -46,17 +48,15 @@ export default function ModalUpdateCustomField({
     }
   })
 
-  
-  console.log('Initial value in modal:', initialValue); 
- 
+  // console.log('Initial value in modal:', initialValue);
 
-  const { crmDispatch } = useCRM()  
+  const { crmDispatch } = useCRM()
   // Add state for managing options
-  const [options, setOptions] = useState<string[]>(initialValue.validation?.options || [])
+  const [options, setOptions] = useState<string[]>(
+    initialValue.validation?.options || []
+  )
   const [optionInput, setOptionInput] = useState('')
   const [optionError, setOptionError] = useState('')
-
-
 
   const nameValue = useWatch({
     control,
@@ -67,7 +67,6 @@ export default function ModalUpdateCustomField({
     control,
     name: 'type'
   })
-
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -86,23 +85,22 @@ export default function ModalUpdateCustomField({
 
   const onSubmit = async (data: UpdateCustomFieldForm) => {
     try {
-            // Add validation for dropdown options
-            if (data.type === 'DropDown' && options.length === 0) {
-              setOptionError('Please add at least one option for DropDown type')
-              return
-            }
+      // Add validation for dropdown options
+      if (data.type === 'DropDown' && options.length === 0) {
+        setOptionError('Please add at least one option for DropDown type')
+        return
+      }
 
-            const updateData = {
-              ...data,
-              validation: {
-                options: data.type === 'DropDown' ? options : []
-              }
-            }
-
+      const updateData = {
+        ...data,
+        validation: {
+          options: data.type === 'DropDown' ? options : []
+        }
+      }
 
       await updateCustomFields(customFieldId, updateData)
       crmDispatch({
-        type: "UPDATE_FIELD",
+        type: 'UPDATE_FIELD',
         payload: {
           oldFieldName: initialValue.name || '',
           updatedField: {
@@ -126,23 +124,27 @@ export default function ModalUpdateCustomField({
   }
 
   return (
-    <div className='fixed inset-0 z-[999] flex items-end md:items-center justify-center bg-black bg-opacity-50'>
-      <div className='w-full md:max-w-[600px] bg-white rounded-t-2xl md:rounded-2xl p-4 sm:p-6 max-h-[90vh] overflow-y-auto'>
-        <div className='flex w-full items-center justify-between mb-6'>
-          <h3 className='text-xl font-semibold text-gray-900'>Edit Custom Field</h3>
-          <button 
+    <div className='fixed inset-0 z-[999] flex items-end justify-center bg-black bg-opacity-50 md:items-center'>
+      <div className='max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 sm:p-6 md:max-w-[600px] md:rounded-2xl'>
+        <div className='mb-6 flex w-full items-center justify-between'>
+          <h3 className='text-xl font-semibold text-gray-900'>
+            Edit Custom Field
+          </h3>
+          <button
             className='rounded-full p-2 hover:bg-gray-100'
             onClick={onClose}
           >
             <X className='h-5 w-5 text-gray-500' />
           </button>
         </div>
-        
-                <form onSubmit={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                handleSubmit(onSubmit)(e)
-              }}>
+
+        <form
+          onSubmit={e => {
+            e.preventDefault()
+            e.stopPropagation()
+            handleSubmit(onSubmit)(e)
+          }}
+        >
           <FormSelect
             id='type'
             label='Select from field type'
@@ -152,22 +154,22 @@ export default function ModalUpdateCustomField({
             disabled
             control={control as unknown as Control<FieldValues>}
             labelClassName='text-sm font-medium text-[#1D2126] '
-            className='text-sm border border-[#D3D6DA] placeholder:text-[#1D2126] hover:border-[#FE6434] outline:none'
+            className='outline:none border border-[#D3D6DA] text-sm placeholder:text-[#1D2126] hover:border-[#FE6434]'
           />
 
-          <label className='mt-2 mb-2 block text-sm font-medium text-[#1D2126]'>
+          <label className='mb-2 mt-2 block text-sm font-medium text-[#1D2126]'>
             Field Name
           </label>
           <input
             type='text'
             {...register('name', { required: true })}
             placeholder='Type field name here'
-            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] hover:border-[#FE6434] focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
             disabled={isSubmitting}
           />
 
-            {/* Add options section for dropdown type */}
-            {typeValue === 'DropDown' && (
+          {/* Add options section for dropdown type */}
+          {typeValue === 'DropDown' && (
             <div className=''>
               <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
                 Options
@@ -176,16 +178,16 @@ export default function ModalUpdateCustomField({
                 <input
                   type='text'
                   value={optionInput}
-                  onChange={(e) => setOptionInput(e.target.value)}
+                  onChange={e => setOptionInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder='Type and press Enter to add options'
-                  className='mb-2 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+                  className='mb-2 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] hover:border-[#FE6434] focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 />
               </div>
               {optionError && (
-                <p className='text-red-500 text-sm mb-2'>{optionError}</p>
+                <p className='mb-2 text-sm text-red-500'>{optionError}</p>
               )}
-              <div className='flex flex-wrap gap-2 mb-4'>
+              <div className='mb-4 flex flex-wrap gap-2'>
                 {options.map((option, index) => (
                   <div
                     key={index}
@@ -209,21 +211,20 @@ export default function ModalUpdateCustomField({
             Description (Optional)
           </label>
           <textarea
- 
             {...register('description')}
             rows={4}
             placeholder='Type description here'
-            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] hover:border-[#FE6434] focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
             disabled={isSubmitting}
           />
 
-          <div className='flex justify-between md:justify-end mt-6'>
-          <Button
+          <div className='mt-6 flex justify-between md:justify-end'>
+            <Button
               type='submit'
               variant={'plain'}
               size={'cta'}
               onClick={onClose}
-              className='rounded-[50px] bg-none border-none hover:border-gray-300 text-gray ease-in-out'
+              className='text-gray rounded-[50px] border-none bg-none ease-in-out hover:border-gray-300'
             >
               Cancel
             </Button>
@@ -233,7 +234,7 @@ export default function ModalUpdateCustomField({
               size={'cta'}
               className='rounded-[50px] bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
               disabled={isSubmitting || !nameValue?.trim()}
-              onClick={(e) => {
+              onClick={e => {
                 e.preventDefault()
                 e.stopPropagation()
                 handleSubmit(onSubmit)(e)
@@ -246,13 +247,8 @@ export default function ModalUpdateCustomField({
               )}
             </Button>
           </div>
-          </form>
-        </div>
+        </form>
       </div>
+    </div>
   )
 }
-
-
-
-
-

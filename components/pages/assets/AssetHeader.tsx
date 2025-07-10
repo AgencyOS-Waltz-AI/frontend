@@ -44,7 +44,7 @@ const AssetsHeader = ({ title = 'Asset Files', setaddedData }: AssetHeader) => {
       router.refresh()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      console.log(error?.message)
+      console.error(error?.message)
     } finally {
       setOpen(false)
       setisLoading(false)
@@ -121,7 +121,7 @@ const AssetsHeader = ({ title = 'Asset Files', setaddedData }: AssetHeader) => {
       })
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      console.log(error?.message)
+      console.error(error?.message)
     } finally {
       setOpen(false)
       setisLoading(false)
@@ -130,9 +130,9 @@ const AssetsHeader = ({ title = 'Asset Files', setaddedData }: AssetHeader) => {
 
   return (
     <div className='flex w-full flex-col gap-5 pb-5'>
-      <div className='sm:flex-col sm:items-center flex flex-row items-start justify-between gap-4 align-middle'>
+      <div className='flex flex-row items-start justify-between gap-4 align-middle sm:flex-col sm:items-center'>
         <h5 className='font-figtree mt-2 font-semibold'>Asset {title}</h5>
-        <div className='sm:flex-col sm:items-center flex flex-row items-end gap-3'>
+        <div className='flex flex-row items-end gap-3 sm:flex-col sm:items-center'>
           {!folderId ? (
             <Dialog open={Open} onOpenChange={setOpen}>
               <DialogTrigger className='flex h-10 items-center justify-center gap-2 rounded-full bg-[#EAF0FF] p-4 hover:bg-[#EAF0FF]/90'>

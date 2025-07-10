@@ -818,7 +818,7 @@ export function useDragAndDrop({
         const existingTriggers = nodes.filter(n => n.type === 'triggerNode')
         const lastTrigger = existingTriggers[existingTriggers.length - 1]
 
-        console.log('Trigger is as', existingTriggers)
+        // console.log('Trigger is as', existingTriggers)
 
         if (lastTrigger) {
           // Find the target node of the last trigger
@@ -1031,7 +1031,7 @@ export function useDragAndDrop({
 
         // If not starting with a trigger, add a placeholder above
         if (item.type !== 'triggerNode') {
-          console.log('Position is as', position)
+          // console.log('Position is as', position)
           const placeholder: Node = {
             id: TRIGGER_PLACEHOLDER_ID,
             type: 'triggerNode',

@@ -103,7 +103,7 @@ export default (editor: any) => {
     // Check if this is a carousel component
     if (classes.includes('swiper') || classes.includes('carousel')) {
       // You could add special UI controls here for carousel editing
-      console.log('Carousel component selected:', component)
+      // console.log('Carousel component selected:', component)
     }
   })
 }

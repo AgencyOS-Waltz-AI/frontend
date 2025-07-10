@@ -10,7 +10,12 @@ export const bookingApi = {
   getAllBookings: async (
     status?: string,
     take?: number,
-    skip?: number
+    skip?: number,
+    eventTypeIds?: string,
+    attendeeEmail?: string,
+    bookingUid?: string,
+    afterStart?: string,
+    beforeEnd?: string
   ): Promise<IApiResponse<IPaginatedBookingsResponse>> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
@@ -18,7 +23,12 @@ export const bookingApi = {
         {},
         status && { status },
         Number.isFinite(take) && { take },
-        Number.isFinite(skip) && { skip }
+        Number.isFinite(skip) && { skip },
+        eventTypeIds && { eventTypeIds },
+        attendeeEmail && { attendeeEmail },
+        bookingUid && { bookingUid },
+        afterStart && { afterStart },
+        beforeEnd && { beforeEnd }
       )
       const response = await apiClient.get('/calcom/bookings', {
         headers: calcomHeaders,

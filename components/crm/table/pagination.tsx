@@ -81,8 +81,11 @@ export const Pagination = ({
   }
 
   useEffect(() => {
-    if (currentPage > totalPages) {
+    if (currentPage > totalPages && tableType === 'leads') {
       setCurrentPage(totalPages)
+      setIsPaginationClicked?.(true)
+      setPaginationLoading?.(true)
+      handlePageChange?.(totalPages)
     }
   }, [totalPages])
 

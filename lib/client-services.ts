@@ -47,9 +47,9 @@ api.interceptors.request.use(async config => {
         if (consent) {
           const consentData = JSON.parse(consent)
           if (!consentData.analytics) {
-            console.log(
-              '🚫 Client services API call blocked - no analytics consent'
-            )
+            // console.log(
+            //   '🚫 Client services API call blocked - no analytics consent'
+            // )
             return Promise.reject(
               new Error('Analytics consent required for client services')
             )
@@ -489,7 +489,7 @@ export const getRegionalMapTopFiveCountries = async ({
     }
     return makeApiRequest('/regional-map/top-five-countries', payload)
   } catch (error) {
-    console.log(error)
+    console.error(error)
     return []
   }
 }
@@ -514,7 +514,7 @@ export const getPageImpactOnUserEngagement = async ({
       user_segment
     })
   } catch (error) {
-    console.log(error)
+    console.error(error)
     // return null
     throw error
   }
@@ -541,8 +541,10 @@ export const generateImage = async ({
       num_inference_steps
     })
   } catch (error: unknown) {
-    if (error instanceof Error &&
-        error.message.includes('Image generation quota exceeded')) {
+    if (
+      error instanceof Error &&
+      error.message.includes('Image generation quota exceeded')
+    ) {
       throw new Error('Image generation quota exceeded')
     }
     console.error('Error generating images:', error)

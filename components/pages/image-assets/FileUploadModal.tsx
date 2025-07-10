@@ -62,7 +62,6 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
   }
 
   const handleUpload = async () => {
-
     if (!selectedFile || !selectedAssetId) {
       toast({
         title: 'Error',
@@ -77,15 +76,20 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
       'image/png': ['.png'],
       'image/jpeg': ['.jpg', '.jpeg'],
       'image/jpg': ['.jpg']
-    } as const;
+    } as const
 
     // Stricter validation
-    const fileType = selectedFile.type;
-    const fileExtension = '.' + selectedFile.name.split('.').pop()?.toLowerCase();
+    const fileType = selectedFile.type
+    const fileExtension =
+      '.' + selectedFile.name.split('.').pop()?.toLowerCase()
 
     // Check if both mime type and extension match our accepted types
-    const isValidType = Object.keys(ACCEPTED_FILE_TYPES).includes(fileType);
-    const isValidExtension = isValidType && ACCEPTED_FILE_TYPES[fileType as keyof typeof ACCEPTED_FILE_TYPES].includes(fileExtension as string);
+    const isValidType = Object.keys(ACCEPTED_FILE_TYPES).includes(fileType)
+    const isValidExtension =
+      isValidType &&
+      ACCEPTED_FILE_TYPES[
+        fileType as keyof typeof ACCEPTED_FILE_TYPES
+      ].includes(fileExtension as string)
 
     if (!isValidType || !isValidExtension) {
       toast({
@@ -93,21 +97,17 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
         description: 'Only PNG, JPG, or JPEG images are allowed',
         variant: 'destructive',
         duration: 3000
-      });
-      return;
+      })
+      return
     }
-
-
 
     try {
       setIsUploading(true)
-
-        ; (await onUpload(
-          selectedFile,
-          selectedAssetId
-        )) as unknown as UploadResponse
-      console.log("handle upload 8---- ");
-
+      ;(await onUpload(
+        selectedFile,
+        selectedAssetId
+      )) as unknown as UploadResponse
+      // console.log("handle upload 8---- ");
     } catch (error) {
       console.error('Upload failed:', error)
       toast({
@@ -203,7 +203,7 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
                 ref={fileInputRef}
                 type='file'
                 className='hidden'
-                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                accept='.png,.jpg,.jpeg,image/png,image/jpeg'
                 onChange={e => {
                   const file = e.target.files?.[0]
                   if (file) handleFileSelect(file)

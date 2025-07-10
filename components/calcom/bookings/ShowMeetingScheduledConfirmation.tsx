@@ -2,8 +2,8 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useCal } from '../UnifiedCalProvider'
-import MeetingScheduledConfirmation from './MeetingScheduledConfirmation'
 import { isPastDate } from '../utils/commonUtils'
+import MeetingScheduledConfirmation from './MeetingScheduledConfirmation'
 
 export default function ShowMeetingScheduledConfirmation({
   bookingUId

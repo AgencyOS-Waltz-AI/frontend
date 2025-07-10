@@ -431,7 +431,7 @@ export default function GenerateImage() {
         agency_user_id: agencyUser?.agencyUserId?.id
       })
 
-      console.log('response.image_data[0] --- ', response?.image_data[0])
+      // console.log('response.image_data[0] --- ', response?.image_data[0])
 
       if (
         response &&

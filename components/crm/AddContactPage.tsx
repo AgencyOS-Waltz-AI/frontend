@@ -18,9 +18,7 @@ import {
   ICustomField,
   useCustomFields
 } from '@/hooks/business-logic-hooks/useCustomFields'
-import {
-  AddCustomFieldModal,
-} from './AddCustomFieldModal'
+import { AddCustomFieldModal } from './AddCustomFieldModal'
 import { CustomField } from '@/context/crm-context/types'
 
 interface AddContactFormData {
@@ -54,7 +52,6 @@ export function AddContactPage({
   initialData,
   isEdit,
   customFields
-
 }: AddContactPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const [agencyUserId, setAgencyUserId] = useState<string>('')
@@ -65,7 +62,7 @@ export function AddContactPage({
   const [addCustomFieldModal, setAddCustomFieldModal] = useState<boolean>(false)
   const { refetchCustomFields } = useCustomFields()
 
-  const customFieldsFromEdit =  initialData?.customFields
+  const customFieldsFromEdit = initialData?.customFields
 
   const {
     register,
@@ -77,7 +74,6 @@ export function AddContactPage({
   } = useForm<AddContactFormData>()
 
   useEffect(() => {
-
     const fetchAgencyUser = async () => {
       const agencyUser = getAgencyUserData()
       if (agencyUser) {
@@ -380,9 +376,10 @@ export function AddContactPage({
             </button>
           ))}
         </div>
-      
+
         <CustomFieldsSection />
-        {addCustomFieldModal && !isEdit &&
+        {addCustomFieldModal &&
+          !isEdit &&
           crmState.custom_fields.filter(
             (field: CustomField) => field.createdMethod === 'Custom'
           ).length > 0 && (
@@ -394,9 +391,9 @@ export function AddContactPage({
             />
           )}
 
-
-          {/* 2nd table when isEdit is true  */}
-          {!!isEdit && customFields &&
+        {/* 2nd table when isEdit is true  */}
+        {!!isEdit &&
+          customFields &&
           customFields.filter(
             (field: CustomField) => field.createdMethod === 'Custom'
           ).length > 0 && (
@@ -414,19 +411,19 @@ export function AddContactPage({
           addingContact={addingContact}
         />
       </form>
-   
+
       {crmState.isAddingField && (
         <ModalCreateCustomField
           onClose={() =>
             crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: false })
           }
           onCreated={async () => {
-            console.log('Starting refetch...')
+            // console.log('Starting refetch...')
             try {
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               const response: any = await refetchCustomFields() // eslint-disable-next-line @typescript-eslint/no-explicit-any
 
-              console.log('response custom fields', response)
+              // console.log('response custom fields', response)
               // Update CRM context with the new field
               if (response?.data) {
                 const newField = {

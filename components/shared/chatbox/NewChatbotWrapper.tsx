@@ -47,7 +47,7 @@ export default function ChatbotWrapper({
     // Check path patterns
     for (const pattern of EXCLUDED_PATH_PATTERNS) {
       if (pattern.test(pathname)) {
-        console.log(`'${pathname}' matches '${pattern}'`)
+        // console.log(`'${pathname}' matches '${pattern}'`)
         return true
       }
     }

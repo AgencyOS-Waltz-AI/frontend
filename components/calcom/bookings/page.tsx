@@ -1,5 +1,6 @@
 'use client'
 
+import ZoomVideoIcon from '@/components/icons/ZoomVideoIcon'
 import Button from '@/components/ui/Button'
 import {
   Select,
@@ -17,22 +18,16 @@ import {
 import dayjs, { Dayjs } from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
-import {
-  X as LucideX,
-  MapPin,
-  RefreshCw,
-  Send,
-  SlidersHorizontal,
-  UserPlus
-} from 'lucide-react'
+import { X as LucideX, MapPin, RefreshCw, Send, UserPlus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useCal } from '../UnifiedCalProvider'
 import {
   IAllBooking,
   IApiBookingResponse,
   IAttendee,
   IBookingMetadata,
+  IFilter,
   ITransformedAttendee,
   IUser,
   TFormatBookingDateParams
@@ -41,9 +36,9 @@ import { BookingListSkeleton } from '../ui/loading'
 import Pagination from '../ui/pagination'
 import AddGuestsModal from './AddGuestsModal'
 import EditLocationModal from './EditLocationModal'
+import FilterBar from './FilterBar'
 import RequestRescheduleModal from './RequestRescheduleModal'
-import { FILTERS, NoBookings, TAB_STATUS_MAP, TABS } from './constant'
-import ZoomVideoIcon from '@/components/icons/ZoomVideoIcon'
+import { NoBookings, TAB_STATUS_MAP, TABS } from './constant'
 
 // Add this function to transform the booking data
 const transformBookingData = (booking: IAllBooking) => {
@@ -247,8 +242,6 @@ export function renderAttendeeNames(
 
 export default function CalBookingsPage() {
   const [activeTab, setActiveTab] = useState<string>('Upcoming')
-  const [showFilters, setShowFilters] = useState<boolean>(false)
-  const [showEdit, setShowEdit] = useState<number | null>(null)
   const [showPerPage, setShowPerPage] = useState<number>(10)
   const [page, setPage] = useState<number>(1)
   const [selectedValues, setSelectedValues] = useState<number | null>(null)
@@ -271,9 +264,8 @@ export default function CalBookingsPage() {
   const [guestsBookingUid, setGuestsBookingUid] = useState<string | null>(null)
 
   const router = useRouter()
-  const filterBtnRef = useRef<HTMLButtonElement>(null)
-  const filterDropdownRef = useRef<HTMLDivElement>(null)
-  const editDropdownRef = useRef<HTMLDivElement>(null)
+  const [filters, setFilters] = useState<IFilter[]>([])
+
   const {
     bookings,
     bookingsPagination,
@@ -283,8 +275,7 @@ export default function CalBookingsPage() {
     requestReschedule,
     updateBookingLocation,
     sanitizeUserName,
-    addGuestsToBooking,
-    fetchConferencing
+    addGuestsToBooking
   } = useCal()
 
   const transformedBookings = bookings.map(transformBookingData)
@@ -300,17 +291,14 @@ export default function CalBookingsPage() {
           break
         case 'request-reschedule':
           setShowRescheduleModal({ open: true, uid: b.uid || '' })
-          setShowEdit(null)
           break
         case 'edit-location':
           setEditLocationState({ uid: b.uid || '', location: b.location || '' })
           setShowLocationModal(true)
-          setShowEdit(null)
           break
         case 'add-guests':
           setGuestsBookingUid(b.uid || '')
           setShowGuestsModal(true)
-          setShowEdit(null)
           break
         default:
           break
@@ -319,7 +307,6 @@ export default function CalBookingsPage() {
     [
       router,
       sanitizeUserName,
-      setShowEdit,
       setShowLocationModal,
       setEditLocationState,
       setGuestsBookingUid,
@@ -376,40 +363,74 @@ export default function CalBookingsPage() {
     }
   }
 
-  // Close dropdowns on outside click
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      const target = e.target as Node
-      // Filter dropdown
-      if (
-        showFilters &&
-        filterDropdownRef.current &&
-        !filterDropdownRef.current.contains(target) &&
-        filterBtnRef.current &&
-        !filterBtnRef.current.contains(target)
-      ) {
-        setShowFilters(false)
-      }
-      // Edit dropdown
-      if (
-        showEdit !== null &&
-        editDropdownRef.current &&
-        !editDropdownRef.current.contains(target)
-      ) {
-        setShowEdit(null)
-      }
-    }
-    document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
-  }, [showFilters, showEdit])
+  // Fetch bookings when tab, page, perPage, or filters change
+  const fetchWithFilters = useCallback(
+    (customFilters?: IFilter[]) => {
+      const usedFilters = customFilters || filters
+      const skip = (page - 1) * showPerPage
+      const eventTypeFilter = usedFilters.find(f => f.type === 'Event Type')
+      const eventTypeIds =
+        eventTypeFilter &&
+        Array.isArray(eventTypeFilter.value) &&
+        eventTypeFilter.value.length > 0
+          ? eventTypeFilter.value.join(',')
+          : undefined
+      const attendeeEmailFilter = usedFilters.find(
+        f => f.type === 'Attendee Email'
+      )
+      const attendeeEmail =
+        attendeeEmailFilter &&
+        typeof attendeeEmailFilter.value === 'string' &&
+        attendeeEmailFilter.value
+          ? attendeeEmailFilter.value
+          : undefined
+      // Booking UID filter logic
+      const bookingUidFilter = usedFilters.find(f => f.type === 'Booking UID')
+      const bookingUid =
+        bookingUidFilter &&
+        typeof bookingUidFilter.value === 'string' &&
+        bookingUidFilter.value
+          ? bookingUidFilter.value
+          : undefined
+      // Date Range filter logic
+      const dateRangeFilter = usedFilters.find(f => f.type === 'Date Range')
+      const afterStart =
+        dateRangeFilter &&
+        dateRangeFilter.value &&
+        typeof dateRangeFilter.value === 'object'
+          ? dateRangeFilter.value.afterStart
+          : undefined
+      const beforeEnd =
+        dateRangeFilter &&
+        dateRangeFilter.value &&
+        typeof dateRangeFilter.value === 'object'
+          ? dateRangeFilter.value.beforeEnd
+          : undefined
+      fetchBookings(
+        TAB_STATUS_MAP[activeTab],
+        showPerPage,
+        skip,
+        eventTypeIds,
+        attendeeEmail,
+        bookingUid,
+        afterStart,
+        beforeEnd
+      )
+    },
+    [activeTab, page, showPerPage]
+  )
 
-  // Fetch bookings when tab, page, or perPage changes
+  const handleFilterChange = useCallback(
+    (newFilters: IFilter[]) => {
+      setFilters(newFilters)
+      fetchWithFilters(newFilters)
+    },
+    [fetchWithFilters]
+  )
+
   useEffect(() => {
-    const skip = (page - 1) * showPerPage
-    fetchBookings(TAB_STATUS_MAP[activeTab], showPerPage, skip).then(() => {
-      fetchConferencing()
-    })
-  }, [activeTab, page, showPerPage])
+    fetchWithFilters()
+  }, [fetchWithFilters])
 
   // Reset to first page if activeTab or showPerPage changes
   useEffect(() => {
@@ -448,42 +469,13 @@ export default function CalBookingsPage() {
       </div>
 
       {/* Filters */}
-      <div className='relative mb-3 flex items-center gap-2 md:mb-4'>
-        <Button
-          variant={'clear'}
-          ref={filterBtnRef}
-          className='flex items-center gap-2 rounded-md px-2 py-2 pl-1 text-sm text-gray-700 hover:bg-gray-200 md:px-3 md:text-base'
-          onClick={() => {
-            setShowFilters(v => !v)
-            setShowEdit(null)
-          }}
-          type='button'
-        >
-          <SlidersHorizontal className='h-4 w-4' /> Filters
-        </Button>
-        {showFilters && (
-          <div
-            ref={filterDropdownRef}
-            className='absolute left-0 z-10 mt-2 w-56 rounded-lg bg-white p-4 shadow-lg'
-            style={{ top: '100%' }}
-          >
-            <input
-              className='mb-2 w-full rounded border px-2 py-1 text-sm'
-              placeholder='Placeholder'
-            />
-            <ul>
-              {FILTERS.map(f => (
-                <li
-                  key={f}
-                  className='cursor-pointer rounded px-2 py-1 text-sm text-gray-700 hover:bg-gray-100'
-                >
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      <FilterBar
+        filters={filters}
+        setFilters={setFilters}
+        availableMembers={[]}
+        onApplyFilters={handleFilterChange}
+        activeTab={activeTab}
+      />
 
       {/* Booking List */}
       <div className='overflow-hidden rounded-2xl border border-gray-200 bg-gray-50'>

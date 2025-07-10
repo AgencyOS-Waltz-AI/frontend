@@ -43,7 +43,7 @@ export const createNewLandingPage = async (
 export const getSingleLanding = async (landing_page_id: string) => {
   try {
     const apiClient = await getAxiosApiClientByUser()
-    console.log('single landing is called', landing_page_id)
+    // console.log('single landing is called', landing_page_id)
     const response = await apiClient.get(`/landing-page/${landing_page_id}`, {
       params: { landing_page_id }
     })
@@ -194,7 +194,6 @@ export const createLanding = async (subAccountId: string) => {
   }
 }
 
-
 export const saveLandingPage = async (
   landing_page_id: string,
   page_id: string,
@@ -211,9 +210,9 @@ export const saveLandingPage = async (
       content,
       utm_params,
       url
-    });
-    return response.data;
+    })
+    return response.data
   } catch (error) {
-    handleApiError(error, 'Failed to save landing page');
+    handleApiError(error, 'Failed to save landing page')
   }
-};
+}

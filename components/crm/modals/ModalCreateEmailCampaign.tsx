@@ -138,7 +138,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
               />
             </div>
             <div className='rounded-b-2xl p-3 text-center'>
-              <h4 className='font-semibold text-black'>With AI Co-Pilot</h4>
+              <h4 className='font-semibold text-black'>With Walter</h4>
             </div>
           </button>
         </div>

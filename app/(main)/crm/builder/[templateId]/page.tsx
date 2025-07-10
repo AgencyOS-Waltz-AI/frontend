@@ -145,7 +145,7 @@ export default function BuilderPage({ params }: Props) {
     try {
       const variables = await getTemplateVariables()
       setTemplateVariables(variables)
-      console.log('Templates Variables:', variables)
+      // console.log('Templates Variables:', variables)
       setIsTemplateReady(true)
     } catch (error) {
       console.error('Failed to fetch template variables', error)
@@ -161,7 +161,7 @@ export default function BuilderPage({ params }: Props) {
         setTemplateDetail(response)
       }
     } catch (error) {
-      console.log(error, 'error')
+      console.error(error, 'error')
     }
   }
 
