@@ -52,13 +52,18 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
   // Function to load images with pagination
   const loadImages = async () => {
     if (isLoading || !hasMoreImages) {
-      console.log('Skipping load - isLoading:', isLoading, 'hasMoreImages:', hasMoreImages)
+      // console.log(
+      //   'Skipping load - isLoading:',
+      //   isLoading,
+      //   'hasMoreImages:',
+      //   hasMoreImages
+      // )
       return
     }
 
     try {
       isLoading = true
-      
+
       if (!agencyId) {
         console.error('No agency ID provided')
         return
@@ -75,12 +80,17 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
       loadingIndicator.style.color = '#ffffff'
       loadingIndicator.style.fontWeight = 'bold'
       loadingIndicator.style.textAlign = 'center'
-      loadingIndicator.innerHTML = '<div class="spinner"></div><p>Load more...</p>'
+      loadingIndicator.innerHTML =
+        '<div class="spinner"></div><p>Load more...</p>'
 
       am.getContainer().appendChild(loadingIndicator)
 
-      const agencyImages = await listAllAgencyFiles(agencyId, pageSize, nextContinuationToken || '')
-      
+      const agencyImages = await listAllAgencyFiles(
+        agencyId,
+        pageSize,
+        nextContinuationToken || ''
+      )
+
       if (!agencyImages) {
         console.error('No agency images found')
         loadingIndicator.remove()
@@ -101,7 +111,7 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
       // }
 
       // Transform files into asset format and filter out already loaded images
-      const newAssets = agencyImages.content.flatMap(folder => 
+      const newAssets = agencyImages.content.flatMap(folder =>
         folder.files
           .filter(file => !loadedImageKeys.has(file.key))
           .map(file => {
@@ -121,7 +131,9 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
         // Get the container element
         const container = am.getContainer()
         // Get existing assets
-        const existingAssets = am.getAll().models.map((model: { attributes: Asset }) => model.attributes)
+        const existingAssets = am
+          .getAll()
+          .models.map((model: { attributes: Asset }) => model.attributes)
         // Clear the current assets
         am.remove(am.getAll().models)
         // Add all assets (existing + new)
@@ -154,11 +166,11 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
 
   // Add event listener for asset manager open
   editor.on('asset:open', async () => {
-    console.log('Asset manager opened')
+    // console.log('Asset manager opened')
     // Reset state when asset manager is opened
     hasMoreImages = true
     loadedImageKeys.clear()
-    
+
     // Add loading spinner
     const assetManager = document.querySelector('.gjs-am-assets')
     if (assetManager) {
@@ -176,9 +188,9 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
     // Add scroll event listener for infinite loading
     const assetsContainer = document.querySelector('.gjs-am-assets')
     if (assetsContainer) {
-      
       const handleScroll = () => {
-        const { scrollTop, scrollHeight, clientHeight } = assetsContainer as HTMLElement
+        const { scrollTop, scrollHeight, clientHeight } =
+          assetsContainer as HTMLElement
         const isNearBottom = scrollHeight - scrollTop <= clientHeight + 100
         if (isNearBottom && !isLoading && hasMoreImages) {
           loadImages()
@@ -191,7 +203,7 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
 
       // Clean up event listeners when asset manager is closed
       editor.on('asset:close', () => {
-        console.log('Asset manager closed')
+        // console.log('Asset manager closed')
         assetsContainer.removeEventListener('scroll', handleScroll)
         assetsContainer.removeEventListener('wheel', handleScroll)
       })
@@ -204,13 +216,13 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
       const input = document.createElement('input')
       input.type = 'file'
       input.accept = 'image/*'
-      input.onchange = async (e) => {
+      input.onchange = async e => {
         const file = (e.target as HTMLInputElement).files?.[0]
         if (file) {
           try {
             const userResponse = getUserData()
             const agencyId = userResponse?.agencyId
-            
+
             if (!agencyId) {
               console.error('No agency ID found')
               return

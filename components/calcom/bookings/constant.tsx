@@ -72,3 +72,81 @@ export const TAB_STATUS_MAP: Record<string, string> = {
 }
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export const getPresetDateRanges = () => ([
+  {
+    label: 'Today',
+    getRange: () => {
+      const now = new Date();
+      return {
+        afterStart: new Date(now.setHours(0, 0, 0, 0)).toISOString(),
+        beforeEnd: new Date(now.setHours(23, 59, 59, 999)).toISOString(),
+        label: 'Today',
+        preset: 'Today',
+      };
+    },
+  },
+  {
+    label: 'Last 7 Days',
+    getRange: () => {
+      const now = new Date();
+      const beforeEnd = new Date(now);
+      const afterStart = new Date(now);
+      afterStart.setDate(now.getDate() - 6);
+      return {
+        afterStart: afterStart.toISOString(),
+        beforeEnd: beforeEnd.toISOString(),
+        label: 'Last 7 Days',
+        preset: 'Last 7 Days',
+      };
+    },
+  },
+  {
+    label: 'Last 30 Days',
+    getRange: () => {
+      const now = new Date();
+      const beforeEnd = new Date(now);
+      const afterStart = new Date(now);
+      afterStart.setDate(now.getDate() - 29);
+      return {
+        afterStart: afterStart.toISOString(),
+        beforeEnd: beforeEnd.toISOString(),
+        label: 'Last 30 Days',
+        preset: 'Last 30 Days',
+      };
+    },
+  },
+  {
+    label: 'Month To Date',
+    getRange: () => {
+      const now = new Date();
+      return {
+        afterStart: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(),
+        beforeEnd: now.toISOString(),
+        label: 'Month To Date',
+        preset: 'Month To Date',
+      };
+    },
+  },
+  {
+    label: 'Year To Date',
+    getRange: () => {
+      const now = new Date();
+      return {
+        afterStart: new Date(now.getFullYear(), 0, 1).toISOString(),
+        beforeEnd: now.toISOString(),
+        label: 'Year To Date',
+        preset: 'Year To Date',
+      };
+    },
+  },
+  {
+    label: 'Custom Range',
+    getRange: () => ({
+      afterStart: '',
+      beforeEnd: '',
+      label: 'Custom Range',
+      preset: 'Custom Range',
+    }),
+  },
+]);

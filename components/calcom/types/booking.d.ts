@@ -55,6 +55,7 @@ export interface ICalendarViewProps {
   onDateSelect: (date: Dayjs) => void
   className?: string
   className2?: string
+  className3?: string
   disabledDates?: string[]
   onMonthChange?: (date: Dayjs) => void
   minDate?: Dayjs
@@ -392,4 +393,133 @@ export interface IBookingFormDetailsProps {
   dateTimeStr: string
   userName: string
   timezoneToShow: React.ReactNode
+}
+
+export type IFilterOperator =
+  | 'is'
+  | 'is not'
+  | 'contains'
+  | 'does not contain'
+  | 'starts with'
+  | 'ends with'
+  | 'is empty'
+  | 'not empty'
+
+export type IOption = { value: string; label: string }
+
+export type IFilter =
+  | {
+      type: 'Event Type' | 'Member'
+      value: string[]
+      operator: null
+      search?: string
+    }
+  | {
+      type: 'Attendee Email' | 'Booking UID'
+      value: string
+      operator: FilterOperator
+      search?: string
+    }
+  | {
+      type: 'Date Range'
+      value: {
+        afterStart: string
+        beforeEnd: string
+        label: string
+      }
+      operator: null
+      search?: string
+    }
+
+export interface IFilterBarProps {
+  filters: IFilter[]
+  setFilters: (filters: IFilter[]) => void
+  availableMembers: IOption[]
+  onApplyFilters?: (newFilters: IFilter[]) => void
+  activeTab?: string
+}
+
+export interface IAttendeeEmailDropdownProps {
+  filter: { type: string; value: string; operator: IFilterOperator }
+  idx: number
+  attendeeEmailDraft: {
+    value: string
+    operator: IFilterOperator
+    idx: number | null
+  }
+  setAttendeeEmailDraft: (draft: {
+    value: string
+    operator: IFilterOperator
+    idx: number | null
+  }) => void
+  handleFilterAction: (args: {
+    action: 'clear' | 'cancel' | 'apply'
+    filterType?: string
+    idx?: number
+    attendeeEmailDraftArg?: {
+      value: string
+      operator: IFilterOperator
+      idx: number | null
+    }
+  }) => void
+}
+
+export interface IDateRangeDropdownProps {
+  filter: IFilter
+  filters: IFilter[]
+  setFilters: (filters: IFilter[]) => void
+  setOpenFilter: (type: string | null) => void
+  setShowCustomRange: (show: boolean) => void
+  setCustomRange: (range: { start: Date | null; end: Date | null }) => void
+  setCalendarDisplayMonth: (date: Date) => void
+  onApplyFilters?: (filters: IFilter[]) => void
+  activeTab: string
+  showCustomRange: boolean
+  customRange: { start: Date | null; end: Date | null }
+  calendarDisplayMonth: Date
+  disablePrevMonth: boolean
+  disableNextMonth: boolean
+}
+
+export interface IPresetDateRangeOption {
+  label: string
+  getRange: () => {
+    afterStart: string
+    beforeEnd: string
+    label: string
+    preset: string
+  }
+}
+
+export interface IMultiSelectDropdownProps {
+  filter: { type: string; search?: string; value: string[] }
+  multiSelectDraft: { [key: string]: string[] }
+  handleFilterSearchChange: (filterType: string, value: string) => void
+  availableEventTypes: IOption[]
+  availableMembers: IOption[]
+  handleMultiSelectCheckboxChange: (
+    filterType: string,
+    optValue: string,
+    checked: boolean
+  ) => void
+  handleFilterAction: (args: {
+    action: 'clear' | 'cancel' | 'apply'
+    filterType?: string
+    multiSelectDraftArg?: { [key: string]: string[] }
+  }) => void
+  isLoadingEventTypes?: boolean
+  eventTypesError?: string | null
+}
+
+export interface IFilterChipProps {
+  filter: IFilter
+  getSelectedLabels: (
+    filter: IFilter,
+    availableEventTypes: IOption[],
+    availableMembers: IOption[]
+  ) => string[]
+  availableEventTypes: IOption[]
+  availableMembers: IOption[]
+  handleOpenFilter: (type: string) => void
+  children?: React.ReactNode
 }

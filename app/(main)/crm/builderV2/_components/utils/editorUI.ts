@@ -404,7 +404,7 @@ function setupSpecialButtons(
 
   editor.Commands.add('save-command', {
     run: () => {
-      console.log('Saving template...')
+      // console.log('Saving template...')
       if (typeof onSave === 'function') {
         onSave?.()
       }

@@ -573,7 +573,7 @@ export default function GrapesEditor({
           dropzoneContent: 'Drop images here or click to upload'
         }
       })
-      console.log('templateVariables', templateVariables)
+      // console.log('templateVariables', templateVariables)
 
       editorRef.current.on('load', () => {
         if (!editorRef.current) return
@@ -649,12 +649,12 @@ export default function GrapesEditor({
 
               // If component is a <form>, try to find the focused element inside it
               if (type === 'form' && el) {
-                console.log('Form element:', el)
+                // console.log('Form element:', el)
 
                 const focused = el.querySelector(
                   'input:focus, textarea:focus, [contenteditable]:focus'
                 )
-                console.log('Focused element:', focused)
+                // console.log('Focused element:', focused)
 
                 if (focused) {
                   const wrapper = editor.getWrapper()
@@ -730,7 +730,7 @@ export default function GrapesEditor({
           const win = frame.contentWindow
           const sel = win?.getSelection()
           const range = sel?.getRangeAt(0)
-          console.log('range', range)
+          // console.log('range', range)
 
           if (range) {
             range.deleteContents()
@@ -950,12 +950,12 @@ export default function GrapesEditor({
                         }
                       })
                       .catch(error => {
-                        console.log(error)
+                        console.error(error)
                       })
                     form.reset()
                   } catch (error) {
                     showToast('Error occurred while saving data', false)
-                    console.log(error)
+                    console.error(error)
                   }
                 }
                 const forms = document.querySelectorAll(

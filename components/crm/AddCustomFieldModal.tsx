@@ -56,7 +56,7 @@ export function AddCustomFieldModal({
   }, [customFieldCreated, customFieldToAdd])
 
   const handleSubmit = async () => {
-    console.log('selectedCustomFields', selectedCustomFields)
+    // console.log('selectedCustomFields', selectedCustomFields)
 
     // Now the type annotation matches the actual data structure
     const newCustomFields: ICustomField[] = selectedCustomFields.map(field => ({
@@ -105,29 +105,28 @@ export function AddCustomFieldModal({
           </button>
         </div>
 
-            <div className='mb-4'>
-              <label className='mb-1.5 block text-sm font-medium text-[#1D2126]'>
-                Select from existing custom fields
-              </label>
-              <CustomFieldSelector
-                selectedFields={selectedCustomFields}
-                onFieldSelect={setSelectedCustomFields}
-                fieldsList={crmState.customFields as unknown as ICustomField[]}
-                isLoading={isLoading}
-              />
-            </div>
-            
-            <div className='flex justify-between md:justify-end'>
-              <button
-                type='button'
-                onClick={handleSubmit}
-                disabled={crmState?.customFields?.length === 0}
-                className='rounded-[50px] bg-[#FE6434] px-4 py-2 text-sm font-medium text-white hover:bg-[#FE6434]/90'
-              >
-                Add Fields
-              </button>
-            </div>
+        <div className='mb-4'>
+          <label className='mb-1.5 block text-sm font-medium text-[#1D2126]'>
+            Select from existing custom fields
+          </label>
+          <CustomFieldSelector
+            selectedFields={selectedCustomFields}
+            onFieldSelect={setSelectedCustomFields}
+            fieldsList={crmState.customFields as unknown as ICustomField[]}
+            isLoading={isLoading}
+          />
+        </div>
 
+        <div className='flex justify-between md:justify-end'>
+          <button
+            type='button'
+            onClick={handleSubmit}
+            disabled={crmState?.customFields?.length === 0}
+            className='rounded-[50px] bg-[#FE6434] px-4 py-2 text-sm font-medium text-white hover:bg-[#FE6434]/90'
+          >
+            Add Fields
+          </button>
+        </div>
       </div>
     </div>
   )

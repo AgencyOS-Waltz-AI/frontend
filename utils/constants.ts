@@ -113,7 +113,24 @@ export const sidebarLinks: ISidebarLink[] = [
     id: uuid(),
     icon: Image,
     iconOutlinedUrl: '/images/sidebar/image-AI-outlined.svg',
-    iconFilledUrl: '/images/sidebar/image-AI-filled.svg'
+    iconFilledUrl: '/images/sidebar/image-AI-filled.svg',
+    subLinks: [
+      {
+        title: 'Generate AI Image',
+        path: 'ai-design-center/generate-image',
+        id: uuid()
+      },
+      {
+        title: 'Image Editor',
+        path: 'ai-design-center/generate-image',
+        id: uuid()
+      },
+      {
+        title: 'Manage Assets',
+        path: 'ai-design-center/manage-assets',
+        id: uuid()
+      }
+    ]
   },
   // {
   //   title: 'Assets',

@@ -58,7 +58,12 @@ export interface UnifiedCalContextProps {
   fetchBookings: (
     status?: string,
     take?: number,
-    skip?: number
+    skip?: number,
+    eventTypeIds?: string,
+    attendeeEmail?: string,
+    bookingUid?: string,
+    afterStart?: string,
+    beforeEnd?: string
   ) => Promise<void>
   isLoadingBookings: boolean
   cancelBooking: (uid: string, reason?: string) => Promise<void>
@@ -80,6 +85,7 @@ export interface UnifiedCalContextProps {
   isModalLoading: boolean
   conferencingOptions: IConferencingIntegration[]
   fetchConferencing: () => Promise<void>
+  isLoadingConferencing: boolean
 }
 
 const UnifiedCalContext = createContext<UnifiedCalContextProps | undefined>(
@@ -101,6 +107,11 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     status?: string
     take?: number
     skip?: number
+    eventTypeIds?: string
+    attendeeEmail?: string
+    bookingUid?: string
+    afterStart?: string
+    beforeEnd?: string
   }>({})
   // Add timezone states
   const [timezones, setTimezones] = useState<ITimezone[]>([])
@@ -111,6 +122,8 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   const [conferencingOptions, setConferencingOptions] = useState<
     IConferencingIntegration[]
   >([])
+  const [isLoadingConferencing, setIsLoadingConferencing] =
+    useState<boolean>(false)
 
   const router = useRouter()
   const fetchSingleEvent = async (id: number) => {
@@ -178,7 +191,7 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         variant: 'default'
       })
     } catch (error) {
-      console.log(error)
+      console.error(error)
       toast({
         title: 'Failed to copy',
         description: 'Please try copying the link manually.',
@@ -190,12 +203,35 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   const fetchBookings = async (
     status?: string,
     take?: number,
-    skip?: number
+    skip?: number,
+    eventTypeIds?: string,
+    attendeeEmail?: string,
+    bookingUid?: string,
+    afterStart?: string,
+    beforeEnd?: string
   ) => {
     try {
       setIsLoadingBookings(true)
-      setLastFetchParams({ status, take, skip })
-      const response = await bookingApi.getAllBookings(status, take, skip)
+      setLastFetchParams({
+        status,
+        take,
+        skip,
+        eventTypeIds,
+        attendeeEmail,
+        bookingUid,
+        afterStart,
+        beforeEnd
+      })
+      const response = await bookingApi.getAllBookings(
+        status,
+        take,
+        skip,
+        eventTypeIds,
+        attendeeEmail,
+        bookingUid,
+        afterStart,
+        beforeEnd
+      )
       setBookings(response.data.data || [])
       setBookingsPagination(response.data.pagination || null)
     } catch (error) {
@@ -394,7 +430,7 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   const fetchConferencing = async () => {
     try {
       setIsLoadingEvent(true)
-      setIsLoadingBookings(true)
+      setIsLoadingConferencing(true)
       const response = await calcomApi.getConferencing()
       if (response?.data?.data && Array.isArray(response.data.data)) {
         const integrations = response.data.data
@@ -432,7 +468,7 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
       })
     } finally {
       setIsLoadingEvent(false)
-      setIsLoadingBookings(false)
+      setIsLoadingConferencing(false)
     }
   }
 
@@ -472,7 +508,8 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         addGuestsToBooking,
         isModalLoading,
         conferencingOptions,
-        fetchConferencing
+        fetchConferencing,
+        isLoadingConferencing
       }}
     >
       {children}

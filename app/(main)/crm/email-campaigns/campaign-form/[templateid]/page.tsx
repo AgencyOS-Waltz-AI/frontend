@@ -376,7 +376,7 @@ export default function TemplatesOverview({ params }: any) {
   const ConfirmhandleCompaign = async () => {
     try {
       const response = await sendBulkEmails(formData)
-      console.log('response', response)
+      // console.log('response', response)
       if (response?.campaign_id) {
         crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
         crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: true })

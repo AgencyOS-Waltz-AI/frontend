@@ -215,7 +215,7 @@ function LandingsContent() {
         <AlertBanner
           message='Email features are inactive. Set up your domain to start sending.'
           buttonText='Set Up Email Domain'
-          buttonLink='/settings/workspace??tab=email_configuration'
+          buttonLink='/settings/workspace?tab=email_configuration'
         />
       )}
 

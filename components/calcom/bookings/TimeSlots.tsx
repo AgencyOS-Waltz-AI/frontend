@@ -13,7 +13,6 @@ if (!dayjs.prototype.tz) {
 const TimeSlots = ({
   selectedDate,
   selectedSlot,
-  slots,
   hourFormat,
   onSlotSelect,
   onHourFormatChange,

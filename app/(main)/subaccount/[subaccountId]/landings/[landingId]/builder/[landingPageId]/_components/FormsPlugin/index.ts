@@ -269,19 +269,19 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
           ]
         },
         init() {
-          const currentAttrs = this.get('attributes') || {};
-        
+          const currentAttrs = this.get('attributes') || {}
+
           if (!currentAttrs.name && customFields.length > 0) {
             // Use the first custom field as default
-            this.setAttributes({ 
+            this.setAttributes({
               name: customFields[0].value,
-              name_label: customFields[0].label 
-            });
+              name_label: customFields[0].label
+            })
           }
-        
-          this.on('change:attributes:name_label', this.handleNameChange);
-          this.on('change:attributes:type', this.handleTypeChange);
-        },              
+
+          this.on('change:attributes:name_label', this.handleNameChange)
+          this.on('change:attributes:type', this.handleTypeChange)
+        },
         handleNameChange() {
           const selectedLabel = this.get('attributes')?.['name_label'] || ''
 
@@ -363,17 +363,17 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
           ]
         },
         init() {
-          const currentAttrs = this.get('attributes') || {};
-        
+          const currentAttrs = this.get('attributes') || {}
+
           if (!currentAttrs.name && customFields.length > 0) {
-            this.setAttributes({ 
+            this.setAttributes({
               name: customFields[0].value,
-              name_label: customFields[0].label 
-            });
+              name_label: customFields[0].label
+            })
           }
-        
-          this.on('change:attributes:name_label', this.handleNameChange);
-        },            
+
+          this.on('change:attributes:name_label', this.handleNameChange)
+        },
         handleNameChange() {
           const selectedLabel = this.get('attributes')?.['name_label'] || ''
 
@@ -401,7 +401,7 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
             })
 
             // Debug: Log what name is currently set to
-            console.log('Current name attribute:', currentAttrs.name)
+            // console.log('Current name attribute:', currentAttrs.name)
           }
         },
         onRender() {
@@ -482,15 +482,14 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
         },
         init() {
           // Set default name from customFields if not already set
-          const currentAttrs = this.get('attributes') || {};
+          const currentAttrs = this.get('attributes') || {}
           if (!currentAttrs.name && customFields.length > 0) {
-            this.setAttributes({ name: customFields[0].value });
+            this.setAttributes({ name: customFields[0].value })
           }
-        
-          this.on('change:attributes:name_label', this.handleNameChange);
-          this.on('change:attributes:type', this.handleTypeChange);
+
+          this.on('change:attributes:name_label', this.handleNameChange)
+          this.on('change:attributes:type', this.handleTypeChange)
         }
-        
       },
 
       view: {

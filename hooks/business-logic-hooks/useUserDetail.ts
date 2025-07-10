@@ -83,9 +83,8 @@ export function useUserDetail(leads: Lead[], searchLeadsResult: Lead[]) {
               )
             )
           })
-          console.log("updatedEmails", updatedEmails)
+          // console.log("updatedEmails", updatedEmails)
           return updatedEmails
-          
         })
       },
       [searchTerm, leads]

@@ -405,7 +405,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                 loadChatThread(threadId)
               }}
               onClose={() => {
-                console.log('Closing thread history popup')
+                // console.log('Closing thread history popup')
                 setShowThreadHistory(false)
               }}
             />

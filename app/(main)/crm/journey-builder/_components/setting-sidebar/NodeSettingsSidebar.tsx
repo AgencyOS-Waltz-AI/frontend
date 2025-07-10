@@ -21,10 +21,9 @@ import { TimeDelayConfig } from './rules/TimeDelayConfig'
 
 export const NodeSettingsSidebar: React.FC = () => {
   const { selectedNode, setSelectedNode } = useJourney()
-  
-  if (!selectedNode) return null
-  console.log('selectedNode: ', selectedNode)
 
+  if (!selectedNode) return null
+  // console.log('selectedNode: ', selectedNode)
 
   const renderNodeSettings = () => {
     switch (selectedNode?.data?.label) {
