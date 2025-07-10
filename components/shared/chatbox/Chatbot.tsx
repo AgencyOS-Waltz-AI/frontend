@@ -54,6 +54,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     null
   )
   const [isOverlayExpanded, setIsOverlayExpanded] = useState(false)
+  const [hasGeneratedContent, setHasGeneratedContent] = useState(false);
 
   const chatbotData = {
     ...generatedResponse,
@@ -65,6 +66,9 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const handleSetContent = (content: string, pageName: string = 'home') => {
     setContent(content, pageName);
     setCurrentPage(pageName);
+    if (content && content.trim() !== '') {
+      setHasGeneratedContent(true);
+    }
   };
   
   const { 
@@ -191,6 +195,20 @@ const Chatbot: React.FC<ChatbotProps> = ({
     window.addEventListener('resize', checkDeviceType);
     return () => window.removeEventListener('resize', checkDeviceType);
   }, []);
+
+  useEffect(() => {
+    if (isMobile && 
+        hasGeneratedContent && 
+        !isGeneratingContent && 
+        !isGeneratingPage) {
+      // Close the chatbot after a small delay to ensure UI updates are complete
+      const timer = setTimeout(() => {
+        handleSetIsOpen(false);
+      }, 500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isMobile, hasGeneratedContent, isGeneratingContent, isGeneratingPage]);
 
   useEffect(() => {
     const handleResize = () => {

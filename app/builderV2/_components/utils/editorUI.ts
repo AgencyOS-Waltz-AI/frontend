@@ -249,7 +249,7 @@ export async function setupDropdownMenu(
       title: 'More Options',
       'data-group': 'device',
       style:
-        'font-size:14px; padding:0 8px; cursor:pointer; min-width:100px; text-align:left; margin-left:20px !important'
+        'font-size:14px; padding:0 8px; cursor:pointer; min-width:100px; text-align:left; margin-left:20px !important; width: max-content;'
     },
     // Command object receives sender = button model
     command: {
