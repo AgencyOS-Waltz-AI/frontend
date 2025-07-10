@@ -1,7 +1,11 @@
+import { BrandRepositoryResponse } from '@/lib/brand-repo-services'
 import { Message } from '../types'
 import { HeroVariantsGrid } from './HeroVariants'
 import Image from 'next/image'
 import ReactMarkdown from 'react-markdown'
+import { Repo } from '@/components/shared/chatbox/types'
+import RepositorySelect from '@/components/shared/chatbox/components/RepositorySelect'
+import SkipRepoSelection from '@/components/shared/chatbox/components/SkipRepoSelectino'
 
 interface ChatMessageProps {
   message: Message
@@ -17,6 +21,14 @@ interface ChatMessageProps {
   }) => void
   selectedVariantId?: number
   isDefaultFlow?: boolean
+  
+  onChoiceSelect?: (choice: { id: number; text: string }) => void;
+  
+  repos?: Repo[];
+  onRepoSelect?: (repo: Repo) => void;
+  onRepoIgnore?: () => void;
+  selectedRepoId?: string;
+  
 }
 
 export const ChatMessage: React.FC<ChatMessageProps> = ({
@@ -24,7 +36,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   heroVariants,
   onVariantSelect,
   selectedVariantId,
-  isDefaultFlow
+  isDefaultFlow,
+  repos,
+  onRepoSelect,
+  onRepoIgnore,
+  selectedRepoId
 }) => {
   return (
     <div
@@ -94,6 +110,29 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             ))}
           </div>
         )}
+
+
+        {message.sender === 'bot' &&
+          message?.repos &&
+          message?.repos?.length > 0 && (
+            <div className='mt-5 grid grid-cols-2 gap-2'>
+              {repos?.map((repo) => (
+                <RepositorySelect
+                  key={repo.id}
+                  repo={repo}
+                  colors={repo?.colors}
+                  onSelect={onRepoSelect!}
+                  isSelected={repo.id === selectedRepoId}
+                />
+              ))}
+              <SkipRepoSelection
+                onSkip={onRepoIgnore!}
+                label='Skip Repo Selection'
+              />
+            </div>
+          )}
+
+          
 
         {message.sender === 'bot' && heroVariants && (
           <div className='mt-4'>
