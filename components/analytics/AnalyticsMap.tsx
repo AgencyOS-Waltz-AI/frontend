@@ -58,10 +58,10 @@ const AnalyticsMap = ({
   const getIframeStyles = () => {
     if (isHeatmap) {
       return {
-        width: `${defaultHeatmapWidth}px`,
+        maxWidth: `${defaultHeatmapWidth}px`,
         height: '100vh',
         border: 'none',
-        transform: `scale(${scale})`,
+        // transform: `scale(${scale})`,
         transformOrigin: 'top left'
       }
     }
@@ -168,13 +168,14 @@ const AnalyticsMap = ({
             <MainLoader />
           </div>
         ) : iframes[identifier] ? (
-          <div className='aspect-video w-full overflow-hidden rounded-md border border-slate-200 bg-slate-50'>
+          <div className='flex sm:h-full w-full items-center justify-cente overflow-hidden rounded-md border border-slate-200 bg-slate-50'>
             <iframe
               id='widgetIframe'
               src={getIframeUrl(iframes[identifier])}
               style={getIframeStyles()}
               allowFullScreen
               loading='lazy'
+              className="w-full max-w-full overflow-hidden"
             ></iframe>{' '}
           </div>
         ) : (
