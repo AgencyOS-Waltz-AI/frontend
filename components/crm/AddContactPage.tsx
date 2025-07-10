@@ -275,20 +275,13 @@ export function AddContactPage({
 
           <div>
             <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
-              Company Name <span className='text-red-500'>*</span>
+              Company Name 
             </label>
             <input
-              {...register('companyName', {
-                required: 'Company name is required'
-              })}
+              {...register('companyName')}
               className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
               placeholder='Acme Corporation'
             />
-            {errors.companyName && (
-              <span className='mt-1 text-sm text-red-500'>
-                {errors.companyName.message}
-              </span>
-            )}
           </div>
 
           {/* Address section */}
