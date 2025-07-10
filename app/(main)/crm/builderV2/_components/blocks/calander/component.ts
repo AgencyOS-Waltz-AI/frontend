@@ -75,7 +75,7 @@ export class CalendarComponent {
           // Update the button href when dropdown changes
           if (component) {
             const href = getCalLink(slug)
-            console.log('href: ', href)
+            // console.log('href: ', href)
             component.addAttributes({ href })
           }
         }

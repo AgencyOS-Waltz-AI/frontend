@@ -22,7 +22,7 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleFiltersApply = (filters: any) => {
-    console.log('Filters applied:', filters)
+    // console.log('Filters applied:', filters)
     setFilterGroups(filters)
     setIsFiltersModalOpen(false)
 
@@ -49,7 +49,7 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
   }
 
   const handleCloseClick = () => {
-    onClose();
+    onClose()
   }
 
   return (

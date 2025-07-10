@@ -7,9 +7,21 @@ const CalendarView = ({
   onDateSelect,
   className = '',
   className2 = '',
+  className3 = '',
   disabledDates = [],
-  onMonthChange
-}: ICalendarViewProps) => {
+  onMonthChange,
+  disablePastDates = true, // new prop, default true
+  disablePrevMonth,
+  disableNextMonth,
+  rangeStart,
+  rangeEnd
+}: ICalendarViewProps & {
+  disablePastDates?: boolean
+  disablePrevMonth?: boolean
+  disableNextMonth?: boolean
+  rangeStart?: Date
+  rangeEnd?: Date
+}) => {
   // Calendar logic
   const currentDate = dayjs(selectedDate) || dayjs() // Ensure currentDate is always a Dayjs object
   const monthStart = currentDate.startOf('month')
@@ -17,6 +29,7 @@ const CalendarView = ({
   const startDay = monthStart.day()
   const daysInMonth = monthEnd.date()
   const today = dayjs().startOf('day') // Get today's date at start of day
+  const isCurrentMonth = currentDate.isSame(today, 'month')
 
   // Generate calendar grid
   const calendarDays = []
@@ -26,17 +39,21 @@ const CalendarView = ({
   }
 
   const isDateDisabled = (date: Dayjs) => {
-    if (date.isBefore(today, 'date')) return true
+    if (disablePastDates && date.isBefore(today, 'date')) return true
     return disabledDates.includes(date.format('YYYY-MM-DD'))
   }
 
-  const handleMonthChange = (newDate: Dayjs) => {
-    onDateSelect(newDate)
-    onMonthChange?.(newDate)
+  const isInRange = (d: Dayjs) => {
+    if (!rangeStart || !rangeEnd) return false
+    return (
+      d.isAfter(dayjs(rangeStart), 'date') &&
+      d.isBefore(dayjs(rangeEnd), 'date')
+    )
   }
 
-  // Disable back button if we're in current month
-  const isCurrentMonth = currentDate.isSame(today, 'month')
+  const handleMonthChange = (newDate: Dayjs) => {
+    onMonthChange?.(newDate)
+  }
 
   return (
     <div
@@ -56,19 +73,22 @@ const CalendarView = ({
         </div>
         <div>
           <Button
-            className={`ml-4 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500 sm:ml-6 ${isCurrentMonth ? 'cursor-not-allowed opacity-30' : ''}`}
+            className={`ml-4 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500 sm:ml-6 ${(disablePrevMonth !== undefined ? disablePrevMonth : isCurrentMonth) ? 'cursor-not-allowed opacity-30' : ''}`}
             onClick={() => handleMonthChange(currentDate.subtract(1, 'month'))}
             aria-label='Previous month'
             tabIndex={0}
-            disabled={isCurrentMonth}
+            disabled={
+              disablePrevMonth !== undefined ? disablePrevMonth : isCurrentMonth
+            }
           >
             {'<'}
           </Button>
           <Button
-            className='ml-2 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500'
+            className={`ml-2 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500 ${disableNextMonth ? 'cursor-not-allowed opacity-30' : ''}`}
             onClick={() => handleMonthChange(currentDate.add(1, 'month'))}
             aria-label='Next month'
             tabIndex={0}
+            disabled={disableNextMonth}
           >
             {'>'}
           </Button>
@@ -89,10 +109,22 @@ const CalendarView = ({
             selectedDate &&
             d.isSame(selectedDate, 'date')
           )
+          const isRangeStart =
+            d && rangeStart && d.isSame(dayjs(rangeStart), 'date')
+          const isRangeEnd = d && rangeEnd && d.isSame(dayjs(rangeEnd), 'date')
+          const isBetween = d && isInRange(d)
           return (
             <Button
               key={i}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium transition-all sm:h-[60px] sm:w-[60px] sm:rounded-xl sm:text-base ${isSelected ? 'border-2 border-orange-400 bg-orange-100 text-orange-600 shadow' : d && d.isSame(today, 'date') ? 'border border-blue-300 bg-blue-50 text-blue-600' : 'border border-gray-200 bg-gray-20 text-gray-700'} ${isDisabled ? 'cursor-not-allowed opacity-30' : 'hover:border-orange-400 hover:bg-orange-50'} focus:outline-none focus:ring-2 focus:ring-orange-300 active:ring-2 active:ring-orange-400`}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium transition-all sm:h-[60px] sm:w-[60px] sm:rounded-xl sm:text-base ${
+                isSelected || isRangeStart || isRangeEnd
+                  ? 'border-2 border-orange-400 bg-orange-100 text-orange-600 shadow'
+                  : isBetween
+                    ? 'border border-orange-100 bg-orange-50 text-orange-600'
+                    : d && d.isSame(today, 'date')
+                      ? 'border border-blue-300 bg-blue-50 text-blue-600'
+                      : 'border border-gray-200 bg-gray-20 text-gray-700'
+              } ${isDisabled ? 'cursor-not-allowed opacity-30' : 'hover:border-orange-400 hover:bg-orange-50'} focus:outline-none focus:ring-2 focus:ring-orange-300 active:ring-2 active:ring-orange-400 ${className3}`}
               disabled={isDisabled}
               onClick={() => d && onDateSelect(d)}
               tabIndex={d && !isDisabled ? 0 : -1}

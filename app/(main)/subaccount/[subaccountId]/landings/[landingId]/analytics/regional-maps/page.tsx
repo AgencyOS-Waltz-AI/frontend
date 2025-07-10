@@ -89,10 +89,6 @@ const AnalyticsRegionalMapDetailPage = () => {
       )
 
       if (response && response.iframe_url) {
-        console.log(
-          'Successfully fetched regional iframes:',
-          response.iframe_url
-        )
         analyticsDispatch({
           type: 'SET_REGIONAL_MAP_IFRAMES',
           payload: {

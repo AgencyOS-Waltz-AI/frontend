@@ -383,12 +383,12 @@ export async function initializeEditor(
 
           // If component is a <form>, try to find the focused element inside it
           if (type === 'form' && el) {
-            console.log('Form element:', el)
+            // console.log('Form element:', el)
 
             const focused = el.querySelector(
               'input:focus, textarea:focus, [contenteditable]:focus'
             )
-            console.log('Focused element:', focused)
+            // console.log('Focused element:', focused)
 
             if (focused) {
               const wrapper = editor.getWrapper()

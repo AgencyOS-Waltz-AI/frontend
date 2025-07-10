@@ -197,15 +197,15 @@ const HeaderAuthControls = ({
                 {user?.avatarUrl ? (
                   <div className='relative h-8 w-8 overflow-hidden rounded-full'>
                     <Image
-                      src={
-                        user.avatarUrl.startsWith('http')
-                          ? user.avatarUrl
-                          : `/images/defaultAvatar.png`
-                      }
+                      key={`avatar-${user.avatarUrl}-${Date.now()}`}
+                      src={`${user.avatarUrl.startsWith('http') 
+                        ? user.avatarUrl
+                        : '/images/defaultAvatar.png'}?v=${Date.now()}`}
                       alt='User avatar'
                       fill
                       className='object-cover'
                       unoptimized
+                      priority
                       onError={e => {
                         // Fallback to default avatar on error
                         e.currentTarget.src = '/images/defaultAvatar.png'

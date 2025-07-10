@@ -79,7 +79,7 @@ export const useDeletionReasonForm = (
         successCb()
       }
     } catch (error) {
-      console.log(error)
+      console.error(error)
       errorCb(error as string)
     } finally {
       setIsLoading(false)

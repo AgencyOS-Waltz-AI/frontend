@@ -42,7 +42,7 @@ const FlowWorkspace = () => {
   const journeyId = params.journeyId as string
   const { data: journey, isLoading } = useJourneyById(journeyId)
 
-  console.log(journey)
+  // console.log(journey)
 
   const {
     nodes,
@@ -109,7 +109,7 @@ const FlowWorkspace = () => {
         (node: any) =>
           node.type === 'triggerNode' && node.id !== 'trigger-placeholder'
       )
-      console.log('has real trigger: ', hasRealTrigger)
+      // console.log('has real trigger: ', hasRealTrigger)
 
       if (!hasRealTrigger) {
         journeyNodes = [

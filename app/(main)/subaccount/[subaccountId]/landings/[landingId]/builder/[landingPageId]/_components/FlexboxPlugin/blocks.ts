@@ -6,7 +6,7 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
   const { category, blocks, stylePrefix, flexGrid, rowHeight, addBasicStyle } =
     opts
 
-  console.log("===== opts" ,opts)
+  // console.log("===== opts" ,opts)
   const clsRow = `${stylePrefix}row`
   const clsCell = `${stylePrefix}cell`
 
@@ -166,7 +166,7 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
       const style = selectedComponent.getStyle()
       // const flexBasis = style['flex-basis'] || ''
 
-      const flexBasis = style['flex-basis'] || style['width'] || '100%';
+      const flexBasis = style['flex-basis'] || style['width'] || '100%'
 
       // if (flexBasis && flexBasis.endsWith('%')) {
       //   const percentage = parseFloat(flexBasis)
@@ -183,7 +183,7 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
       //     })
       //   }
       // }
-      const percentage = parseFloat(flexBasis);
+      const percentage = parseFloat(flexBasis)
 
       // Check if we have a valid percentage
       if (!isNaN(percentage)) {
@@ -194,13 +194,14 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
         const roundedPercentage = Math.round(perSiblingPercentage * 100) / 100
         siblings.forEach((sibling: Component) => {
           // sibling.setStyle({ 'flex-basis': `${roundedPercentage}%` })
-          sibling.setStyle({ 'flex-basis': `${roundedPercentage}%`, width: `${roundedPercentage}%` });
+          sibling.setStyle({
+            'flex-basis': `${roundedPercentage}%`,
+            width: `${roundedPercentage}%`
+          })
         })
       }
     }
   }
-
-  
 
   // Flex elements do not react on width style change therefore I use
   // 'flex-basis' as keyWidth for the resizer on columns
@@ -313,7 +314,7 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
               'flex-grow': flexGrid ? '1' : undefined,
               'flex-basis': flexGrid ? '100%' : undefined,
               // width: flexGrid ? undefined : '8%',
-              width: flexGrid ? '100%' : '8%', // Fallback width for absolute 
+              width: flexGrid ? '100%' : '8%', // Fallback width for absolute
               display: flexGrid ? undefined : 'table-cell',
               // height: flexGrid ? undefined : `${rowHeight}px`
               height: flexGrid ? undefined : `${rowHeight}px`,

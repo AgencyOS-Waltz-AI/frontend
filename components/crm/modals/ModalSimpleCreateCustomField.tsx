@@ -68,7 +68,7 @@ export default function ModalCreateCustomField({
       }
 
       const response = await createCustomFields(payload)
-      console.log('response: ', response)
+      // console.log('response: ', response)
 
       const newField = {
         fieldId: response.id,

@@ -92,7 +92,7 @@ export const TableHeader = <T,>({
 
   const data = getData()
 
-  console.log('data==>', data)
+  // console.log('data==>', data)
 
   const handleExportLeads = async () => {
     try {

@@ -46,7 +46,7 @@ export function updateFormButtons(editor: Editor) {
           content: 'Next',
           attributes: {
             type: 'button',
-            class: 'next-step-btn'
+            class: 'next-step-btn submit-btn'
           }
         })
       }

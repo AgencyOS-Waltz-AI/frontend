@@ -95,18 +95,20 @@ export default function GenerateImage() {
   //       sender: 'bot'
   //     }
   //   ])
-  const [messages, setMessages] = useState<Message[]>([{
-    text: "Hi, I'm Walter! I'm here to help you create your cool images. Just let me know what kind of image you'd like to create, and I'll get started for you!",
-    sender: 'bot'
-  }]);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      text: "Hi, I'm Walter! I'm here to help you create your cool images. Just let me know what kind of image you'd like to create, and I'll get started for you!",
+      sender: 'bot'
+    }
+  ])
 
   // Move localStorage logic to useEffect
   useEffect(() => {
-    const savedMessages = localStorage.getItem('waltz-chat-messages');
+    const savedMessages = localStorage.getItem('waltz-chat-messages')
     if (savedMessages) {
-      setMessages(JSON.parse(savedMessages));
+      setMessages(JSON.parse(savedMessages))
     }
-  }, []);
+  }, [])
   const [isTyping, setIsTyping] = useState(false)
   const chatContainerRef = useRef<HTMLDivElement>(null)
   const [selectedImage, setSelectedImage] = useState<ImageItem | null>(null)
@@ -114,7 +116,7 @@ export default function GenerateImage() {
   const [latestImageMessageIndex, setLatestImageMessageIndex] =
     useState<number>(-1)
   const [currentUser, setCurrentUser] = useState<UserData | null>(null)
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null)
 
   const aspectRatios: AspectRatio[] = [
     { id: '1:1', label: '1:1', value: 'square', w: 25, h: 25 },
@@ -127,20 +129,28 @@ export default function GenerateImage() {
   ]
 
   const qualities: ImageQuality[] = [
-    { id: 'super', label: 'Super', credits: `${CREDIT_COSTS[Feature.IMAGE_GENERATION_SUPER]} credit per image`},
-    { id: 'ultra', label: 'Ultra', credits: `${CREDIT_COSTS[Feature.IMAGE_GENERATION_ULTRA]} credit per image`}
+    {
+      id: 'super',
+      label: 'Super',
+      credits: `${CREDIT_COSTS[Feature.IMAGE_GENERATION_SUPER]} credit per image`
+    },
+    {
+      id: 'ultra',
+      label: 'Ultra',
+      credits: `${CREDIT_COSTS[Feature.IMAGE_GENERATION_ULTRA]} credit per image`
+    }
   ]
 
   const sendBotMessage = async (
     text: string,
     options: {
       images?: Array<{
-        url: string,
-        prompt?: string,
-        aspect_ratio?: string,
+        url: string
+        prompt?: string
+        aspect_ratio?: string
         output_quality?: number
       }>
-    } = {},
+    } = {}
   ) => {
     setIsTyping(true)
 
@@ -153,7 +163,9 @@ export default function GenerateImage() {
       const newMessages = [
         ...prev,
         {
-          text, sender: 'bot' as const, ...options
+          text,
+          sender: 'bot' as const,
+          ...options
         }
       ]
       if (options.images && options.images.length > 0) {
@@ -184,7 +196,7 @@ export default function GenerateImage() {
       // Send "generating" message
       await sendBotMessage('Here we go! Working on those images as we speak.')
 
-      const agencyUser= getAgencyUser()
+      const agencyUser = getAgencyUser()
 
       const response = await generateImage({
         prompt: currentPrompt,
@@ -195,7 +207,7 @@ export default function GenerateImage() {
         output_format: 'png',
         output_quality: selectedQuality === 'ultra' ? 100 : 30,
         num_inference_steps: selectedQuality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
+        agency_user_id: agencyUser?.agencyUserId?.id
       })
 
       if (
@@ -220,7 +232,7 @@ export default function GenerateImage() {
               prompt: img?.prompt,
               aspect_ratio: img?.aspect_ratio,
               output_quality: img?.output_quality
-            })),
+            }))
           }
         )
       } else {
@@ -238,22 +250,27 @@ export default function GenerateImage() {
           : 'I apologize, but I encountered an error generating your images. Please try again.'
       )
     } finally {
-      setIsGenerating(false);
+      setIsGenerating(false)
     }
   }
 
-  const handleInitialGeneration = async (initialPrompt: string, quality: 'super' | 'ultra', aspectRatio: string, imagesCount: number) => {
+  const handleInitialGeneration = async (
+    initialPrompt: string,
+    quality: 'super' | 'ultra',
+    aspectRatio: string,
+    imagesCount: number
+  ) => {
     try {
-      if (!initialPrompt) return;
+      if (!initialPrompt) return
       setIsGenerating(true)
       setError(null)
 
       // Add user's prompt to messages
       setMessages(prev => [...prev, { text: initialPrompt, sender: 'user' }])
-      const prompt = initialPrompt;
+      const prompt = initialPrompt
       setPrompt('')
       // Send "generating" message
-      const agencyUser= getAgencyUser()
+      const agencyUser = getAgencyUser()
 
       const response = await generateImage({
         prompt: prompt,
@@ -264,7 +281,7 @@ export default function GenerateImage() {
         output_format: 'png',
         output_quality: quality === 'ultra' ? 100 : 30,
         num_inference_steps: quality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
+        agency_user_id: agencyUser?.agencyUserId?.id
       })
 
       if (
@@ -272,22 +289,21 @@ export default function GenerateImage() {
         Array.isArray(response.image_data) &&
         response.image_data.length > 0
       ) {
-        const images = response.image_data.map(
-          (item, index: number) => ({
-            url: item.url,
-            id: `${index}-${Date.now()}`,
-            prompt: initialPrompt,
-            aspect_ratio: aspectRatio,
-            output_quality: quality === 'ultra' ? 100 : 30
-          })
-        )
+        const images = response.image_data.map((item, index: number) => ({
+          url: item.url,
+          id: `${index}-${Date.now()}`,
+          prompt: initialPrompt,
+          aspect_ratio: aspectRatio,
+          output_quality: quality === 'ultra' ? 100 : 30
+        }))
 
         // Send message with generated images
         await sendBotMessage(
           'Here are your generated images! You can generate more by entering another prompt.',
           {
             images: images.map(img => ({
-              url: img.url, prompt: img.prompt,
+              url: img.url,
+              prompt: img.prompt,
               aspect_ratio: img.aspect_ratio,
               output_quality: img.output_quality
             }))
@@ -346,15 +362,20 @@ export default function GenerateImage() {
 
   useEffect(() => {
     // const initialPrompt = localStorage.getItem('waltz-initial-prompt')
-    const initialPrompt = searchParams.get('prompt');
-    const quality = searchParams.get('quality');
-    const aspectRatio = searchParams.get('aspectRatio');
-    const imagesCount = searchParams.get('imagesCount');
-    setPrompt(initialPrompt ?? '');
-    setSelectedQuality(quality?.toLowerCase() as 'super' | 'ultra' ?? 'super')
-    setSelectedAspectRatio(aspectRatio ?? '1:1');
-    setImageCount(parseInt(imagesCount || "1"))
-    handleInitialGeneration(initialPrompt ?? '', quality?.toLowerCase() as 'super' | 'ultra', aspectRatio ?? '1:1', parseInt(imagesCount || "1"));
+    const initialPrompt = searchParams.get('prompt')
+    const quality = searchParams.get('quality')
+    const aspectRatio = searchParams.get('aspectRatio')
+    const imagesCount = searchParams.get('imagesCount')
+    setPrompt(initialPrompt ?? '')
+    setSelectedQuality((quality?.toLowerCase() as 'super' | 'ultra') ?? 'super')
+    setSelectedAspectRatio(aspectRatio ?? '1:1')
+    setImageCount(parseInt(imagesCount || '1'))
+    handleInitialGeneration(
+      initialPrompt ?? '',
+      quality?.toLowerCase() as 'super' | 'ultra',
+      aspectRatio ?? '1:1',
+      parseInt(imagesCount || '1')
+    )
   }, [])
 
   const handleEditImage = (imageUrl: string) => {
@@ -408,8 +429,7 @@ export default function GenerateImage() {
         .reverse()
         .find(msg => msg.sender === 'user')
       const userPrompt = lastUserMessage?.text || ''
-      const agencyUser= getAgencyUser()
-
+      const agencyUser = getAgencyUser()
 
       const response = await generateImage({
         prompt: userPrompt,
@@ -420,10 +440,10 @@ export default function GenerateImage() {
         output_format: 'png',
         output_quality: selectedQuality === 'ultra' ? 100 : 30,
         num_inference_steps: selectedQuality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
+        agency_user_id: agencyUser?.agencyUserId?.id
       })
 
-      console.log("response.image_data[0] --- ", response?.image_data[0])
+      // console.log("response.image_data[0] --- ", response?.image_data[0])
 
       if (
         response &&
@@ -449,7 +469,8 @@ export default function GenerateImage() {
                 url: response?.image_data[0]?.url,
                 prompt: response?.image_data[0]?.prompt,
                 aspect_ratio: response?.image_data[0]?.aspect_ratio,
-                output_quality: response?.image_data[0]?.output_quality === 100 ? 100 : 30
+                output_quality:
+                  response?.image_data[0]?.output_quality === 100 ? 100 : 30
               }
               return { ...msg, images: newImages }
             }
@@ -554,17 +575,19 @@ export default function GenerateImage() {
                         onClick={() =>
                           setSelectedQuality(quality.id as 'super' | 'ultra')
                         }
-                        className={`flex h-16 w-[136px] cursor-pointer flex-col justify-center rounded-lg border ${selectedQuality === quality.id
-                          ? 'border-[#FE6434] bg-[#FFF5F2]'
-                          : 'border-[#E8ECEF] bg-white'
-                          }`}
+                        className={`flex h-16 w-[136px] cursor-pointer flex-col justify-center rounded-lg border ${
+                          selectedQuality === quality.id
+                            ? 'border-[#FE6434] bg-[#FFF5F2]'
+                            : 'border-[#E8ECEF] bg-white'
+                        }`}
                       >
                         <div className='flex flex-col items-start justify-center py-3 pl-2 pr-4'>
                           <div
-                            className={`text-sm font-semibold ${selectedQuality === quality.id
-                              ? 'text-[#FE6434]'
-                              : 'text-[#1D2126]'
-                              }`}
+                            className={`text-sm font-semibold ${
+                              selectedQuality === quality.id
+                                ? 'text-[#FE6434]'
+                                : 'text-[#1D2126]'
+                            }`}
                           >
                             {quality.label}
                           </div>
@@ -594,10 +617,11 @@ export default function GenerateImage() {
                           <button
                             key={ratio.id}
                             onClick={() => setSelectedAspectRatio(ratio.id)}
-                            className={`flex h-[64px] w-full flex-col items-center justify-center rounded-lg border ${selectedAspectRatio === ratio.id
-                              ? 'border-[#FE6434] bg-[#FFF5F2]'
-                              : 'border-[#E8ECEF] bg-white'
-                              }`}
+                            className={`flex h-[64px] w-full flex-col items-center justify-center rounded-lg border ${
+                              selectedAspectRatio === ratio.id
+                                ? 'border-[#FE6434] bg-[#FFF5F2]'
+                                : 'border-[#E8ECEF] bg-white'
+                            }`}
                           >
                             <div className='flex items-center justify-center'>
                               <div
@@ -605,10 +629,11 @@ export default function GenerateImage() {
                                   width: `${ratio.w}px`,
                                   height: `${ratio.h}px`
                                 }}
-                                className={`rounded ${selectedAspectRatio === ratio.id
-                                  ? 'bg-[#FE6434]'
-                                  : 'bg-[#E8ECEF]'
-                                  }`}
+                                className={`rounded ${
+                                  selectedAspectRatio === ratio.id
+                                    ? 'bg-[#FE6434]'
+                                    : 'bg-[#E8ECEF]'
+                                }`}
                               ></div>
                             </div>
                           </button>
@@ -636,10 +661,11 @@ export default function GenerateImage() {
                       <button
                         key={num}
                         onClick={() => setImageCount(num)}
-                        className={`flex h-10 w-16 items-center justify-center rounded-full border text-sm font-semibold ${imageCount === num
-                          ? 'border-[#FE6434] bg-[#FFF5F2] text-[#FE6434]'
-                          : 'border-[#E8ECEF] bg-white text-[#1D2126]'
-                          }`}
+                        className={`flex h-10 w-16 items-center justify-center rounded-full border text-sm font-semibold ${
+                          imageCount === num
+                            ? 'border-[#FE6434] bg-[#FFF5F2] text-[#FE6434]'
+                            : 'border-[#E8ECEF] bg-white text-[#1D2126]'
+                        }`}
                       >
                         {num}
                       </button>
@@ -655,10 +681,10 @@ export default function GenerateImage() {
       {/* Main Content Area - Scrollable */}
       <div className='ml-[320px] flex flex-1 flex-col'>
         {/* Chat Area */}
-        <div className='flex h-[calc(100vh-85px)] flex-col max-w-[1100px] mx-auto px-[40px]'>
+        <div className='mx-auto flex h-[calc(100vh-85px)] max-w-[1100px] flex-col px-[40px]'>
           <div
             ref={chatContainerRef}
-            className='flex-1 overflow-y-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
+            className='flex-1 overflow-y-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
           >
             <div className='mx-auto max-w-[1136px] py-8'>
               {/* Messages */}
@@ -690,16 +716,16 @@ export default function GenerateImage() {
                           <div className='flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF0EB] text-sm font-medium text-[#FE6434]'>
                             {user?.email &&
                               user.email[0].toUpperCase() +
-                              (
-                                user.email.split('@')[0][1] || ''
-                              ).toUpperCase()}
+                                (
+                                  user.email.split('@')[0][1] || ''
+                                ).toUpperCase()}
                           </div>
                         )}
                       </div>
                     </div>
                   )}
                   {message.images && (
-                    <div className='mt-4 grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 '>
+                    <div className='mt-4 grid grid-cols-1 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
                       {message?.images.map((image, imgIndex) => {
                         return (
                           <div key={imgIndex} className='w-[240px]'>
@@ -712,7 +738,10 @@ export default function GenerateImage() {
                                   title: 'Generated Image',
                                   category: 'AI Generated',
                                   prompt: image?.prompt,
-                                  quality: image?.output_quality === 100 ? 'ultra' : 'super',
+                                  quality:
+                                    image?.output_quality === 100
+                                      ? 'ultra'
+                                      : 'super',
                                   aspect_ratio: image?.aspect_ratio,
                                   metadata: {
                                     prompt: prompt,

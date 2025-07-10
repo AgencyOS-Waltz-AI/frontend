@@ -375,7 +375,7 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
             })
 
             // Debug: Log what name is currently set to
-            console.log('Current name attribute:', currentAttrs.name)
+            // console.log('Current name attribute:', currentAttrs.name)
           }
         },
         onRender() {

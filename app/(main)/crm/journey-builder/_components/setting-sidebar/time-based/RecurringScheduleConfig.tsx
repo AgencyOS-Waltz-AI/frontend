@@ -99,7 +99,7 @@ export const RecurringScheduleConfig: React.FC<
       return `${hours}:${minutes}`
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e: any) {
-      console.log('error: ', e)
+      console.error('error: ', e)
       return time
     }
   }
