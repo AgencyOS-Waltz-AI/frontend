@@ -300,6 +300,8 @@ model EmailCampaign {
   numberOfEmailsOpened      Int               @default(0)
   numberOfLeadsCame         Int               @default(0)
   numberOfEmailsWhenSending Int               @default(0)
+  deliveredEmailCount       Int               @default(0)
+  uniqueOpenCount           Int               @default(0)
   senderEmail               String            @default("no-reply@email.wz.tc")
   senderName                String            @default("")
   campaignType              CampaignType      @default(Email)
