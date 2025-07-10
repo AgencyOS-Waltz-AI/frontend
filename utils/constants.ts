@@ -116,11 +116,6 @@ export const sidebarLinks: ISidebarLink[] = [
     iconFilledUrl: '/images/sidebar/image-AI-filled.svg',
     subLinks: [
       {
-        title: 'Dashboard',
-        path: 'ai-design-center/main',
-        id: uuid()
-      },
-      {
         title: 'Generate AI Image',
         path: 'ai-design-center/generate-image',
         id: uuid()
