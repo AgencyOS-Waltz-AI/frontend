@@ -28,6 +28,7 @@ import { PageFrame } from '@/app/builderV2/_components/types/grapes'
 import { useToast } from '@/hooks/use-toast'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { uploadImageToSupabase } from './imageUpload'
+import imageUrlPlugin from '@/app/builderV2/_components/utils/imageUrlPlugin'
 
 interface Page {
   id: string
@@ -221,7 +222,8 @@ export async function initializeEditor(
       },
       parserPostCSS,
       SectionEditPlugin,
-      AIEditPlugin
+      AIEditPlugin,
+      editor => imageUrlPlugin(editor),
     ],
     pluginsOpts: {
       [FLEXBOX_PLUGIN_ID]: {
