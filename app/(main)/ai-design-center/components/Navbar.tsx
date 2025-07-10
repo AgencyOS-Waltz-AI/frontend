@@ -32,6 +32,7 @@ import { ProModal } from '@/components/shared/ProModal'
 
 import { useCreditUsage } from '@/hooks/useCreditUsage'
 import { WALTER_CHAT_MESSAGE_KEY } from '@/components/shared/chatbox/constants'
+import { performCompleteLogout } from '@/lib/auth-utils'
 export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
@@ -84,12 +85,7 @@ export default function Navbar() {
   }
 
   const handleSignOut = async () => {
-    setIsLoggingOut(true)
-    localStorage.removeItem('waltz-chat-messages')
-    localStorage.removeItem(WALTER_CHAT_MESSAGE_KEY)
-    await signOut()
-    setIsLoggingOut(false)
-    router.push('/agency/signin')
+    performCompleteLogout(router, setIsLoggingOut)
   }
   const handleGetMoreCredit = () => {
     router.push('/settings/workspace?view=credits')
