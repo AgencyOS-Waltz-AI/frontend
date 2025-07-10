@@ -1,4 +1,3 @@
-
 // 'use client'
 
 // import React, { use } from 'react'
@@ -13,7 +12,6 @@
 //         console.log("clicked");
 //         getTopupDetails()
 //     }
-
 
 //     return (
 //         <Modal title="Request more email credits" onClose={onClose}>
@@ -44,40 +42,46 @@ import Modal from '@/components/shared/Modal'
 import { useRouter } from 'next/navigation'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function ModalRequestForEmailCredits({ onClose, getTopupDetails }: any) {
-    const router = useRouter()
+export default function ModalRequestForEmailCredits({
+  onClose,
+  getTopupDetails
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}: any) {
+  const router = useRouter()
 
-    const handleClick = (plan: 'basic' | 'pro') => {
-        onClose()
-        console.log("clicked:", plan)
-        getTopupDetails(plan)
-    }
+  const handleClick = (plan: 'basic' | 'pro') => {
+    onClose()
+    // console.log("clicked:", plan)
+    getTopupDetails(plan)
+  }
 
-    return (
-        <Modal title="Request more email credits" onClose={onClose}>
-            <div className='flex items-center gap-3'>
-                <div
-                    className='border rounded-sm w-full py-3 px-5 cursor-pointer'
-                    onClick={() => handleClick('basic')}
-                >
-                    <Image src="/images/coins.svg" alt="email" className='w-6 h-6 mb-4' />
-                    <div className='flex justify-between'>
-                        <p className='text-[#646363]'>1,000 emails for</p>
-                        <strong className='text-[#2E6CFF] text-2xl font-semibold'>$1</strong>
-                    </div>
-                </div>
+  return (
+    <Modal title='Request more email credits' onClose={onClose}>
+      <div className='flex items-center gap-3'>
+        <div
+          className='w-full cursor-pointer rounded-sm border px-5 py-3'
+          onClick={() => handleClick('basic')}
+        >
+          <Image src='/images/coins.svg' alt='email' className='mb-4 h-6 w-6' />
+          <div className='flex justify-between'>
+            <p className='text-[#646363]'>1,000 emails for</p>
+            <strong className='text-2xl font-semibold text-[#2E6CFF]'>
+              $1
+            </strong>
+          </div>
+        </div>
 
-                <div
-                    className='border rounded-sm w-full py-3 px-5 cursor-pointer'
-                    onClick={() => handleClick('pro')}
-                >
-                    <Image src="/images/coins.svg" alt="email" className='w-6 h-6 mb-4' />
-                    <div className='flex justify-between'>
-                        <p className='text-[#646363]'>10,000 emails for</p>
-                        <span className='text-[#2E6CFF] text-2xl font-semibold'>$2</span>
-                    </div>
-                </div>
-            </div>
-        </Modal>
-    )
+        <div
+          className='w-full cursor-pointer rounded-sm border px-5 py-3'
+          onClick={() => handleClick('pro')}
+        >
+          <Image src='/images/coins.svg' alt='email' className='mb-4 h-6 w-6' />
+          <div className='flex justify-between'>
+            <p className='text-[#646363]'>10,000 emails for</p>
+            <span className='text-2xl font-semibold text-[#2E6CFF]'>$2</span>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  )
 }

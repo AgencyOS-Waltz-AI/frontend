@@ -1,6 +1,5 @@
 'use client'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useDebouncedCallback } from 'use-debounce'
 import { Search } from 'lucide-react'
 import {
   Select,
@@ -9,30 +8,20 @@ import {
   SelectContent,
   SelectItem
 } from '@/components/ui/select'
+import {
+  useSearchWithParams,
+  updateStatusParam
+} from './journeySearchListingUtils'
 
 export default function JourneySearch() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const handleSearch = useDebouncedCallback((term: string) => {
-    const params = new URLSearchParams(searchParams)
-    if (term) {
-      params.set('name', term)
-    } else {
-      params.delete('name')
-    }
-    router.push(`${pathname}?${params.toString()}`)
-  }, 500)
+  const { searchTerm, handleSearchInputChange } = useSearchWithParams('name')
 
   const handleStatusChange = (status: string) => {
-    const params = new URLSearchParams(searchParams)
-    if (status === 'all') {
-      params.delete('status')
-    } else {
-      params.set('status', status.toUpperCase())
-    }
-    router.push(`${pathname}?${params.toString()}`)
+    updateStatusParam(status, router, pathname, searchParams)
   }
 
   return (
@@ -43,8 +32,8 @@ export default function JourneySearch() {
           type='text'
           placeholder='Search Journeys'
           className='w-full rounded-lg border border-gray-200 bg-white px-10 py-2.5 focus:outline-none focus:ring-0 focus:ring-offset-0'
-          value={searchParams.get('name') || ''}
-          onChange={e => handleSearch(e.target.value)}
+          value={searchTerm}
+          onChange={handleSearchInputChange}
         />
       </div>
 

@@ -26,8 +26,8 @@ export const useChangeEmailForm = (
     reset
   } = useForm({
     values: {
-      newEmail: "",
-      currentPassword: ""
+      newEmail: '',
+      currentPassword: ''
     },
     resolver: zodResolver(changeEmailFormSchema)
   })
@@ -42,10 +42,10 @@ export const useChangeEmailForm = (
       if (response.success) {
         successCb()
       } else {
-        errorCb(response.error || "Error updating email")
+        errorCb(response.error || 'Error updating email')
       }
     } catch (error) {
-      console.log(error)
+      console.error(error)
     } finally {
       setIsLoading(false)
     }

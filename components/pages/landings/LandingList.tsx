@@ -120,7 +120,7 @@ export default function LandingList({
         const allLanding = response?.landings
         const totalCount = response?.totalCount
         if (response?.landings) {
-          setlandings(prevLandings => 
+          setlandings(prevLandings =>
             currentPage > 1 ? [...prevLandings, ...allLanding] : allLanding
           )
           setTotalCount(totalCount || 0)
@@ -197,7 +197,9 @@ export default function LandingList({
         const newLanding = await createlandingPage(name, landingId)
         const response = await getSimplifiedLandingPages(false, 1, 1)
         if (response) {
-          router.push(`/subaccount/${response.landings[0].subAccountId}/landings/${response.landings[0].landingId}/builder/${newLanding.landingPageId}`)
+          router.push(
+            `/subaccount/${response.landings[0].subAccountId}/landings/${response.landings[0].landingId}/builder/${newLanding.landingPageId}`
+          )
         }
         if (newLanding) {
           setlandings(landings => [newLanding, ...landings])
@@ -426,7 +428,7 @@ export default function LandingList({
           </div>
         )}
       {/* Wrapper that centers only on mobile */}
-      <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
+      <div className='grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-8 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] md:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]'>
         {landingsToDisplay?.map(landing => (
           <LandingCard
             key={uuid()}

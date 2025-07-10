@@ -235,7 +235,7 @@ export async function setupDropdownMenu(
     }
   }
 
-  console.log('========== allPages?.data =======', pagesData)
+  // console.log('========== allPages?.data =======', pagesData)
   // Initialize selected page
   if (!extendedEditor.selectedDropdownPage) {
     extendedEditor.selectedDropdownPage = items[0].pageName
@@ -249,7 +249,7 @@ export async function setupDropdownMenu(
       title: 'More Options',
       'data-group': 'device',
       style:
-        'font-size:14px; padding:0 8px; cursor:pointer; min-width:100px; text-align:left; margin-left:20px !important'
+        'font-size:14px; padding:0 8px; cursor:pointer; min-width:100px; text-align:left; margin-left:20px !important; width: max-content;'
     },
     // Command object receives sender = button model
     command: {
@@ -341,7 +341,7 @@ export async function setupDropdownMenu(
             const badge = document.createElement('span')
             // Check if item has status property (PageData type)
             const pageData = item as PageData
-            const isPublished = pageData.status === true
+            const isPublished = pageData.publishedStatus === true
             badge.textContent = isPublished ? 'Published' : 'Unpublished'
             badge.style.cssText = `
               border: 1px solid ${isPublished ? '#165020' : '#F79698'};
@@ -791,6 +791,66 @@ function setupToolbarButtons(editor: Editor, openSignupModal?: () => void) {
     label: SVG_ICONS.trash,
     attributes: { title: 'Clear Canvas' }
   })
+
+  editor.Panels.addButton('options', [
+    {
+      id: 'code-button',
+      className: 'gjs-pn-btn',
+      label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"></path>
+              </svg>`,
+      attributes: { title: 'View/Update HTML' },
+      command: async (editor: Editor) => {
+        const modal = editor.Modal
+        const container = document.createElement('div')
+
+        const textarea = document.createElement('textarea')
+        textarea.value = editor.getHtml()
+        textarea.style.cssText = `
+              width: 100%;
+              height: 250px;
+              padding: 15px;
+              margin-bottom: 15px;
+              background-color: #1e293b;
+              color: #e2e8f0;
+              font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+              font-size: 14px;
+              line-height: 1.5;
+              border: none;
+              border-radius: 4px;
+              resize: vertical;
+            `
+
+        const updateButton = document.createElement('button')
+        updateButton.innerHTML = 'Update HTML'
+        updateButton.style.cssText = `
+              background-color: #E84E36 !important;
+              color: white !important;
+              padding: 6px 16px !important;
+              border-radius: 50px !important;
+              font-weight: 500 !important;
+              font-size: 14px !important;
+              height: 36px !important;
+              line-height: 20px !important;
+              min-width: 120px !important;
+              box-shadow: 0 1px 3px rgba(0,0,0,0.2) !important;
+            `
+
+        // Update HTML when clicked
+        updateButton.onclick = () => {
+          editor.setComponents(textarea.value)
+          modal.close()
+        }
+
+        container.appendChild(textarea)
+        container.appendChild(updateButton)
+
+        modal.setTitle('HTML Code')
+        modal.setContent(container)
+        modal.open()
+      }
+    }
+  ])
 }
 
 /**
@@ -828,7 +888,7 @@ function setupSpecialButtons(
 
   editor.Commands.add('publish-command', {
     run: editor => {
-      console.log('Publishing website...')
+      // console.log('Publishing website...')
       if (typeof openSignupModal === 'function') {
         openSignupModal()
       } else if (typeof onPublish === 'function') {

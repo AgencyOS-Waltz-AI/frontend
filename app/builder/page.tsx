@@ -35,14 +35,15 @@ function BuilderPage() {
   )
   const [streamingProgress, setStreamingProgress] = useState(0)
   const [isStreaming, setIsStreaming] = useState(false)
-  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false)
+  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] =
+    useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [activePage, setActivePage] = useState<string>('home')
   const router = useRouter()
 
   const searchParams = useSearchParams()
-  const promptFromUrl = searchParams.get('prompt') || "make a site";
-  console.log('promptFromUrl', promptFromUrl)
+  const promptFromUrl = searchParams.get('prompt') || 'make a site'
+  // console.log('promptFromUrl', promptFromUrl)
 
   // Use a ref for the editor instance
   const editorRef = useRef<Editor | null>(null)
@@ -92,7 +93,7 @@ function BuilderPage() {
     return () =>
       window.visualViewport?.removeEventListener('resize', handleResize)
   }, [])
-  
+
   const handleSetContent = (newContent: string, pageName: string = 'home') => {
     // Store the content for this specific page
     setGeneratedPages(prev => ({
@@ -104,10 +105,10 @@ function BuilderPage() {
     setActivePage(pageName)
 
     // Update the main content for the editor
-    console.log(newContent, 'NEW CONTENT')
+    // console.log(newContent, 'NEW CONTENT')
     setContent(newContent)
   }
-  
+
   const handleSignup = async (data: FieldValues) => {
     data = { ...data, step: 2, isComingFromGrapes: true }
     await addItem('auth_data', data)
@@ -118,7 +119,7 @@ function BuilderPage() {
   return (
     <>
       <style>
-          {`
+        {`
             .gjs-toolbar-items {
               display: flex;
               align-items: center;
@@ -128,80 +129,79 @@ function BuilderPage() {
           `}
       </style>
 
-
-    <div
-      className='w-full overflow-y-auto'
-      style={{
-        height: isKeyboardVisible ? `${viewportHeight}px` : '100vh'
-      }}
-    >
-      <GrapesEditor
-        content={content}
-        openSignupModal={() => {
-          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-          setIsSignupOpen(true), setIsSigninOpen(false)
+      <div
+        className='w-full overflow-y-auto'
+        style={{
+          height: isKeyboardVisible ? `${viewportHeight}px` : '100vh'
         }}
-        onEditorInitialized={handleEditorInitialized}
-      />
-      
-      {isStreaming &&
-        !isMobile &&
-        activePage === 'home' &&
-        Object.keys(generatedPages).length === 0 && (
-          <StreamingProgressBar
-            progress={streamingProgress}
-            isStreaming={isStreaming}
-          />
-        )}
-
-      {isGeneratingSectionPrompts &&
-        !isMobile &&
-        activePage === 'home' &&
-        Object.keys(generatedPages).length === 0 && (
-          <div className='absolute inset-0 z-40 flex items-center justify-center bg-white/90 backdrop-blur-sm lg:items-center lg:justify-start'>
-            <div className='flex w-10/12 max-w-3xl flex-col items-center lg:ml-20 lg:mt-20'>
-              <SectionPromptLoader isLoading={true} />
-            </div>
-          </div>
-        )}
-
-      <Chatbot
-        generatedResponse={{promptFromUrl}}
-        setContent={handleSetContent}
-        setBlocksAnimationLoading={setBlocksAnimationLoading}
-        config={{
-          title: `Walter AI`,
-          initialOpen: true,
-          showNewMessage: true,
-          showHistory: true
-        }}
-        pageDetails={''}
-        setStreamingProgress={setStreamingProgress}
-        setIsStreaming={setIsStreaming}
-        setIsGeneratingSectionPrompts={setIsGeneratingSectionPrompts}
-        getEditorInstance={getEditorInstance}
-      />
-
-      {isSignupOpen && (
-        <ModalSignup
-          onClose={() => setIsSignupOpen(false)}
-          openSigninModal={() => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-            setIsSigninOpen(true), setIsSignupOpen(false)
-          }}
-          handleSubmit={handleSignup}
-        />
-      )}
-      {isSigninOpen && (
-        <SigninModal
-          onClose={() => setIsSigninOpen(false)}
+      >
+        <GrapesEditor
+          content={content}
           openSignupModal={() => {
             // eslint-disable-next-line @typescript-eslint/no-unused-expressions
             setIsSignupOpen(true), setIsSigninOpen(false)
           }}
+          onEditorInitialized={handleEditorInitialized}
         />
-      )}
-    </div>
+
+        {isStreaming &&
+          !isMobile &&
+          activePage === 'home' &&
+          Object.keys(generatedPages).length === 0 && (
+            <StreamingProgressBar
+              progress={streamingProgress}
+              isStreaming={isStreaming}
+            />
+          )}
+
+        {isGeneratingSectionPrompts &&
+          !isMobile &&
+          activePage === 'home' &&
+          Object.keys(generatedPages).length === 0 && (
+            <div className='absolute inset-0 z-40 flex items-center justify-center bg-white/90 backdrop-blur-sm lg:items-center lg:justify-start'>
+              <div className='flex w-10/12 max-w-3xl flex-col items-center lg:ml-20 lg:mt-20'>
+                <SectionPromptLoader isLoading={true} />
+              </div>
+            </div>
+          )}
+
+        <Chatbot
+          generatedResponse={{ promptFromUrl }}
+          setContent={handleSetContent}
+          setBlocksAnimationLoading={setBlocksAnimationLoading}
+          config={{
+            title: `Walter AI`,
+            initialOpen: true,
+            showNewMessage: true,
+            showHistory: true
+          }}
+          pageDetails={''}
+          setStreamingProgress={setStreamingProgress}
+          setIsStreaming={setIsStreaming}
+          setIsGeneratingSectionPrompts={setIsGeneratingSectionPrompts}
+          getEditorInstance={getEditorInstance}
+        />
+
+        {isSignupOpen && (
+          <ModalSignup
+            onClose={() => setIsSignupOpen(false)}
+            openSigninModal={() => {
+              // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+              setIsSigninOpen(true), setIsSignupOpen(false)
+            }}
+            handleSubmit={handleSignup}
+          />
+        )}
+        {isSigninOpen && (
+          <SigninModal
+            onClose={() => setIsSigninOpen(false)}
+            openSignupModal={() => {
+              // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+              setIsSignupOpen(true), setIsSigninOpen(false)
+            }}
+          />
+        )}
+      </div>
     </>
   )
 }

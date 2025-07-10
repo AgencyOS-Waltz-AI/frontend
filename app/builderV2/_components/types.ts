@@ -17,7 +17,7 @@ export interface EditorProps {
   currentGeneratedPage?: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setPage?: (data: any) => void
-  onEditorInitialized?: (editor: Editor) => void 
+  onEditorInitialized?: (editor: Editor) => void
   getCustomFields?: () => Promise<CustomFieldOption[]>
 }
 
@@ -36,6 +36,7 @@ export interface PageData {
   pageName: string
   pageDescription: string
   contentJson: JsonValue
+  publishedStatus?: boolean | null
   status: boolean
   funnelId: number | null
   pagePath: string | null

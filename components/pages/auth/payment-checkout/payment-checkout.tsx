@@ -178,8 +178,12 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
       // }
       onSuccess()
     } catch (error) {
-      deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
-      deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
+      deleteItem('auth_data').catch(err =>
+        console.error('Failed to clear auth_data:', err)
+      )
+      deleteItem('grapesEditor_content').catch(err =>
+        console.error('Failed to clear grapesEditor_content:', err)
+      )
       onError(error instanceof Error ? error.message : 'Payment failed')
     } finally {
       setIsLoading(false)
@@ -278,7 +282,8 @@ export default function PaymentCheckout() {
   const planNameFromSearch = searchParams.get('plan') || ''
   const redirectURL = searchParams.get('redirectURL') || ''
   const { toast } = useToast()
-  const [prorationData, setProrationData] = useState<ResponsePlanProrationData | null>(null)
+  const [prorationData, setProrationData] =
+    useState<ResponsePlanProrationData | null>(null)
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [isProrationLoading, setIsProrationLoading] = useState(true)
   useEffect(() => {
@@ -347,8 +352,12 @@ export default function PaymentCheckout() {
           setClientSecret(paymentIntentResult.clientSecret || '')
         }
       } catch (error) {
-        deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
-        deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
+        deleteItem('auth_data').catch(err =>
+          console.error('Failed to clear auth_data:', err)
+        )
+        deleteItem('grapesEditor_content').catch(err =>
+          console.error('Failed to clear grapesEditor_content:', err)
+        )
         setError(
           error instanceof Error
             ? error.message
@@ -363,7 +372,7 @@ export default function PaymentCheckout() {
   }, [searchParams])
 
   useEffect(() => {
-    if (!isYearlyReady) return;
+    if (!isYearlyReady) return
     const userData = getUserData()
     if (userData) {
       setLocalUser(userData)
@@ -374,7 +383,7 @@ export default function PaymentCheckout() {
           planNameFromSearch,
           isYearly ? 'yearly' : 'monthly'
         )
-        console.log("year", isYearly)
+        // console.log("year", isYearly)
         setProrationData(response?.data || null)
         setIsProrationLoading(false)
       }
@@ -388,7 +397,6 @@ export default function PaymentCheckout() {
 
   const handleUpdatePlan = async () => {
     if (!localUser) {
-
       return
     }
 
@@ -415,8 +423,12 @@ export default function PaymentCheckout() {
         router.push('/settings/workspace?tab=plans_and_billings')
       }
     } catch (error) {
-      deleteItem('auth_data').catch(err => console.error('Failed to clear auth_data:', err))
-      deleteItem('grapesEditor_content').catch(err => console.error('Failed to clear grapesEditor_content:', err))
+      deleteItem('auth_data').catch(err =>
+        console.error('Failed to clear auth_data:', err)
+      )
+      deleteItem('grapesEditor_content').catch(err =>
+        console.error('Failed to clear grapesEditor_content:', err)
+      )
       toast({
         title: 'Error',
         description: 'Failed to update plan. Please try again.',
@@ -430,8 +442,8 @@ export default function PaymentCheckout() {
 
   const handlePaymentSuccess = () => {
     setIsRedirecting(true)
- 
-    if (isComingFromGrapes){
+
+    if (isComingFromGrapes) {
       router.push('/auth/payment-confirm')
     } else if (isFromSettings) {
       router.push('/settings/workspace?tab=plans_and_billings')
@@ -448,7 +460,6 @@ export default function PaymentCheckout() {
     router.back()
   }
 
-
   const shouldShowStripeCheckout = !isFromSettings
 
   const shouldShowUpdateButton = isFromSettings
@@ -457,7 +468,7 @@ export default function PaymentCheckout() {
     return (
       <div className='fixed inset-0 z-50 flex min-h-screen flex-col items-center justify-center bg-white bg-opacity-80'>
         <Loader />
-        <p className='text-gray-600 mt-4'>Loading payment details...</p>
+        <p className='mt-4 text-gray-600'>Loading payment details...</p>
       </div>
     )
   }
@@ -521,7 +532,10 @@ export default function PaymentCheckout() {
       </div>
 
       <div className='flex h-full flex-col sm:flex-row sm:justify-center sm:gap-8'>
-        <div className='flex flex-col justify-center bg-gray-10 p-6 px-10 sm:w-1/2' style={{ position: 'relative' }}>
+        <div
+          className='flex flex-col justify-center bg-gray-10 p-6 px-10 sm:w-1/2'
+          style={{ position: 'relative' }}
+        >
           <h2 className='mb-1 text-regular font-medium text-gray-500'>
             {isFromSettings
               ? shouldShowStripeCheckout
@@ -547,34 +561,46 @@ export default function PaymentCheckout() {
               <span className='col-span-1 text-right'>Amount</span>
             </div>
             <div className='border-t border-gray-300'>
-                <div className='grid grid-cols-8 items-start border-t border-gray-200 py-2'>
-                  <div className='col-span-6'>
-                    <div className='font-medium'>{planDetails.title} {isYearly ? 'Yearly' : 'Monthly'}</div>
-                  </div>
-                  <div className='col-span-1 text-center'>1</div>
-                  <div className='col-span-1 text-right'>
-                    {planNameFromSearch === 'promo' && isYearly== true ? '$499.90' : prorationData?.new_plan_price}
+              <div className='grid grid-cols-8 items-start border-t border-gray-200 py-2'>
+                <div className='col-span-6'>
+                  <div className='font-medium'>
+                    {planDetails.title} {isYearly ? 'Yearly' : 'Monthly'}
                   </div>
                 </div>
-              {prorationData?.has_proration && prorationData?.proration_details?.[0] && (
-                <div className='grid grid-cols-8 items-start border-t border-gray-200 py-2'>
-                  <div className='col-span-6'>
-                    <div className='font-medium'>{prorationData.proration_details[0].description}</div>
-                    <div className='text-xs text-gray-500'>
-                      {prorationData.proration_details[0].period_start} – {prorationData.proration_details[0].period_end}
+                <div className='col-span-1 text-center'>1</div>
+                <div className='col-span-1 text-right'>
+                  {planNameFromSearch === 'promo' && isYearly == true
+                    ? '$499.90'
+                    : prorationData?.new_plan_price}
+                </div>
+              </div>
+              {prorationData?.has_proration &&
+                prorationData?.proration_details?.[0] && (
+                  <div className='grid grid-cols-8 items-start border-t border-gray-200 py-2'>
+                    <div className='col-span-6'>
+                      <div className='font-medium'>
+                        {prorationData.proration_details[0].description}
+                      </div>
+                      <div className='text-xs text-gray-500'>
+                        {prorationData.proration_details[0].period_start} –{' '}
+                        {prorationData.proration_details[0].period_end}
+                      </div>
+                    </div>
+                    <div className='col-span-1 text-center'>1</div>
+                    <div className='col-span-1 text-right'>
+                      {prorationData.proration_details[0].amount < 0 ? '-' : ''}
+                      $
+                      {Math.abs(
+                        prorationData.proration_details[0].amount
+                      ).toFixed(2)}
                     </div>
                   </div>
-                  <div className='col-span-1 text-center'>1</div>
-                  <div className='col-span-1 text-right'>
-                    {prorationData.proration_details[0].amount < 0 ? '-' : ''}${Math.abs(prorationData.proration_details[0].amount).toFixed(2)}
-                  </div>
-                </div>
-              )}
+                )}
               <div className='my-4 border-t'></div>
               <div className='flex justify-between'>
                 <span>Subtotal</span>
                 <span>
-                  {planNameFromSearch === 'promo'&& isYearly== true 
+                  {planNameFromSearch === 'promo' && isYearly == true
                     ? '$499.90'
                     : prorationData?.sub_total !== undefined
                       ? `$${Number(prorationData.sub_total).toFixed(2)}`
@@ -586,7 +612,7 @@ export default function PaymentCheckout() {
               <div className='flex justify-between'>
                 <span>Total</span>
                 <span>
-                  {planNameFromSearch === 'promo' && isYearly== true 
+                  {planNameFromSearch === 'promo' && isYearly == true
                     ? '$499.90'
                     : prorationData?.sub_total !== undefined
                       ? `$${Number(prorationData.sub_total).toFixed(2)}`
@@ -598,8 +624,7 @@ export default function PaymentCheckout() {
               <div className='mt-2 flex justify-between font-semibold'>
                 <span>Amount due</span>
                 <span>
-               
-                   {planNameFromSearch === 'promo'&& isYearly== true 
+                  {planNameFromSearch === 'promo' && isYearly == true
                     ? '$499.90'
                     : prorationData?.sub_total !== undefined
                       ? `$${Number(prorationData.sub_total).toFixed(2)}`
@@ -620,16 +645,18 @@ export default function PaymentCheckout() {
                 disabled={isButtonLoading}
                 onClick={handleUpdatePlan}
               >
-                {prorationData?.has_proration === true ? 'Upgrade Subscription' : 'Downgrade Subscription'}
+                {prorationData?.has_proration === true
+                  ? 'Upgrade Subscription'
+                  : 'Downgrade Subscription'}
               </Button>
               {prorationData?.has_proration === false && (
-                <div className="mt-2 text-center text-gray-500 text-sm">
-                  {prorationData?.message||''}
+                <div className='mt-2 text-center text-sm text-gray-500'>
+                  {prorationData?.message || ''}
                 </div>
               )}
             </>
           )}
-                  </div>
+        </div>
 
         {shouldShowStripeCheckout && (
           <div className='mt-0 p-6 sm:w-1/2 md:mt-8'>

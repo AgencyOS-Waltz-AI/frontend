@@ -69,7 +69,7 @@ export const useTextStyles = (
     data: FontSettings,
     category: TextStyleCategory
   ) => {
-    console.log({ data, category })
+    // console.log({ data, category })
     // Here you could add save logic (API call, validation, etc.)
 
     setLoading(true)

@@ -106,9 +106,9 @@ export const generateContent = async (
       }
     }
 
-    const token = await getCurrentAccessToken();
+    const token = await getCurrentAccessToken()
     if (token) {
-      headers.Authorization = `Bearer ${token}`;
+      headers.Authorization = `Bearer ${token}`
     }
 
     const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
@@ -117,7 +117,6 @@ export const generateContent = async (
       body: JSON.stringify(payload),
       credentials: 'include'
     })
-    
 
     if (!response.ok) {
       throw new Error('Failed to generate content')
@@ -154,7 +153,7 @@ export const generateContent = async (
           const data = JSON.parse(jsonStr)
 
           if (data.type === 'init') {
-            console.log('Data type init')
+            // console.log('Data type init')
           } else if (data.type === 'section') {
             const { html, section_index, progress } = data
             fullHtml += html || ''
@@ -262,7 +261,9 @@ export const generateImage = async (payload: GenerateImagePayload) => {
       'Image generation quota exceeded'
     ) {
       errorMessage = error.response.data.detail?.message
-    }else if(error?.response?.data?.detail?.message?.includes("Insufficient credits")){
+    } else if (
+      error?.response?.data?.detail?.message?.includes('Insufficient credits')
+    ) {
       errorMessage = error.response.data.detail?.message
     }
 

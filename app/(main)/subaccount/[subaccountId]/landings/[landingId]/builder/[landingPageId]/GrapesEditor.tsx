@@ -226,7 +226,7 @@ export default function GrapesEditor({
   currentGeneratedPage,
   setPage
 }: GrapesEditorProps) {
-  console.log('landingPageDetails', landingPageDetails)
+  // console.log('landingPageDetails', landingPageDetails)
   const editorRef = useRef<Editor | null>(null)
   const selectedTagsRef = useRef<TagObject[]>([])
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
@@ -375,7 +375,7 @@ export default function GrapesEditor({
     const autoSave = async () => {
       // Guard against concurrent executions
       if (isProcessingRef.current) {
-        console.log('Save operation already in progress, skipping')
+        // console.log('Save operation already in progress, skipping')
         return
       }
 
@@ -410,15 +410,15 @@ export default function GrapesEditor({
             page.pageName.trim().toLowerCase() === currentPageNameLower
         )
 
-        console.log(
-          `Page check: ${currentPageNameLower} - Exists: ${!!existingPage}`
-        )
+        // console.log(
+        //   `Page check: ${currentPageNameLower} - Exists: ${!!existingPage}`
+        // )
 
         if (existingPage) {
           // UPDATE EXISTING PAGE
-          console.log(
-            `Updating existing page: ${existingPage.pageName} (${existingPage.pageId})`
-          )
+          // console.log(
+          //   `Updating existing page: ${existingPage.pageName} (${existingPage.pageId})`
+          // )
 
           // Set this page as active first
           setCurrentPage(existingPage)
@@ -438,10 +438,10 @@ export default function GrapesEditor({
             projectData
           )
 
-          console.log('Update result:', result.success ? 'Success' : 'Failed')
+          // console.log('Update result:', result.success ? 'Success' : 'Failed')
         } else {
           // CREATE NEW PAGE
-          console.log(`Creating new page: ${currentGeneratedPage}`)
+          // console.log(`Creating new page: ${currentGeneratedPage}`)
 
           // Create new page
           editorRef.current?.setComponents(html || '')
@@ -462,7 +462,7 @@ export default function GrapesEditor({
           )
 
           if (response?.success) {
-            console.log('Page created successfully')
+            // console.log('Page created successfully')
 
             // Fetch the newly created page
             const updatedPagesResult = await getAllPagesByLandingId(
@@ -487,9 +487,9 @@ export default function GrapesEditor({
               )
 
               if (newPage) {
-                console.log(
-                  `Setting active page to: ${newPage.pageName} (${newPage.pageId})`
-                )
+                // console.log(
+                //   `Setting active page to: ${newPage.pageName} (${newPage.pageId})`
+                // )
 
                 // Set as active page
                 setCurrentPage(newPage)
@@ -1692,11 +1692,11 @@ export default function GrapesEditor({
         ]
       })
 
-      console.log(
-        'Funnel Tracking System initialized with',
-        funnelTracker.getTrackableComponents().length,
-        'trackable components'
-      )
+      // console.log(
+      //   'Funnel Tracking System initialized with',
+      //   funnelTracker.getTrackableComponents().length,
+      //   'trackable components'
+      // )
 
       editorRef.current?.on('load', () => {
         // Add null check for editorRef.current
@@ -1835,9 +1835,9 @@ export default function GrapesEditor({
                     const parsedData = JSON.parse(storedData)
                     agencyUserId = parsedData.agencyUser?.id
 
-                    console.log('Agency User ID:', agencyUserId)
+                    // console.log('Agency User ID:', agencyUserId)
                   } else {
-                    console.log('No data found in localStorage')
+                    // console.log('No data found in localStorage')
                   }
                   e.preventDefault()
                   const form = e.target as HTMLFormElement
@@ -1959,12 +1959,12 @@ export default function GrapesEditor({
                         }
                       })
                       .catch(error => {
-                        console.log(error)
+                        console.error(error)
                       })
                     form.reset()
                   } catch (error) {
                     showToast('Error occurred while saving data', false)
-                    console.log(error)
+                    console.error(error)
                   }
                 }
                 const forms = document.querySelectorAll('form[type="Lead"]')
@@ -2509,7 +2509,7 @@ export default function GrapesEditor({
 
                         if (comp.tagName === 'section') {
                           navbarComponent = comp
-                          console.log('Found navbar component:', comp)
+                          // console.log('Found navbar component:', comp)
                           break
                         }
                       }
@@ -2532,7 +2532,7 @@ export default function GrapesEditor({
                           const comp = homeComponents[i]
                           if (comp.tagName === 'section') {
                             footerComponent = comp
-                            console.log('Using last section as footer:', comp)
+                            // console.log('Using last section as footer:', comp)
                             break
                           }
                         }
@@ -5850,7 +5850,7 @@ export default function GrapesEditor({
         'canvas:update component:drag:stop component:update:properties style:update component:drag:end component:update:position block:drag:stop',
         () => {
           if (isPageSwitching.current || isProcessingRef.current) {
-            console.log('Skipping autosave during page switch')
+            // console.log('Skipping autosave during page switch')
             return
           }
           // console.log('Editor change detected:', {
@@ -7310,7 +7310,7 @@ export default function GrapesEditor({
     // Cleanup
     return () => {
       clearInterval(interval)
-      console.log('Cleaning up editor for landing page:', landingPageId)
+      // console.log('Cleaning up editor for landing page:', landingPageId)
       if (editorRef.current) {
         editorRef.current.destroy()
         editorRef.current = null

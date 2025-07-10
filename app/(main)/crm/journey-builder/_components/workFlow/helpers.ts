@@ -211,7 +211,7 @@ export const handleDeleteHelper = (
     setNodes(newNodes)
     setEdges(finalEdges)
     if (saveToHistory) {
-      console.log('Saving branching node deletion to history')
+      // console.log('Saving branching node deletion to history')
       saveToHistory(newNodes, finalEdges)
     }
   } else {

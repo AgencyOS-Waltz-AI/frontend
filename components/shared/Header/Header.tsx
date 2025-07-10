@@ -243,7 +243,11 @@ export default function BuilderHeader() {
             {!isLoadingAuth &&
               (user ? (
                 <HeaderAuthControls
-                  user={user}
+                  key={`${user.avatarUrl}-${Date.now()}`}
+                  user={{
+                    ...user,
+                    avatarUrl: user.avatarUrl ? `${user.avatarUrl}?t=${Date.now()}` : null
+                  }}
                   remainingCredits={
                     creditUsage?.available || creditsSummary?.remaining
                   }

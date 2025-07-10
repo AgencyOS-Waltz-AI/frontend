@@ -1,7 +1,10 @@
 'use client'
 
 import axios from 'axios'
-import { getAgencyUser, getCurrentAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import {
+  getAgencyUser,
+  getCurrentAccessToken
+} from '@/app/(main)/agency/(auth)/helper'
 
 // Create axios instance with base URL from environment variable
 const api = axios.create({
@@ -62,7 +65,7 @@ const makeApiRequest = async <T>(
 
     // Check if the response data contains a detail field (which might be an error)
     if (response.data && response.data.detail) {
-      console.log('API returned detail message:', response.data.detail)
+      // console.log('API returned detail message:', response.data.detail)
       // Instead of treating this as success, create an error-like response
       return {
         success: false,
@@ -190,7 +193,7 @@ export const getEmailCredits = async (): Promise<EmailCredits | null> => {
       'get'
     )
 
-    console.log('Get email credits response:', response)
+    // console.log('Get email credits response:', response)
     return response
   } catch (error) {
     console.error('Error fetching email credits:', error)
@@ -208,7 +211,7 @@ export const getEmailsMyUsage = async (): Promise<EmailCredits | null> => {
       'get'
     )
 
-    console.log('Get email credits response:', response)
+    // console.log('Get email credits response:', response)
     return response
   } catch (error) {
     console.error('Error fetching email credits:', error)
@@ -228,7 +231,7 @@ export const createSenderEmail = async (
       'post'
     )
 
-    console.log('Raw API response:', response)
+    // console.log('Raw API response:', response)
 
     // Check for successful response (has ID)
     if (response && response.id) {

@@ -126,16 +126,15 @@ const AiDesignCenterPage = () => {
       const search = debouncedSearch.toLowerCase()
       const nameA = a.assetName?.toLowerCase() || ''
       const nameB = b.assetName?.toLowerCase() || ''
-  
+
       const score = (name: string) => {
-        if (name === search) return 0      // exact match
+        if (name === search) return 0 // exact match
         if (name.startsWith(search)) return 1
-        return 2                          // includes match
+        return 2 // includes match
       }
-  
+
       return score(nameA) - score(nameB)
     })
-  
 
   // const filteredAssetFiles = assetFiles?.filter(asset =>
   //   asset?.fileName?.toLowerCase().includes(search.toLowerCase())
@@ -153,7 +152,7 @@ const AiDesignCenterPage = () => {
   }, [])
 
   useEffect(() => {
-    if(filteredFolders.length > 0){
+    if (filteredFolders.length > 0) {
       setSelectedAssetId(filteredFolders[0].assetId)
     }
   }, [filteredFolders.length])
@@ -525,10 +524,11 @@ const AiDesignCenterPage = () => {
               <div
                 key={index}
                 onClick={() => setSelectedAssetId(folder.assetId)}
-                className={`w-[288px] flex-shrink-0 cursor-pointer items-center justify-between rounded-lg border ${selectedAssetId === folder.assetId
-                  ? 'border-[#FE6434]'
-                  : 'border-gray-300'
-                  } p-4 transition hover:shadow-md`}
+                className={`w-[288px] flex-shrink-0 cursor-pointer items-center justify-between rounded-lg border ${
+                  selectedAssetId === folder.assetId
+                    ? 'border-[#FE6434]'
+                    : 'border-gray-300'
+                } p-4 transition hover:shadow-md`}
               >
                 <div className='relative flex items-center justify-between'>
                   <div className='flex items-center gap-3'>
@@ -608,12 +608,16 @@ const AiDesignCenterPage = () => {
         <p className='mb-[16px] text-[18px] font-semibold'>
           Assets{' '}
           <span className='text-[#5C6167]'>
-            ({Array.isArray(filteredFolders) && filteredFolders.length > 0 ? filteredFolders.find((f) => f.assetId === selectedAssetId)?.totalFiles ?? 0 : 0}
+            (
+            {Array.isArray(filteredFolders) && filteredFolders.length > 0
+              ? (filteredFolders.find(f => f.assetId === selectedAssetId)
+                  ?.totalFiles ?? 0)
+              : 0}
             )
           </span>
         </p>
-        <div className='rounded-2xl border border-[#E3E5E8] bg-white overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden w-full'>
-          <div className='min-w-[1000px] grid grid-cols-[1.5fr_0.5fr_0.5fr_0.5fr_1.5fr_0.1fr] gap-4 rounded-t-2xl border-b bg-gray-50 px-4 py-3 text-sm font-medium text-gray-600'>
+        <div className='w-full overflow-x-auto rounded-2xl border border-[#E3E5E8] bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
+          <div className='grid min-w-[1000px] grid-cols-[1.5fr_0.5fr_0.5fr_0.5fr_1.5fr_0.1fr] gap-4 rounded-t-2xl border-b bg-gray-50 px-4 py-3 text-sm font-medium text-gray-600'>
             {/* <div className='flex items-center gap-3'>
               <input
                 type='checkbox'
@@ -644,7 +648,8 @@ const AiDesignCenterPage = () => {
             <div className='flex items-center justify-center py-12'>
               <MainLoader />
             </div>
-          ) : filteredAssetFiles.length === 0 || filteredFolders.length ===  0 ? (
+          ) : filteredAssetFiles.length === 0 ||
+            filteredFolders.length === 0 ? (
             <div className='flex items-center justify-center py-12 text-gray-500'>
               No images found
             </div>
@@ -660,7 +665,7 @@ const AiDesignCenterPage = () => {
               ) : (
                 <div
                   key={index}
-                  className='min-w-[1000px] grid grid-cols-[1.5fr_0.5fr_0.5fr_0.5fr_1.5fr_0.1fr] items-center gap-4 border-b px-4 py-3 text-sm transition hover:bg-gray-50'
+                  className='grid min-w-[1000px] grid-cols-[1.5fr_0.5fr_0.5fr_0.5fr_1.5fr_0.1fr] items-center gap-4 border-b px-4 py-3 text-sm transition hover:bg-gray-50'
                 >
                   {/* <div className='flex items-center gap-3'>
                     <input
@@ -674,7 +679,7 @@ const AiDesignCenterPage = () => {
                       <img
                         src={assetFile.fileUrl}
                         alt={assetFile.fileName ?? 'Untitled File'}
-                        className='h-full w-full object-cover rounded-md'
+                        className='h-full w-full rounded-md object-cover'
                       />
                     </div>
                     <span
@@ -784,7 +789,8 @@ const AiDesignCenterPage = () => {
                   return (
                     <button
                       key={index}
-                      className={`h-[24px] min-w-[24px] rounded-md px-2 ${assetFileCurrentPage === page
+                      className={`h-[24px] min-w-[24px] rounded-md px-2 ${
+                        assetFileCurrentPage === page
                           ? 'bg-[#FE6434] text-[#FFFFFF]'
                           : 'hover:bg-gray-100'
                       }`}
@@ -905,7 +911,7 @@ const AiDesignCenterPage = () => {
               setIsFileModalOpen(false)
               setSelectedAssetId(assetId)
             } catch (error) {
-              console.log('Error while uploading images', error)
+              console.error('Error while uploading images', error)
               toast({
                 title: 'Error',
                 description: 'Failed to upload image',
