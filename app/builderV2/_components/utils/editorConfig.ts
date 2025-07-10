@@ -34,6 +34,7 @@ import { initializeFunnelTracking } from '@/app/(main)/subaccount/[subaccountId]
 import GrapejsDropers from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/GrapejsDropers'
 import { setupWindowEvents, addThemeToggleComponents } from './windowEvent';
 import { uploadImageToSupabase } from '@/app/(main)/crm/builderV2/_components/utils/imageUpload'
+import imageUrlPlugin from './imageUrlPlugin'
 
 
 /**
@@ -202,7 +203,8 @@ export async function initializeEditor(
       videoPlugin,
       rulersPlugin,
       StyleBgPlugin,
-      ListItemPlugin
+      ListItemPlugin,
+      editor => imageUrlPlugin(editor),
     ],
     pluginsOpts: {
       [FLEXBOX_PLUGIN_ID]: {
