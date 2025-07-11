@@ -1,38 +1,45 @@
-import { processSlug } from '@/components/calcom/utils/slugUtils'
 import Button from '@/components/ui/Button'
 import FormInput from '@/components/ui/Forms/FormInput'
 import FormTextArea from '@/components/ui/Forms/FormTextArea'
 import Label from '@/components/ui/Label'
-import { toast } from '@/hooks/use-toast'
-import { handleApiError } from '@/utils/utils'
 import { Check, ChevronDown, XCircle } from 'lucide-react'
 import Link from 'next/link'
-import React, { useEffect, useRef, useState } from 'react'
-import { FieldValues, useForm } from 'react-hook-form'
-import { calcomApi } from '../api/client'
-import {
-  IEventType,
-  IEventTypeEditFormProps,
-  ILocationOption
-} from '../types/event'
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
+import { UseFormReturn } from 'react-hook-form'
+import { IEventTypeFormData, ILocationOption } from '../types/event'
 import { useCal } from '../UnifiedCalProvider'
-import { LOCATION_GROUPED_OPTIONS as STATIC_LOCATION_GROUPED_OPTIONS } from './constants'
+import { processSlug } from '../utils/slugUtils'
+import { LOCATION_GROUPED_OPTIONS } from './constants'
+import FormError from '@/components/ui/Forms/FormError'
 
 export default function EventTypeEditForm({
-  event,
-  eventTypeId,
-  updateEventType
-}: IEventTypeEditFormProps) {
+  form
+}: {
+  form: UseFormReturn<IEventTypeFormData>
+}) {
+  const {
+    register,
+    setValue,
+    watch,
+    formState: { errors }
+  } = form
+  const formValues = watch()
+  const { sanitizeUserName } = useCal()
+
   // --- MULTI LOCATION STATE ---
-  const [locations, setLocations] = useState<ILocationOption[]>(
-    Array.isArray(event?.locations) && event.locations.length > 0
-      ? event.locations.map(loc => ({
-          type: loc.type || '',
-          value: loc.type || '',
-          integration: ''
-        }))
-      : [{ type: '', value: '', integration: '' }]
+  const initialLocations = useMemo(
+    () =>
+      Array.isArray(formValues.locations) && formValues.locations.length > 0
+        ? formValues.locations.map(loc => ({
+            type: loc.type || '',
+            value: loc.type || '',
+            integration: loc.integration || ''
+          }))
+        : [{ type: '', value: '', integration: '' }],
+    [formValues.locations]
   )
+  const [locations, setLocations] =
+    useState<ILocationOption[]>(initialLocations)
   const [dropdownOpenIndex, setDropdownOpenIndex] = useState<number | null>(
     null
   )
@@ -40,143 +47,8 @@ export default function EventTypeEditForm({
   const [slugError, setSlugError] = useState<string | null>(null)
 
   const dropdownRefs = useRef<(HTMLDivElement | null)[]>([])
-  const { sanitizeUserName, conferencingOptions } = useCal()
 
-  // Switch states
-  const [autoTranslateDescriptionEnabled, setAutoTranslateDescriptionEnabled] =
-    useState(!!event?.autoTranslateDescriptionEnabled)
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setValue,
-    watch,
-    formState: { errors }
-  } = useForm<FieldValues>({
-    defaultValues: {
-      title: event?.title || '',
-      description: event?.description || '',
-      duration: event?.length ? String(event.length) : '',
-      slug: event?.slug || ''
-    }
-  })
-
-  // Dynamically build location options
-  const LOCATION_GROUPED_OPTIONS = React.useMemo(() => {
-    const base = [...STATIC_LOCATION_GROUPED_OPTIONS]
-    if (conferencingOptions.length > 0) {
-      base.unshift({
-        group: 'Conferencing',
-        options: conferencingOptions
-      })
-    }
-    return base
-  }, [conferencingOptions])
-
-  const handleLocationSelect = (idx: number, loc: ILocationOption) => {
-    // Check if this location type is already selected
-    if (locations.some((l, i) => i !== idx && l.type === loc.type)) {
-      setError('This location type is already selected')
-      setTimeout(() => setError(null), 3000)
-      return
-    }
-
-    setLocations(prev =>
-      prev.map((opt, i) =>
-        i === idx
-          ? {
-              ...opt,
-              value: loc.type,
-              type: loc.type,
-              integration: loc.integration
-            }
-          : opt
-      )
-    )
-    setDropdownOpenIndex(null)
-    setError(null)
-  }
-
-  const handleCustomLocationChange = (idx: number) => {
-    setLocations(prev =>
-      prev.map((loc, i) => (i === idx ? { ...loc, value: loc.value } : loc))
-    )
-  }
-  const handleAddressChange = (idx: number) => {
-    setLocations(prev =>
-      prev.map((loc, i) =>
-        i === idx ? { ...loc, integration: loc.integration } : loc
-      )
-    )
-  }
-
-  const addLocationField = () => {
-    // Check if there's any empty location
-    if (locations.some(loc => !loc.type)) {
-      setError('Please select a location type for all added locations')
-      setTimeout(() => setError(null), 3000)
-      return
-    }
-    setLocations(prev => [...prev, { value: '', type: '', integration: '' }])
-  }
-  const removeLocationField = (idx: number) => {
-    setLocations(prev =>
-      prev.length === 1 ? prev : prev.filter((_, i) => i !== idx)
-    )
-  }
-
-  const onSubmit = async (data: FieldValues) => {
-    // Validate locations before submitting
-    if (locations.some(loc => !loc.type)) {
-      setError('Please select a location type for all added locations')
-      setTimeout(() => setError(null), 3000)
-      return
-    }
-
-    // Validate slug before submitting
-    const rawSlug = data.slug || ''
-    const slugResult = processSlug(rawSlug)
-
-    if (!slugResult.isValid) {
-      setSlugError(slugResult.error)
-      return
-    }
-
-    if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
-      try {
-        const updatedEventType = {
-          ...event,
-          title: data.title.trim(),
-          description: data.description.trim(),
-          length: Number(data.duration),
-          locations: locations.map(loc => ({
-            type: loc.type,
-            value: loc.value,
-            integration: loc.integration
-          })),
-          slug: slugResult.processedSlug,
-          autoTranslateDescriptionEnabled: autoTranslateDescriptionEnabled
-        }
-
-        await calcomApi.updateEventTypeAPI(
-          eventTypeId,
-          updatedEventType as IEventType
-        )
-        updateEventType(eventTypeId, updatedEventType as IEventType)
-        toast({ variant: 'success', title: 'Event type updated successfully' })
-      } catch (error) {
-        handleApiError(error, 'Failed to update event type')
-        toast({
-          title: 'Failed to update event type',
-          variant: 'destructive'
-        })
-      }
-    }
-  }
-
-  // Handler for event URL input
-  const handleEventUrlChange = React.useCallback(
+  const handleEventUrlChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value
       const prefix = `${window.location.origin}/cal/${sanitizeUserName}/`
@@ -185,6 +57,7 @@ export default function EventTypeEditForm({
         const slugResult = processSlug(rawSlug)
         setSlugError(slugResult.error)
         setValue('slug', slugResult.processedSlug)
+
         const newValue = prefix + slugResult.processedSlug
         if (newValue !== value) {
           setTimeout(() => {
@@ -196,29 +69,89 @@ export default function EventTypeEditForm({
     [sanitizeUserName, setValue]
   )
 
+  const handleLocationSelect = useCallback(
+    (idx: number, loc: ILocationOption) => {
+      const newLocations = locations.map((opt, i) =>
+        i === idx
+          ? {
+              ...opt,
+              value: loc.type,
+              type: loc.type,
+              integration: loc.integration
+            }
+          : opt
+      )
+      setLocations(newLocations)
+      setValue('locations', newLocations)
+      setDropdownOpenIndex(null)
+      setError(null)
+    },
+    [locations, setValue]
+  )
+
+  const handleCustomLocationChange = useCallback(
+    (idx: number, value: string) => {
+      const newLocations = locations.map((loc, i) =>
+        i === idx ? { ...loc, value: value } : loc
+      )
+      setLocations(newLocations)
+      setValue('locations', newLocations)
+    },
+    [locations, setValue]
+  )
+
+  const handleAddressChange = useCallback(
+    (idx: number, value: string) => {
+      const newLocations = locations.map((loc, i) =>
+        i === idx ? { ...loc, integration: value } : loc
+      )
+      setLocations(newLocations)
+      setValue('locations', newLocations)
+    },
+    [locations, setValue]
+  )
+
+  const addLocationField = useCallback(() => {
+    // Check if there's any empty location
+    if (locations.some(loc => !loc.type)) {
+      setError('Please select a location type for all added locations')
+      setTimeout(() => setError(null), 3000)
+      return
+    }
+    const newLocations = [
+      ...locations,
+      { value: '', type: '', integration: '' }
+    ]
+    setLocations(newLocations)
+    setValue('locations', newLocations)
+  }, [locations, setValue])
+
+  const removeLocationField = useCallback(
+    (idx: number) => {
+      const newLocations =
+        locations.length === 1
+          ? locations
+          : locations.filter((_, i) => i !== idx)
+      setLocations(newLocations)
+      setValue('locations', newLocations)
+    },
+    [locations, setValue]
+  )
+
+  // Update local locations state when form values change
   useEffect(() => {
-    if (event) {
-      reset({
-        title: event.title || '',
-        description: event.description || '',
-        duration: event.length ? String(event.length) : '',
-        slug: event.slug || ''
-      })
-      setLocations(
-        Array.isArray(event?.locations) && event.locations.length > 0
-          ? event.locations.map(loc => ({
+    if (formValues.locations && Array.isArray(formValues.locations)) {
+      const newLocations =
+        formValues.locations.length > 0
+          ? formValues.locations.map(loc => ({
               type: loc.type || '',
               value: loc.type || '',
-              integration: ''
+              integration: loc.integration || ''
             }))
           : [{ type: '', value: '', integration: '' }]
-      )
-      setAutoTranslateDescriptionEnabled(
-        !!event.autoTranslateDescriptionEnabled
-      )
-      setSlugError(null) // Clear error when form is reset
+      setLocations(newLocations)
     }
-  }, [event, reset])
+  }, [formValues.locations])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -234,7 +167,7 @@ export default function EventTypeEditForm({
 
   return (
     <div className='flex flex-1 flex-col bg-white p-5'>
-      <form id='event-edit-form' onSubmit={handleSubmit(onSubmit)}>
+      <form id='event-edit-form'>
         {/* Title, Description, URL, Translate Toggle Section */}
         <div className='mb-6 rounded-lg border border-gray-200 bg-white p-6 [&_label]:text-[#1D2126]'>
           <div className='mb-6'>
@@ -244,16 +177,13 @@ export default function EventTypeEditForm({
               type='text'
               placeholder='Event title'
               className='w-full rounded-[8px] p-[8px_16px]'
+              error={errors.title?.message}
               {...register('title', {
-                required: 'Title is required',
-                validate: value => value.trim().length > 0 || 'Title is required'
+                required: true,
+                validate: value =>
+                  value.trim().length > 0 || 'Title is required'
               })}
             />
-            {errors.title && (
-              <div className='mt-2 text-sm text-red-600'>
-                {errors.title.message as string}
-              </div>
-            )}
           </div>
           <div className='mb-6'>
             <FormTextArea
@@ -275,11 +205,11 @@ export default function EventTypeEditForm({
               type='text'
               className='w-full rounded-lg border px-4 py-2'
               placeholder={`${window.location.origin}/your-event-name`}
-              value={`${window.location.origin}/cal/${sanitizeUserName}/${watch('slug') || ''}`}
+              value={`${window.location.origin}/cal/${sanitizeUserName}/${formValues.slug || ''}`}
               onChange={handleEventUrlChange}
             />
             {slugError && (
-              <div className='mt-2 text-sm text-red-600'>{slugError}</div>
+              <FormError wrapperClassName='mt-2' text={slugError || ''} />
             )}
           </div>
           {/* <div className='flex items-center gap-2'>
@@ -307,21 +237,11 @@ export default function EventTypeEditForm({
             id='event-duration'
             type='number'
             placeholder='15'
-            className='mb-4 w-full'
-            min='1'
-            {...register('duration', {
-              required: 'Duration is required',
-              min: {
-                value: 1,
-                message: 'Duration must be at least 1 minute'
-              }
-            })}
+            className='w-full'
+            min={1}
+            {...register('length')}
+            error={errors.length?.message}
           />
-          {errors.duration && (
-            <div className='text-sm text-red-600'>
-              {errors.duration.message as string}
-            </div>
-          )}
           {/* <div className='flex items-center gap-2'>
             <Switch
               id='allow-duration-select'
@@ -441,7 +361,9 @@ export default function EventTypeEditForm({
                     className='w-full'
                     // @ts-expect-error FormInput does not accept value/onChange by default, but needed for controlled input
                     value={loc.customLocation || ''}
-                    onChange={() => handleCustomLocationChange(idx)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      handleCustomLocationChange(idx, e.target.value)
+                    }
                   />
                 </div>
               )}
@@ -455,7 +377,9 @@ export default function EventTypeEditForm({
                     placeholder='Enter the meeting location address'
                     className='w-full'
                     value={loc.address || ''}
-                    onChange={() => handleAddressChange(idx)}
+                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                      handleAddressChange(idx, e.target.value)
+                    }
                   />
                 </div>
               )}
