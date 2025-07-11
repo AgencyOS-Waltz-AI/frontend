@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { Repo } from '@/components/shared/chatbox/types'
 import { Editor } from 'grapesjs'
 
 export interface Message {
@@ -13,6 +14,7 @@ export interface Message {
     }
   }>
   showVariants?: boolean
+  repos?: Repo[]
 }
 
 export interface Question {
@@ -68,7 +70,8 @@ export interface ChatFlowHandler {
 
   analyzePrompt?: (
     state: ChatFlowState,
-    sendMessage: (text: string, options?: any) => Promise<void>
+    sendMessage: (text: string, options?: any) => Promise<void>,
+    brandkit_id?: string
   ) => Promise<{
     question?: string
     choices?: Array<{
@@ -88,6 +91,12 @@ export interface ChatFlowHandler {
     newState: ChatFlowState
     template?: string
   }>
+
+  handleRepoSelection?: (
+    repo: Repo | undefined,
+    state: ChatFlowState,
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{ content?: string; closeChat?: boolean; newState?: any }>
 
   handleVariantSelection?: (
     variant: { id: number; description: string; html: string },

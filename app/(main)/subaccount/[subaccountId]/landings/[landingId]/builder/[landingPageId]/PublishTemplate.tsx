@@ -773,7 +773,7 @@ export default function PublishTemplate({
         onClick={() => onClose()}
       />
       <div
-        className='fixed right-0 top-11 z-30 flex h-screen w-[400px] flex-col bg-[#2D3239] p-6 text-white shadow-2xl'
+        className='fixed right-0 top-11 z-[99999] flex h-screen w-[400px] flex-col bg-[#2D3239] p-6 text-white shadow-2xl'
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}

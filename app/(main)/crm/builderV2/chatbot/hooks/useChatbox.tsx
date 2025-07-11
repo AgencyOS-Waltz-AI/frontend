@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { Message, ChatFlowHandler, Question } from '../types'
-import { defaultChatFlow } from '../utils/defaultChatFlow'
+import { defaultChatFlow, extractMaxThreeColors } from '../utils/defaultChatFlow'
 import {
   imageGenerationChatFlow,
   ImageGenerationState
 } from '../utils/imageGenerationChatFlow'
 import { editTemplateSection } from '../utils/api'
+import { Repo } from '@/components/shared/chatbox/types'
+import { BrandRepositoryResponse, fetchBrandRepositories } from '@/lib/brand-repo-services'
 
 export const useChatbot = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -47,6 +49,9 @@ export const useChatbot = (
   const [currentState, setCurrentState] = useState(
     chatFlow.getInitialState(initialData)
   )
+
+  const [selectedRepoId, setSelectedRepoId] = useState<string>()
+
 
   const initialized = useRef(false)
 
@@ -210,6 +215,14 @@ export const useChatbot = (
     }
   }
 
+  const handleChoiceSelect = async (choice: { id: number; text: string }) => {
+    // Add the selected choice as a user message
+    // setMessages(prev => [...prev, { text: choice.text, sender: 'user' }]);
+
+    // Process the choice as user input
+    await handleUserInput(choice.text)
+  }
+
   const handleUserInput = async (input: string) => {
     if (!input.trim()) return
 
@@ -240,11 +253,18 @@ export const useChatbot = (
         initialized.current = true
         const newState = { ...currentState, userPrompt: input }
 
+        console.log({newState, repo: newState.selectedRepo?.id})
+
+     
+
+        
+
         if (chatFlow.analyzePrompt) {
           // Analyze with the new user prompt
           const analyzedData = await chatFlow.analyzePrompt(
             newState,
-            sendBotMessage
+            sendBotMessage,
+            newState.selectedRepo?.id ?? ''
           )
           // Update the current state with the analysis result
           newState.analyzedData = analyzedData
@@ -328,6 +348,59 @@ export const useChatbot = (
     }
   }
 
+
+  
+  const handleRepoSelect = async (repo: Repo) => {
+    setSelectedRepoId(repo.id)
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let result: any
+    try {
+      if (chatFlow.handleRepoSelection) {
+        result = await chatFlow.handleRepoSelection(
+          repo,
+          currentState,
+          sendBotMessage
+        )
+
+        console.log({result}, 'respo selection ')
+
+        if (result?.newState) {
+          setCurrentState(result.newState)
+        }
+      }
+
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setIsTyping(false)
+    }
+  }
+
+  const handleRepoIgnore = async () => {
+    setSelectedRepoId('')
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let result: any
+    try {
+      if (chatFlow.handleRepoSelection) {
+        result = await chatFlow.handleRepoSelection(
+          undefined,
+          currentState,
+          sendBotMessage
+        )
+
+        if (result?.newState) {
+          setCurrentState(result.newState)
+        }
+      }
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setIsTyping(false)
+    }
+  }
+
   const handleImageSelect = async (imageUrl: string) => {
     // Download the image
     const link = document.createElement('a')
@@ -351,6 +424,30 @@ export const useChatbot = (
         await chatFlow.initialize(currentState, sendBotMessage)
         setIsTyping(false)
       } else {
+        // Load user's brand repositories here.
+        try {
+          setIsTyping(true)
+          const repositroies = await fetchBrandRepositories()
+          console.log({repositroies}, 'inside first message')
+          if (repositroies?.length > 0) {
+            const repoChoices = repositroies.map((repo: BrandRepositoryResponse) => ({
+              id: repo.id,
+              name: repo?.brandName,
+              colors: extractMaxThreeColors(repo)
+            }))
+  
+            
+            await sendBotMessage(
+              'We found these brand kit repositories. Please select one if you want to use its data to create your email template:',
+              { repos: repoChoices, sender: 'bot' }
+            )
+          } 
+
+        } catch (err) {
+          console.error(err)
+        } finally {
+          setIsTyping(false)
+        }
         // For other flows, wait for user prompt
         if (!currentState.userPrompt) return
         setIsTyping(true)
@@ -380,6 +477,12 @@ export const useChatbot = (
     selectedVariantId,
     isGeneratingContent,
     handleImageSelect,
-    isEditing
+    isEditing,
+    setIsTyping,
+    handleRepoSelect,
+    handleRepoIgnore,
+    selectedRepoId,
+    handleChoiceSelect
+
   }
 }

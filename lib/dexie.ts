@@ -36,4 +36,8 @@ export const deleteItem = async (id: string): Promise<void> => {
   await db.myStore.delete(id)
 }
 
+export const clearDatabase = async (): Promise<void> => {
+  await db.myStore.clear()
+}
+
 export default db

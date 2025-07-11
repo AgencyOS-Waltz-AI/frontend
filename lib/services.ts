@@ -295,7 +295,7 @@ export interface ResponseUserBehaviourAnalysis {
 
 export type CountryRegionalMapData = {
   country: string
-  nb_of_users: number
+  nb_of_sessions: number 
   traffic_percentage: number
 }
 

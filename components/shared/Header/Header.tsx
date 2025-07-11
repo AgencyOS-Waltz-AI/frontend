@@ -6,6 +6,7 @@ import logo from '@/public/images/waltzlogo.svg'
 import { User } from '@/types/user'
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
+import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { createClient } from '@/utils/supabase/client'
 import { useCredits } from '@/context/credits-context/Credits-context'
@@ -195,7 +196,9 @@ export default function BuilderHeader() {
       <div className='mx-auto h-full sm:px-2 md:px-4 lg:px-8'>
         <div className='relative flex h-full items-center justify-between sm:px-2 md:px-4 lg:px-6'>
           <div className='order-1 flex h-full items-center'>
-            <Link href='/' className='flex h-full items-center'>
+            <Link 
+              href={`/subaccount/${DEFAULT_SUBACCOUNT_ID}/landings/${DEFAULT_LANDING_ID}/landings`}
+              className='flex h-full items-center'>
               <div className='flex h-full items-center'>
                 <Image
                   src={isMobile ? '/images/AiLogoWithoutText.svg' : logo.src}

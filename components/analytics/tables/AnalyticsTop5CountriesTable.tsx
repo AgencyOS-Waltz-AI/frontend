@@ -18,14 +18,14 @@ const AnalyticsTop5CountriesTable = ({isFetchingTopCountries}: AnalyticsTop5Coun
   const { analyticsState } = useAnalytics()
   const { data } = analyticsState.analytics.top5ReginalMapCountryData
   return (
-    <div className='mx-auto w-full'>
+    <div className='mx-auto w-full mb-10'>
       <h3 className='mb-4 text-lg font-semibold'>Top 5 countries</h3>
       <div className='rounded-lg border border-gray-200 bg-white shadow'>
         <Table className='border-none border-transparent'>
           <TableHeader className='bg-[#F6F6F6]'>
             <TableRow>
               <TableHead className='text-[#646363]'>Country</TableHead>
-              <TableHead className='text-[#646363]'>No. of users</TableHead>
+              <TableHead className='text-[#646363]'>No. of sessions</TableHead>
               <TableHead className='text-[#646363]'>
                 Traffic percentage
               </TableHead>
@@ -51,7 +51,7 @@ const AnalyticsTop5CountriesTable = ({isFetchingTopCountries}: AnalyticsTop5Coun
                     <TableCell>
                       <span>{item.country.toUpperCase()}</span>
                     </TableCell>
-                    <TableCell>{item.nb_of_users}</TableCell>
+                    <TableCell>{item.nb_of_sessions}</TableCell>
                     <TableCell>{item.traffic_percentage}%</TableCell>
                   </TableRow>
                 ))}

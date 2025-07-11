@@ -11,6 +11,7 @@ import {
   Users
 } from 'lucide-react'
 import React from 'react'
+import * as z from 'zod'
 
 export const PreviewButton: React.FC<{
   slug: string
@@ -166,3 +167,67 @@ export const LOCATION_GROUPED_OPTIONS = [
   //   ]
   // }
 ]
+
+export const eventTypeSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  description: z.string().optional(),
+  length: z.preprocess(
+    val => (val === '' ? undefined : Number(val)),
+    z
+      .number({ required_error: 'Duration is required' })
+      .min(1, 'Duration must be at least 1 minute')
+  ),
+  slug: z.string().min(1, 'Slug is required'),
+  locations: z
+    .array(
+      z.object({
+        type: z.string().optional(),
+        value: z.string().optional(),
+        integration: z.string().optional()
+      })
+    )
+    .optional(),
+  hidden: z.boolean().optional(),
+  bookingFields: z.array(z.any()).optional(),
+  beforeEventBuffer: z.number().optional(),
+  afterEventBuffer: z.number().optional(),
+  minimumBookingNotice: z.number().optional(),
+  slotInterval: z.number().nullable().optional(),
+  onlyShowFirstAvailableSlot: z.boolean().optional(),
+  bookingLimits: z.any().optional(),
+  durationLimits: z.any().optional(),
+  periodType: z
+    .enum(['UNLIMITED', 'ROLLING', 'ROLLING_WINDOW', 'RANGE'])
+    .optional(),
+  periodDays: z.number().optional(),
+  periodStartDate: z.string().optional(),
+  periodEndDate: z.string().optional(),
+  periodCountCalendarDays: z.boolean().optional(),
+  scheduleId: z.number().optional(),
+  // Limits settings specific fields
+  limitFreq: z.boolean().optional(),
+  limitFreqList: z
+    .array(
+      z.object({
+        type: z.string(),
+        value: z.string()
+      })
+    )
+    .optional(),
+  limitDuration: z.boolean().optional(),
+  limitDurationList: z
+    .array(
+      z.object({
+        type: z.string(),
+        value: z.string()
+      })
+    )
+    .optional(),
+  limitFuture: z.boolean().optional(),
+  futureDays: z.string().optional(),
+  isRollingWindow: z.boolean().optional(),
+  showDateRange: z.boolean().optional(),
+  dateStart: z.string().optional(),
+  dateEnd: z.string().optional(),
+  selectedEndDate: z.any().optional()
+})
