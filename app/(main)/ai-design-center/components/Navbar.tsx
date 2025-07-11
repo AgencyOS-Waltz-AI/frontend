@@ -40,6 +40,12 @@ export default function Navbar() {
   const [user, setUserData] = useState<User | null>(null)
   const [mounted, setMounted] = useState(false)
   const [isCreditPopupOpen, setIsCreditPopupOpen] = useState<boolean>(false)
+  const [windowWidth, setWindowWidth] = useState(0)
+  const [isLaptop, setIsLaptop] = useState(false)
+  const [isIPadMini, setIsIPadMini] = useState(false)
+  const [isTablet, setIsTablet] = useState(false)
+
+
 
   const { creditsSummary, fetchCreditsSummary } = useCredits()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -56,6 +62,43 @@ export default function Navbar() {
     setMounted(true)
     const user = getUserData()
     setUserData(user)
+  }, [])
+
+  const detectIPadMini = () => {
+    if (typeof window === 'undefined') return false
+
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+
+    // iPad Mini 2021 viewport dimensions are around 744 x 1059
+    const isIPadMiniPortrait =
+      viewportWidth >= 740 &&
+      viewportWidth <= 750 &&
+      viewportHeight >= 1050 &&
+      viewportHeight <= 1070
+
+    const isIPadMiniLandscape =
+      viewportWidth >= 1050 &&
+      viewportWidth <= 1070 &&
+      viewportHeight >= 740 &&
+      viewportHeight <= 750
+
+    return isIPadMiniPortrait || isIPadMiniLandscape
+  }
+
+  useEffect(() => {
+    const checkDeviceType = () => {
+      const width = window.innerWidth
+      setWindowWidth(width)
+      // setIsMobile(width < 768)
+      setIsTablet(width >= 768 && width <= 1024)
+      setIsLaptop(width >= 1024)
+      setIsIPadMini(detectIPadMini())
+    }
+
+    checkDeviceType()
+    window.addEventListener('resize', checkDeviceType)
+    return () => window.removeEventListener('resize', checkDeviceType)
   }, [])
 
   useEffect(() => {
@@ -129,7 +172,7 @@ export default function Navbar() {
     '/ai-design-center/generate-image',
     '/ai-design-center/image-editor'
   ].includes(pathname)
-  const walterButtonStyles = `flex item-center gap-4 shadow-lg py-1 ${isMobile ? 'px-6' : 'px-4'} bg-black bg-opacity-5 border-2 border-white`
+  const walterButtonStyles = `flex item-center gap-4 shadow-lg py-1 ${isMobile ? 'px-6' : 'px-4'} bg-white bg-opacity-10 border-2 border-white backdrop-blur-[4px]`
 
   if (isDarkMode && isMobile) {
     return (
@@ -248,6 +291,29 @@ export default function Navbar() {
             </button>
           )}
         </div>
+
+        {!isMobile && !isChatbotOpen && !isDarkMode && (
+          <div className="relative flex-1 flex">
+            <div className="absolute left-[62%] top-1/2 -translate-x-1/2 -translate-y-1/2 z-0">
+             <button
+              onClick={() => setIsChatbotOpen(true)}
+              className={`${!isMobile ? `flex w-${isLaptop ? '[260px]' : 'auto'}` : 'mr-0'} items-center ${walterButtonStyles} z-50 justify-center rounded-full transition-transform hover:scale-105`}
+            >
+              <Image
+                src='/images/walter-logo.png'
+                alt='Chatbot'
+                width={32}
+                height={32}
+                className={`max-h-8 min-h-6 min-w-6 max-w-8`}
+                loading='eager'
+              />
+              {isLaptop && (
+                <p className={`text-lg font-medium`}>How can I help you?</p>
+              )}
+            </button>
+          </div>
+          </div>
+        )}
 
         {/* Right Section */}
         <div
