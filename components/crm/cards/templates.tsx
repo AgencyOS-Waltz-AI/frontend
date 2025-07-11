@@ -24,7 +24,7 @@ interface ITemplateCardProps {
   setSelectedTemplate?: (template: any) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any
-  templatePage?: boolean,
+  templatePage?: boolean
   hideActions?: boolean
 }
 
@@ -112,10 +112,10 @@ export default function TemplateCard({
                 }}
                 className='flex w-44 flex-grow items-center justify-center gap-2 bg-[#FE6434] px-4 py-2 text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
               >
-                Preview
+                Use
               </Button>
-              {
-                templatePage ? <Button
+              {templatePage ? (
+                <Button
                   variant={'cta'}
                   size={'cta'}
                   onClick={() => {
@@ -133,20 +133,20 @@ export default function TemplateCard({
                   }}
                   className='flex w-44 flex-grow items-center justify-center gap-2 bg-white px-4 py-2 text-[#5C6167] duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
                 >
-                  Edit
+                  Rename
                 </Button>
-                  :
-                  <Button
-                    variant={'cta'}
-                    size={'cta'}
-                    onClick={() => {
-                      navigate.push(`/crm/email-campaigns/campaign-form/${id}`)
-                    }}
-                    className='flex w-44 flex-grow items-center justify-center gap-2 bg-white px-4 py-2 text-[#5C6167] duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
-                  >
-                    Apply
-                  </Button>
-              }
+              ) : (
+                <Button
+                  variant={'cta'}
+                  size={'cta'}
+                  onClick={() => {
+                    navigate.push(`/crm/email-campaigns/campaign-form/${id}`)
+                  }}
+                  className='flex w-44 flex-grow items-center justify-center gap-2 bg-white px-4 py-2 text-[#5C6167] duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
+                >
+                  Apply
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -155,7 +155,7 @@ export default function TemplateCard({
         {title && (
           <TooltipProvider>
             <Tooltip>
-              <TooltipTrigger className="overflow-hidden">
+              <TooltipTrigger className='overflow-hidden'>
                 <p className='whitespace-wrap line-clamp-2 break-words text-left text-xs font-semibold text-[#646363] sm:text-sm md:text-base lg:text-lg'>
                   {title}
                 </p>
@@ -168,8 +168,8 @@ export default function TemplateCard({
         )}
         {!hideActions && (
           <>
-            {!templatePage &&
-              <div className='group relative cursor-pointer text-[#646363] self-center'>
+            {!templatePage && (
+              <div className='group relative cursor-pointer self-center text-[#646363]'>
                 <Image
                   src={'/images/dots-v.svg'}
                   alt='dots'
@@ -217,7 +217,7 @@ export default function TemplateCard({
                   </div>
                 </div>
               </div>
-            }
+            )}
           </>
         )}
       </div>

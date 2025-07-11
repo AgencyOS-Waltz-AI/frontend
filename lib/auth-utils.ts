@@ -1,5 +1,8 @@
 import { createClient } from '@/utils/supabase/client'
 import type { Provider } from '@supabase/supabase-js'
+import { clearDatabase } from '@/lib/dexie'
+import { signOut } from '@/lib/auth-service'
+
 
 export interface OAuthOptions {
   provider: Provider
@@ -48,3 +51,42 @@ export const signInWithGoogle = () => {
     }
   })
 } 
+
+export async function performCompleteLogout(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  router: any, 
+  setIsLoggingOut?: (isLogging: boolean) => void
+): Promise<void> {
+  if (setIsLoggingOut) setIsLoggingOut(true)
+  
+  localStorage.clear()
+  sessionStorage.clear()
+  
+  try {
+    await clearDatabase()
+  } catch (error) {
+    console.error('Failed to clear Dexie database:', error)
+  }
+  
+  const cookies = document.cookie.split(';')
+  for (let i = 0; i < cookies.length; i++) {
+    const cookie = cookies[i].trim()
+    const cookieName = cookie.split('=')[0]
+
+    if (cookieName !== 'waltz-ai-cookie-consent') {
+      try {
+        const { deleteCookie } = await import('@/lib/cookie-utils')
+        deleteCookie(cookieName)
+      } catch (error) {
+        console.error('Failed to clear cookies:', error)
+        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`
+      }
+    }
+  }
+  
+  await signOut()
+  
+  if (setIsLoggingOut) setIsLoggingOut(false)
+  
+  router.push('/agency/signin')
+}

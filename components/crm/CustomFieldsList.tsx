@@ -6,7 +6,7 @@ import {
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { UseFormRegister, FieldErrors } from 'react-hook-form'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Button from '../ui/Button'
 import Modal from '../shared/Modal'
 import { deleteCustomFields } from '@/lib/crm-services'
@@ -25,13 +25,17 @@ interface CustomFieldsListProps {
   errors?: FieldErrors<any>
   selectedCustomFields: ICustomField[]
   setSelectedCustomFields: (fields: ICustomField[]) => void
+  addedCustomFieldsId?: string[]
+  isEdit?: boolean
 }
 
 export function CustomFieldsList({
   register,
   errors,
   selectedCustomFields,
-  setSelectedCustomFields
+  setSelectedCustomFields,
+  addedCustomFieldsId,
+  isEdit
 }: CustomFieldsListProps) {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
@@ -40,15 +44,67 @@ export function CustomFieldsList({
   const [isDeleting, setIsDeleting] = useState(false)
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [fieldToEdit, setFieldToEdit] = useState<AddFieldFormData | null>(null)
-  const { customFields, refetchCustomFields } = useCustomFields()
+  const { customFields, refetchCustomFields, isLoading } = useCustomFields()
+  const [customFieldToEdit, setCustomFieldToEdit] = useState<string | null>(
+    null
+  )
   const [fieldId, setFieldId] = useState<string | null>(null)
+  const [formattedFields, setFormattedFields] = useState<ICustomField[]>([])
+  const [isRefetching, setIsRefetching] = useState(false)
 
-  // console.log('Current custom fields in CRM state:', crmState.custom_fields)
+  // Function to refetch and update custom fields based on addedCustomFieldsId
+  const refetchAndUpdateCustomFields = async () => {
+    if (!addedCustomFieldsId || addedCustomFieldsId.length === 0) return
 
-  // const handleEdit = (field: AddFieldFormData) => {
-  //   setFieldToEdit(field)
-  //   setEditModalOpen(true)
-  // }
+    setIsRefetching(true)
+    try {
+      await refetchCustomFields()
+      // Once refetched, filter customFields to match those in addedCustomFieldsId
+    } catch (error) {
+      console.error('Error refetching custom fields:', error)
+    } finally {
+      setIsRefetching(false)
+    }
+  }
+
+  useEffect(() => {
+    if (
+      addedCustomFieldsId &&
+      addedCustomFieldsId.length > 0 &&
+      customFields &&
+      customFields.length > 0
+    ) {
+      const matchingFields = customFields.filter(
+        field => field.id && addedCustomFieldsId.includes(field.id)
+      )
+      if (matchingFields.length > 0) {
+        // Map to the format expected by crmState.custom_fields
+        const formattedFields = matchingFields.map(field => ({
+          id: field.id || '',
+          name: field.name,
+          type: field.type,
+          createdMethod: field.createdMethod,
+          isActive: field.isActive,
+          validation: field.validation || {},
+          description: field.description,
+          createdAt: field.createdAt || '',
+          updatedAt: field.updatedAt || ''
+        }))
+        // Update crmState with these fields
+        crmDispatch({
+          type: 'SET_CUSTOM_FIELDS',
+          payload: { custom_fields: formattedFields }
+        })
+        setFormattedFields(formattedFields)
+      }
+    }
+  }, [addedCustomFieldsId, customFields]) // eslint-disable-line react-hooks/exhaustive-deps
+
+
+  const handleEdit = (id: string) => {
+    setCustomFieldToEdit(id)
+    setEditModalOpen(true)
+  }
 
   const handleDelete = (fieldId: string) => {
     setFieldId(fieldId)
@@ -56,39 +112,11 @@ export function CustomFieldsList({
     setDeleteModalOpen(true)
   }
 
-  // const confirmDelete = async () => {
-  //   if (!fieldToDelete) return;
-
-  //   try {
-  //     setIsDeleting(true)
-  //     await deleteCustomFields(fieldToDelete)
-  //     await refetchCustomFields() // Add this line to refetch after deletion
-  //     toast({
-  //       title: "Success",
-  //       description: "Custom field deleted successfully",
-  //       variant: "default",
-  //     })
-  //     setDeleteModalOpen(false)
-  //     setFieldToDelete(null)
-  //   } catch (error) {
-  //     toast({
-  //       title: "Error",
-  //       description: "Failed to delete custom field",
-  //       variant: "destructive",
-  //     })
-  //   } finally {
-  //     setIsDeleting(false)
-  //   }
-  // }
   const confirmDelete = async () => {
     if (!fieldToDelete) return
 
     try {
       setIsDeleting(true)
-      // await deleteCustomFields(fieldToDelete)
-
-      // Add this line to update the CRM context state
-      // crmDispatch({ type: "DELETE_FIELD", payload: fieldToDelete })
 
       // Keep the refetch to ensure server state is in sync
       // const response = await refetchCustomFields()
@@ -135,41 +163,55 @@ export function CustomFieldsList({
           </thead>
         </table>
         <div className='max-h-[350px] min-h-[50px] overflow-y-auto'>
-          <table className='text-md w-full border-collapse text-sm'>
-            <tbody>
-              {crmState.custom_fields.map(
-                (field: CustomField, index: number) => (
-                  <tr key={index} className='rounded-md border-t'>
-                    <td className='px-4 py-2 font-medium'>{field.name}</td>
-                    <td className='px-4 py-2 text-gray-600'>{field.type}</td>
-                    <td className='px-4 py-2'>
-                      <div className='flex items-center justify-end gap-2'>
-                        {/* <button
-                        type='button'
-                        onClick={() => handleEdit(field)}
-                        className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
-                      >
-                        <Image src="/images/edit-alt.png" alt="" width={24} height={24} />
-                      </button> */}
-                        <button
-                          type='button'
-                          onClick={() => handleDelete(field.id)}
-                          className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-red-600'
-                        >
-                          <Image
-                            src='/images/del-btn.png'
-                            alt=''
-                            width={24}
-                            height={24}
-                          />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              )}
-            </tbody>
-          </table>
+          {isLoading || isRefetching ? (
+            <div className='flex items-center justify-center p-8'>
+              <div className='h-8 w-8 animate-spin rounded-full border-2 border-[#FE6434] border-t-transparent'></div>
+              <span className='ml-2'>Loading custom fields...</span>
+            </div>
+          ) : (
+            <table className='text-md w-full border-collapse text-sm'>
+              <tbody>
+                {crmState.custom_fields.map(
+                  (field: CustomField, index: number) => (
+                    <tr key={index} className='rounded-md border-t'>
+                      <td className='px-4 py-2 font-medium'>{field.name}</td>
+                      <td className='px-4 py-2 text-gray-600'>{field.type}</td>
+                      <td className='px-4 py-2'>
+                        <div className='flex items-center justify-end gap-2'>
+                          {isEdit && (
+                            <button
+                              type='button'
+                              onClick={() => handleEdit(field.id)}
+                              className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
+                            >
+                              <Image
+                                src='/images/edit-alt.png'
+                                alt=''
+                                width={24}
+                                height={24}
+                              />
+                            </button>
+                          )}
+                          <button
+                            type='button'
+                            className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-red-600'
+                            onClick={() => handleDelete(field.id)}
+                          >
+                            <Image
+                              src='/images/del-btn.png'
+                              alt=''
+                              width={24}
+                              height={24}
+                            />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                )}
+              </tbody>
+            </table>
+          )}
           {deleteModalOpen && (
             <Modal onClose={() => setDeleteModalOpen(false)} hideHeaderMargin>
               <div className='text-center'>
@@ -204,55 +246,22 @@ export function CustomFieldsList({
             </Modal>
           )}
 
-          {/* {editModalOpen && fieldToEdit && (
-  <ModalUpdateCustomField
-    onClose={() => {
-      setEditModalOpen(false)
-      setFieldToEdit(null)
-    }}
-    onUpdated={async () => {
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const response:any = await refetchCustomFields();  
-        
-        if (response?.data) {
-          // Map the response data to match the CRM state format
-          const updatedField = {
-            fieldId: response.data.id,
-            fieldType: response.data.type as FieldType,
-            fieldName: response.data.name,
-            fieldLabel: response.data.name,
-            fieldPlaceholder: `Enter ${response.data.name}`,
-            description: response.data.description,
-            createdMethod: response.data.createdMethod,
-            isActive: response.data.isActive,
-            validation: response.data.validation || {}
-          };
-
-          // Update the CRM state with the new field data
-          crmDispatch({
-            type: "UPDATE_FIELD",
-            payload: {
-              oldFieldName: fieldToEdit.fieldName,
-              updatedField
-            }
-          });
-        }
-      } catch (error) {
-        console.error('Error updating custom field:', error);
-      }
-    }}
-    customFieldId={fieldToEdit.fieldId}
-    initialValue={{
-      name: fieldToEdit.fieldName,
-      description: fieldToEdit.description || '',
-      type: fieldToEdit.fieldType,
-      created_method: fieldToEdit.createdMethod || 'Custom',
-      isActive: fieldToEdit.isActive,
-      validation: fieldToEdit.validation || {}
-    }}
-  />
-)} */}
+          {editModalOpen && customFieldToEdit && (
+            <ModalUpdateCustomField
+              onClose={() => {
+                setEditModalOpen(false)
+                setCustomFieldToEdit(null)
+              }}
+              onUpdated={async () => {
+                // Use the refetchAndUpdateCustomFields function to update crmState with fields matching addedCustomFieldsId
+                await refetchAndUpdateCustomFields()
+              }}
+              customFieldId={customFieldToEdit || ''}
+              initialValue={
+                crmState.custom_fields.find(t => t.id === customFieldToEdit)!
+              }
+            />
+          )}
         </div>
       </div>
     </div>

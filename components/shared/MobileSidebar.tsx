@@ -18,6 +18,7 @@ import { UpgradeIconIfNeeded } from '@/components/ui/UpgradeIconIfNeeded'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 import { ProModal } from './ProModal'
 import { WALTER_CHAT_MESSAGE_KEY } from './chatbox/constants'
+import { performCompleteLogout } from '@/lib/auth-utils'
 
 export default function Sidebar({
   isSidebarOpen,
@@ -127,12 +128,7 @@ export default function Sidebar({
   )
 
   const handleSignOut = async () => {
-    setIsLoggingOut(true)
-    localStorage.removeItem('landingPage')
-    localStorage.removeItem(WALTER_CHAT_MESSAGE_KEY)
-    await signOut()
-    setIsLoggingOut(false)
-    router.push('/agency/signin')
+    performCompleteLogout(router, setIsLoggingOut)
   }
 
   useEffect(() => {

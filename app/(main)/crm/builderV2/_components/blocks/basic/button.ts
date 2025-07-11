@@ -860,10 +860,10 @@ export function registerButtonBlocks(
   if(labelColumn === 'Link Button'){
     // Adds the link button block to the block manager
     bm.add('link-button', {
-    ...commonBlockProps,
-    label: labelColumn, // Display name in editor
-    content: `<a class="${stylePrefix}link-button" data-gjs-type="link-button" data-is-section="true" data-section-name="Link Button Section" data-section-description="A clickable link styled as a button" data-section-type="button" data-block-id="link-button" data-gjs-custom-type="button">
-        <span data-gjs-type="text">Click Me</span>
+      ...commonBlockProps,
+      label: labelColumn, // Display name in editor
+      content: `<a class="${stylePrefix}link-button" data-gjs-type="link-button" data-is-section="true" data-section-name="Link Button Section" data-section-description="A clickable link styled as a button" data-section-type="button" data-block-id="link-button" data-gjs-custom-type="button" href="#" role="button" style="">
+        <span data-gjs-type="text" style="">Click Me</span>
     </a>`, // HTML content for the block
     media: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>

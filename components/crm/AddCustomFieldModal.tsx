@@ -1,21 +1,15 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
-import {
-  getPaginatedCustomFields,
-  createCustomFields
-} from '@/lib/crm-services'
 import { ICustomField } from '@/hooks/business-logic-hooks/useCustomFields'
 import { CustomFieldSelector } from './CustomFieldSelector'
-import ModalCreateCustomField from './modals/ModalCreateCustomField'
-import { CustomField } from '@/context/crm-context/types'
-
 interface AddCustomFieldModalProps {
   onClose: () => void
   selectedCustomFields: ICustomField[]
   setSelectedCustomFields: (fields: ICustomField[]) => void
   setAddCustomFieldModal: (addCustomFieldModal: boolean) => void
+  setAddedCustomFieldsId?: (fields: string[]) => void
+  addedCustomFieldsId?: string[]
   isEdit: boolean
 }
 
@@ -39,6 +33,7 @@ export function AddCustomFieldModal({
   selectedCustomFields,
   setSelectedCustomFields,
   setAddCustomFieldModal,
+  setAddedCustomFieldsId,
   isEdit
 }: AddCustomFieldModalProps) {
   const { crmState, crmDispatch } = useCRM()
@@ -48,15 +43,15 @@ export function AddCustomFieldModal({
   const [customFieldToAdd, setCustomFieldToAdd] = useState<any | null>(null)
 
   useEffect(() => {
+    console.log('crmState.custom_fields', crmState.customFields)
     setCustomFieldToAdd(crmState.custom_fields)
     if (customFieldToAdd) {
       setIsLoading(false)
       setCustomFieldCreated(true)
     }
-  }, [customFieldCreated, customFieldToAdd])
+  }, [customFieldCreated, customFieldToAdd, crmState.customFields])
 
   const handleSubmit = async () => {
-    // console.log('selectedCustomFields', selectedCustomFields)
 
     // Now the type annotation matches the actual data structure
     const newCustomFields: ICustomField[] = selectedCustomFields.map(field => ({
@@ -81,13 +76,45 @@ export function AddCustomFieldModal({
         }
       })
     } else {
+      // When editing, merge existing fields with new ones, avoiding duplicates
+      const existingFieldIds = crmState.custom_fields.map(field => field.id)
+      const uniqueNewFields = newCustomFields.filter(
+        field => !existingFieldIds.includes(field.id)
+      )
+
       crmDispatch({
         type: 'SET_CUSTOM_FIELDS',
         payload: {
-          custom_fields: [...crmState.custom_fields, ...newCustomFields]
+          custom_fields: [...crmState.custom_fields, ...uniqueNewFields]
         }
       })
     }
+    // Get all field IDs from the updated custom_fields state
+    let allFieldIds: string[] = [];
+    
+    if (!isEdit) {
+      // For new contacts, we only have the newly added fields
+      allFieldIds = newCustomFields.filter(field => field.id).map(field => field.id);
+    } else {
+      // For editing, we need to collect IDs from both existing and new fields
+      const existingIds = crmState.custom_fields.map(field => field.id);
+      
+      // Get IDs from new fields that don't already exist
+      const uniqueNewFieldIds = newCustomFields
+        .filter(field => field.id && !existingIds.includes(field.id))
+        .map(field => field.id);
+      
+      // Combine both sets of IDs
+      allFieldIds = [...existingIds, ...uniqueNewFieldIds];
+    }
+    
+    console.log('All field IDs collected:', allFieldIds);
+    
+    // If setAddedCustomFieldsId is provided, update it with the collected IDs
+    if (setAddedCustomFieldsId) {
+      setAddedCustomFieldsId(allFieldIds);
+    }
+    
     setAddCustomFieldModal(true)
     onClose()
   }
@@ -113,8 +140,8 @@ export function AddCustomFieldModal({
             selectedFields={selectedCustomFields}
             onFieldSelect={setSelectedCustomFields}
             fieldsList={crmState.customFields as unknown as ICustomField[]}
-            isLoading={isLoading}
-          />
+              isLoading={isLoading}
+            />
         </div>
 
         <div className='flex justify-between md:justify-end'>

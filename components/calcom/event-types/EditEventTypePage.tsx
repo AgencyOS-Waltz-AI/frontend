@@ -11,14 +11,21 @@ import Button from '@/components/ui/Button'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/hooks/use-toast'
 import { handleApiError } from '@/utils/utils'
+import { zodResolver } from '@hookform/resolvers/zod'
+import dayjs from 'dayjs'
 import { AlertCircle, ArrowLeft, ChevronRight } from 'lucide-react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { useForm } from 'react-hook-form'
+import * as z from 'zod'
 import { Loading } from '../ui/loading'
-import EventAvailabilityTab, {
-  EventAvailabilityTabRef
-} from './EventAvailabilityTab'
-import { CopyButton, PreviewButton, TABS } from './constants'
+import {
+  convertBookingLimitsToArray,
+  convertDurationLimitsToArray
+} from '../utils/limitSettings'
+import { processSlug } from '../utils/slugUtils'
+import EventAvailabilityTab from './EventAvailabilityTab'
+import { CopyButton, eventTypeSchema, PreviewButton, TABS } from './constants'
 
 export function EditEventTypePage() {
   const params = useParams()
@@ -27,52 +34,96 @@ export function EditEventTypePage() {
   const eventTypeId = params?.id ? Number(params.id) : undefined
   const tabName = searchParams.get('tabName') || 'setup'
 
-  const [showDeleteId, setShowDeleteId] = React.useState<number | null>(null)
-  const [isTogglingVisibility, setIsTogglingVisibility] = React.useState(false)
+  const [showDeleteId, setShowDeleteId] = useState<number | null>(null)
+  const [isTogglingVisibility, setIsTogglingVisibility] =
+    useState<boolean>(false)
+  const [isSaving, setIsSaving] = useState<boolean>(false)
 
   // Add ref for LimitsSettings component
   const limitsSettingsRef = useRef<{ handleSave: () => void } | null>(null)
-  const availabilityTabRef = useRef<EventAvailabilityTabRef>(null)
 
   const {
     updateEventType,
     singleEvent,
     isLoadingEvent,
     fetchSingleEvent,
+    setSingleEvent,
     sanitizeUserName,
     fetchConferencing
   } = useCal()
 
-  const handleVisibilityToggle = async (event: IEventType | null) => {
-    if (event === null) {
-      return
+  const form = useForm<z.infer<typeof eventTypeSchema>>({
+    resolver: zodResolver(eventTypeSchema),
+    defaultValues: {
+      title: '',
+      description: '',
+      length: 30,
+      slug: '',
+      locations: [],
+      hidden: false,
+      bookingFields: [],
+      beforeEventBuffer: 0,
+      afterEventBuffer: 0,
+      minimumBookingNotice: 0,
+      slotInterval: null,
+      onlyShowFirstAvailableSlot: false,
+      bookingLimits: null,
+      durationLimits: null,
+      periodType: 'UNLIMITED',
+      periodDays: 30,
+      periodStartDate: undefined,
+      periodEndDate: undefined,
+      periodCountCalendarDays: false,
+      scheduleId: undefined,
+      // Limits settings specific fields
+      limitFreq: false,
+      limitFreqList: [],
+      limitDuration: false,
+      limitDurationList: [],
+      limitFuture: false,
+      futureDays: '30',
+      isRollingWindow: false,
+      showDateRange: false,
+      dateStart: new Date().toISOString().split('T')[0],
+      dateEnd: new Date().toISOString().split('T')[0],
+      selectedEndDate: dayjs()
     }
-    setIsTogglingVisibility(true)
-    try {
-      await calcomApi.updateEventTypeAPI(event.id, {
-        ...event,
-        hidden: !event.hidden
-      })
+  })
 
-      updateEventType(event.id, {
-        ...event,
-        hidden: !event.hidden
-      })
+  const handleVisibilityToggle = useCallback(
+    async (event: IEventType | null) => {
+      if (event === null) {
+        return
+      }
+      setIsTogglingVisibility(true)
+      try {
+        await calcomApi.updateEventTypeAPI(event.id, {
+          ...event,
+          hidden: !event.hidden,
+          bookingFields: []
+        })
 
-      toast({
-        variant: 'success',
-        title: !event.hidden ? 'Event visible' : 'Event hidden'
-      })
-    } catch (error) {
-      toast({
-        title: 'Failed to update event visibility',
-        variant: 'destructive'
-      })
-      handleApiError(error, 'Failed to update event visibility')
-    } finally {
-      setIsTogglingVisibility(false)
-    }
-  }
+        updateEventType(event.id, {
+          ...event,
+          hidden: !event.hidden
+        })
+
+        toast({
+          variant: 'success',
+          title: !event.hidden ? 'Event visible' : 'Event hidden'
+        })
+      } catch (error) {
+        toast({
+          title: 'Failed to update event visibility',
+          variant: 'destructive'
+        })
+        handleApiError(error, 'Failed to update event visibility')
+      } finally {
+        setIsTogglingVisibility(false)
+      }
+    },
+    [calcomApi, updateEventType, toast, handleApiError]
+  )
 
   const handleDelete = async (id: number) => {
     try {
@@ -84,25 +135,101 @@ export function EditEventTypePage() {
       handleApiError(error, 'Failed to delete event type')
     }
   }
-  const handleTabSave = async () => {
-    switch (tabName) {
-      case 'limits':
-        if (limitsSettingsRef.current) {
-          limitsSettingsRef.current.handleSave()
-        }
-        break
-      case 'availability':
-        if (availabilityTabRef.current) {
-          await availabilityTabRef.current.handleSave()
-        }
-        break
-      case 'setup':
-        // Setup tab uses form submission, no need for explicit handling
-        break
-      default:
-        break
+
+  const onSubmit = async (data: z.infer<typeof eventTypeSchema>) => {
+    if (!singleEvent?.id) {
+      console.error('No singleEvent ID found')
+      return
+    }
+
+    const rawSlug = data.slug || ''
+    const slugResult = processSlug(rawSlug)
+    if (!slugResult.isValid) {
+      return
+    }
+
+    setIsSaving(true)
+    try {
+      const updatedEventType: Partial<IEventType> = {
+        ...data,
+        id: singleEvent.id,
+        bookingFields: [],
+        locations:
+          data.locations?.map(
+            (loc: { type?: string; value?: string; integration?: string }) => ({
+              type: loc.type || '',
+              value: loc.value || '',
+              integration: loc.integration || ''
+            })
+          ) || []
+      }
+
+      await calcomApi.updateEventTypeAPI(singleEvent.id, updatedEventType)
+      updateEventType(singleEvent.id, updatedEventType)
+      setSingleEvent((prev: IEventType | null) =>
+        prev ? { ...prev, ...updatedEventType } : null
+      )
+      toast({ title: 'Event type updated successfully' })
+    } catch (error) {
+      console.error('Error updating event type:', error)
+      toast({
+        title: 'Failed to update event type',
+        variant: 'destructive'
+      })
+    } finally {
+      setIsSaving(false)
     }
   }
+
+  // Reset form when singleEvent loads
+  useEffect(() => {
+    if (singleEvent) {
+      form.reset({
+        title: singleEvent.title || '',
+        description: singleEvent.description || '',
+        length: singleEvent.length || 30,
+        slug: singleEvent.slug || '',
+        locations: singleEvent.locations || [],
+        hidden: singleEvent.hidden || false,
+        bookingFields: singleEvent.bookingFields || [],
+        beforeEventBuffer: singleEvent.beforeEventBuffer || 0,
+        afterEventBuffer: singleEvent.afterEventBuffer || 0,
+        minimumBookingNotice: singleEvent.minimumBookingNotice || 0,
+        slotInterval: singleEvent.slotInterval || null,
+        onlyShowFirstAvailableSlot:
+          singleEvent.onlyShowFirstAvailableSlot || false,
+        bookingLimits: singleEvent.bookingLimits || null,
+        durationLimits: singleEvent.durationLimits || null,
+        periodType: singleEvent.periodType || 'UNLIMITED',
+        periodDays: singleEvent.periodDays || 30,
+        periodStartDate: singleEvent.periodStartDate || undefined,
+        periodEndDate: singleEvent.periodEndDate || undefined,
+        periodCountCalendarDays: singleEvent.periodCountCalendarDays || false,
+        scheduleId: singleEvent.scheduleId || undefined,
+        // Limits settings specific fields
+        limitFreq: !!singleEvent.bookingLimits,
+        limitFreqList: singleEvent.bookingLimits
+          ? convertBookingLimitsToArray(singleEvent.bookingLimits)
+          : [],
+        limitDuration: !!singleEvent.durationLimits,
+        limitDurationList: singleEvent.durationLimits
+          ? convertDurationLimitsToArray(singleEvent.durationLimits)
+          : [],
+        limitFuture: singleEvent.periodType !== 'UNLIMITED',
+        futureDays: String(singleEvent.periodDays || '30'),
+        isRollingWindow: singleEvent.periodType === 'ROLLING_WINDOW',
+        showDateRange: singleEvent.periodType === 'RANGE',
+        dateStart:
+          singleEvent.periodStartDate || new Date().toISOString().split('T')[0],
+        dateEnd:
+          singleEvent.periodEndDate || new Date().toISOString().split('T')[0],
+        selectedEndDate: singleEvent.periodEndDate
+          ? dayjs(singleEvent.periodEndDate)
+          : dayjs()
+      })
+    }
+  }, [singleEvent, form])
+
   useEffect(() => {
     if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
       fetchSingleEvent(eventTypeId).then(() => {
@@ -114,6 +241,7 @@ export function EditEventTypePage() {
   if (isLoadingEvent) {
     return <Loading />
   }
+
   return (
     <div className='flex max-h-[calc(100vh-66px)] w-full flex-col'>
       {/* Header Bar (above sidebar and main content) */}
@@ -159,11 +287,13 @@ export function EditEventTypePage() {
             variant='primary'
             size='primary'
             className='!rounded-full px-5 py-1 text-base font-semibold'
-            type={tabName === 'setup' ? 'submit' : 'button'}
-            form={tabName === 'setup' ? 'event-edit-form' : undefined}
-            onClick={handleTabSave}
+            type='button'
+            onClick={() => {
+              form.handleSubmit(onSubmit)()
+            }}
+            disabled={isSaving}
           >
-            Save
+            {isSaving ? 'Saving...' : 'Save'}
           </Button>
         </div>
       </div>
@@ -202,23 +332,19 @@ export function EditEventTypePage() {
         </div>
         {/* Main content */}
         <div className='flex flex-1 flex-col p-4 lg:p-0'>
-          {tabName === 'setup' && (
-            <EventTypeEditForm
-              event={singleEvent || null}
-              eventTypeId={eventTypeId}
-              tabName={tabName}
-              updateEventType={updateEventType}
-            />
+          <form
+            id='event-type-form'
+            onSubmit={form.handleSubmit(onSubmit)}
+            style={{ display: 'none' }}
+          >
+            {/* Hidden form for submission */}
+          </form>
+
+          {tabName === 'setup' && <EventTypeEditForm form={form} />}
+          {tabName === 'availability' && <EventAvailabilityTab form={form} />}
+          {tabName === 'limits' && (
+            <LimitsSettings ref={limitsSettingsRef} form={form} />
           )}
-          {tabName === 'availability' && (
-            <EventAvailabilityTab
-              singleEvent={singleEvent}
-              eventTypeId={eventTypeId}
-              updateEventType={updateEventType}
-              ref={availabilityTabRef}
-            />
-          )}
-          {tabName === 'limits' && <LimitsSettings ref={limitsSettingsRef} />}
 
           {showDeleteId === singleEvent?.id && (
             <Modal

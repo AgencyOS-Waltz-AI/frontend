@@ -29,6 +29,7 @@ interface GenerateSectionPromptsPayload {
   selected_hero: string
   page_name?: string // Added page_name parameter
   website_type?: string | null
+  brandkit_id?: string
 }
 
 export interface GenerateImageResponse {

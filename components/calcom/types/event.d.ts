@@ -365,3 +365,48 @@ export interface IConferencingIntegration {
   text: string
   icon: React.ReactElement
 }
+
+export interface IEventTypeFormData {
+  title: string
+  description?: string
+  length: number
+  slug: string
+  locations?: {
+    type?: string
+    value?: string
+    integration?: string
+  }[]
+  hidden?: boolean
+  bookingFields?: unknown[]
+  beforeEventBuffer?: number
+  afterEventBuffer?: number
+  minimumBookingNotice?: number
+  slotInterval?: number | null
+  onlyShowFirstAvailableSlot?: boolean
+  bookingLimits?: unknown
+  durationLimits?: unknown
+  periodType?: 'UNLIMITED' | 'ROLLING' | 'ROLLING_WINDOW' | 'RANGE'
+  periodDays?: number
+  periodStartDate?: string
+  periodEndDate?: string
+  periodCountCalendarDays?: boolean
+  scheduleId?: number
+  // Limits settings specific fields
+  limitFreq?: boolean
+  limitFreqList?: {
+    type: string
+    value: string
+  }[]
+  limitDuration?: boolean
+  limitDurationList?: {
+    type: string
+    value: string
+  }[]
+  limitFuture?: boolean
+  futureDays?: string
+  isRollingWindow?: boolean
+  showDateRange?: boolean
+  dateStart?: string
+  dateEnd?: string
+  selectedEndDate?: unknown
+}
