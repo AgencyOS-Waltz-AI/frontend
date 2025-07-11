@@ -46,7 +46,14 @@ export default function EventTypeEditForm({
   const [autoTranslateDescriptionEnabled, setAutoTranslateDescriptionEnabled] =
     useState(!!event?.autoTranslateDescriptionEnabled)
 
-  const { register, handleSubmit, reset } = useForm<FieldValues>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { errors }
+  } = useForm<FieldValues>({
     defaultValues: {
       title: event?.title || '',
       description: event?.description || '',
@@ -140,8 +147,8 @@ export default function EventTypeEditForm({
       try {
         const updatedEventType = {
           ...event,
-          title: data.title,
-          description: data.description,
+          title: data.title.trim(),
+          description: data.description.trim(),
           length: Number(data.duration),
           locations: locations.map(loc => ({
             type: loc.type,
@@ -177,11 +184,7 @@ export default function EventTypeEditForm({
         const rawSlug = value.slice(prefix.length)
         const slugResult = processSlug(rawSlug)
         setSlugError(slugResult.error)
-        if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
-          updateEventType(eventTypeId, {
-            slug: slugResult.processedSlug
-          })
-        }
+        setValue('slug', slugResult.processedSlug)
         const newValue = prefix + slugResult.processedSlug
         if (newValue !== value) {
           setTimeout(() => {
@@ -190,7 +193,7 @@ export default function EventTypeEditForm({
         }
       }
     },
-    [sanitizeUserName, eventTypeId, updateEventType]
+    [sanitizeUserName, setValue]
   )
 
   useEffect(() => {
@@ -241,8 +244,16 @@ export default function EventTypeEditForm({
               type='text'
               placeholder='Event title'
               className='w-full rounded-[8px] p-[8px_16px]'
-              {...register('title')}
+              {...register('title', {
+                required: 'Title is required',
+                validate: value => value.trim().length > 0 || 'Title is required'
+              })}
             />
+            {errors.title && (
+              <div className='mt-2 text-sm text-red-600'>
+                {errors.title.message as string}
+              </div>
+            )}
           </div>
           <div className='mb-6'>
             <FormTextArea
@@ -264,7 +275,7 @@ export default function EventTypeEditForm({
               type='text'
               className='w-full rounded-lg border px-4 py-2'
               placeholder={`${window.location.origin}/your-event-name`}
-              value={`${window.location.origin}/cal/${sanitizeUserName}/${event?.slug || ''}`}
+              value={`${window.location.origin}/cal/${sanitizeUserName}/${watch('slug') || ''}`}
               onChange={handleEventUrlChange}
             />
             {slugError && (
@@ -298,8 +309,19 @@ export default function EventTypeEditForm({
             placeholder='15'
             className='mb-4 w-full'
             min='1'
-            {...register('duration')}
+            {...register('duration', {
+              required: 'Duration is required',
+              min: {
+                value: 1,
+                message: 'Duration must be at least 1 minute'
+              }
+            })}
           />
+          {errors.duration && (
+            <div className='text-sm text-red-600'>
+              {errors.duration.message as string}
+            </div>
+          )}
           {/* <div className='flex items-center gap-2'>
             <Switch
               id='allow-duration-select'
