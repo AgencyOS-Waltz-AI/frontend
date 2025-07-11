@@ -29,17 +29,43 @@ export function CustomFieldSelector({
   })
   const { crmState } = useCRM()
 
+  // Normalize the fieldsList to ensure all fields have consistent properties
+  const normalizedFieldsList = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return fieldsList.map((field: any) => {
+      // Create a normalized field with all required properties
+      return {
+        fieldId: field.fieldId || field.id || '',
+        fieldType: field.fieldType || field.type || '',
+        fieldName: field.fieldName || field.name || '',
+        fieldLabel: field.fieldLabel || field.name || field.fieldName || '',
+        fieldPlaceholder: field.fieldPlaceholder || `Enter ${field.fieldName || field.name || ''}`,
+        name: field.name || field.fieldName || '',
+        type: field.type || field.fieldType || '',
+        label: field.label || field.fieldLabel || field.name || field.fieldName || '',
+        placeholder: field.placeholder || '',
+        description: field.description || '',
+        createdMethod: field.createdMethod || 'Custom',
+        isActive: field.isActive !== undefined ? field.isActive : true,
+        validation: field.validation || { options: [] }
+      };
+    });
+  }, [fieldsList]);
+  
+  console.log('normalizedFieldsList', normalizedFieldsList);
+  
   const filteredFields = useMemo(
     () =>
-      fieldsList?.filter(
+      normalizedFieldsList?.filter(
         field =>
           field?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           field?.type.toLowerCase().includes(searchQuery.toLowerCase())
       ),
-    [fieldsList, searchQuery]
+    [normalizedFieldsList, searchQuery]
   )
 
-  const handleFieldSelect = (field: AddFieldFormData) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleFieldSelect = (field: any) => {
     const isSelected = selectedFields.some(f => f.fieldId === field.fieldId)
 
     if (isSelected) {
@@ -50,10 +76,11 @@ export function CustomFieldSelector({
   }
 
   const handleSelectAll = () => {
-    if (selectedFields.length === fieldsList?.length) {
+    if (selectedFields.length === normalizedFieldsList?.length) {
       onFieldSelect([])
     } else {
-      onFieldSelect([...fieldsList])
+      // Cast to ICustomField[] to satisfy TypeScript
+      onFieldSelect([...normalizedFieldsList] as unknown as ICustomField[])
     }
   }
 
@@ -171,7 +198,7 @@ export function CustomFieldSelector({
                 </div>
               </div>
 
-              {fieldsList.length > 0 ? (
+              {normalizedFieldsList.length > 0 ? (
                 <div className='mt-1 max-h-[145px] overflow-auto'>
                   <button
                     type='button'
@@ -180,7 +207,7 @@ export function CustomFieldSelector({
                   >
                     <div
                       className={`mr-2 flex h-4 w-4 items-center justify-center rounded border ${
-                        selectedFields.length === fieldsList.length
+                        selectedFields.length === normalizedFieldsList.length
                           ? 'border-[#FFF0EB] bg-[#FFF0EB]'
                           : 'border-gray-200'
                       }`}
@@ -200,9 +227,7 @@ export function CustomFieldSelector({
                     <button
                       key={field.fieldId}
                       type='button'
-                      onClick={() =>
-                        handleFieldSelect(field as unknown as AddFieldFormData)
-                      }
+                      onClick={() => handleFieldSelect(field)}
                       className='flex w-full items-center px-3 py-2 hover:bg-gray-50'
                     >
                       <div
