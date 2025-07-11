@@ -98,7 +98,6 @@ export function CustomFieldsList({
         setFormattedFields(formattedFields)
       }
     }
-    setSelectedCustomFields(formattedFields)
   }, [addedCustomFieldsId, customFields]) // eslint-disable-line react-hooks/exhaustive-deps
 
 
