@@ -13,7 +13,6 @@ import {
 } from '../types/connection.ts'
 import { IConferencingItem } from '../types/event'
 import CONNECTIONS from './connectionsData.tsx'
-import { CONNECTION_TYPE_MAP } from './constants'
 import { Loading } from '../ui/loading.tsx'
 
 export default function ConnectionDetailsPage({ params }: IProps) {
@@ -45,7 +44,10 @@ export default function ConnectionDetailsPage({ params }: IProps) {
   )
 
   // Memoize conferencingType
-  const conferencingType = useMemo(() => CONNECTION_TYPE_MAP[id] || id, [id])
+  const conferencingType = useMemo(
+    () => connection?.apiResponseType || id,
+    [connection, id]
+  )
 
   // Memoize isConnected
   const isConnected = useMemo(
@@ -60,10 +62,10 @@ export default function ConnectionDetailsPage({ params }: IProps) {
     setStatus(prev => ({ ...prev, connecting: true, error: null }))
     try {
       const origin = window.location.origin
-      const returnTo = `${origin}/cal/connections/${id}?success=true`
-      const onErrorReturnTo = `${origin}/cal/connections/${id}?success=false`
+      const returnTo = `${origin}/cal/connections/${connection?.apiType || id}?success=true`
+      const onErrorReturnTo = `${origin}/cal/connections/${connection?.apiType || id}?success=false`
       const res = await calcomApi.connectConferencingApp(
-        id,
+        connection?.apiType || id,
         returnTo,
         onErrorReturnTo
       )
@@ -85,9 +87,8 @@ export default function ConnectionDetailsPage({ params }: IProps) {
   const handleDisconnect = async () => {
     setStatus(prev => ({ ...prev, disconnecting: true, error: null }))
     try {
-      await calcomApi.handleDisconnect(id)
+      await calcomApi.handleDisconnect(connection?.apiType || id)
       setConferencingItems([])
-      // Optionally show a success message or update UI
     } catch (e) {
       console.error('Failed to disconnect:', e)
       setStatus(prev => ({

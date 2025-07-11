@@ -2,6 +2,8 @@ const CONNECTIONS = [
   {
     id: 'google-calendar',
     slug: 'google-calendar',
+    apiType: 'google-meet',
+    apiResponseType: 'google_meet',
     name: 'Google Calendar',
     description:
       'Google Calendar is a time management and scheduling service developed by Google. Allows users to create and edit events, with options available for type and time. Available to anyone that has a Gmail account on both mobile and web versions.',
@@ -24,6 +26,8 @@ const CONNECTIONS = [
   {
     id: 'google-meet',
     slug: 'google-meet',
+    apiType: 'google-meet',
+    apiResponseType: 'google_meet',
     name: 'Google Meet',
     description:
       "Google Meet is Google's web-based video conferencing platform, designed to compete with major conferencing platforms.",
@@ -46,6 +50,8 @@ const CONNECTIONS = [
   {
     id: 'zoom-video',
     slug: 'zoom',
+    apiType: 'zoom',
+    apiResponseType: 'zoom_video',
     name: 'Zoom Video',
     description:
       'Zoom is a secure and reliable video platform that supports all of your online communication needs. It can provide everything from one on one meetings, chat, phone, webinars, and large-scale online events. Available with both desktop, web, and mobile versions.',
