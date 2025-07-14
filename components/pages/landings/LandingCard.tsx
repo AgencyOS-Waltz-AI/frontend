@@ -10,7 +10,6 @@ import { dialogInfo, menuOptions } from '@/utils/constants'
 import landingCardPlaceholder from '@/public/images/landingCardPlaceholder.png'
 import Button from '@/components/ui/Button'
 import { useIsMobile } from '@/hooks/use-mobile'
-import MobileLandingOverlay from '@/components/shared/MobileLandingOverlay'
 
 interface ILandingCardProps {
   title: string
@@ -38,7 +37,6 @@ export default function LandingCard({
   const router = useRouter()
   const [isHovered, setIsHovered] = React.useState(false)
   const isMobile = useIsMobile()
-  const [showMobileOverlay, setShowMobileOverlay] = React.useState(false)
 
   const handleViewLanding = () => {
     // console.log('jsbsfbhdfbhfb', subaccountId, landingId, landingPageId)
@@ -48,30 +46,17 @@ export default function LandingCard({
   }
 
   const handleEditClick = () => {
-    // Check if we're on mobile using either the hook or immediate window check
-    const isCurrentlyMobile =
-      isMobile || (typeof window !== 'undefined' && window.innerWidth < 768)
-
-    if (isCurrentlyMobile) {
-      setShowMobileOverlay(true)
-    } else {
-      router.push(
-        `/subaccount/${subaccountId}/landings/${landingId}/builder/${landingPageId}`
-      )
-    }
+    router.push(
+      `/subaccount/${subaccountId}/landings/${landingId}/builder/${landingPageId}`
+    )
   }
 
   const handleImageClick = () => {
-    const isCurrentlyMobile =
-      isMobile || (typeof window !== 'undefined' && window.innerWidth < 768)
-    if (isCurrentlyMobile) {
-      handleEditClick()
-    }
+    handleEditClick()
   }
 
   return (
     <>
-      {/* <div className='w-[191px]'> // Use w-full for more responsive design */}
       <div className='w-full'>
         <div
           className='relative mb-4 h-[180px] w-full cursor-pointer overflow-hidden rounded-lg'
@@ -161,13 +146,7 @@ export default function LandingCard({
           View Web Page
         </button>
       </div>
-
-      <MobileLandingOverlay
-        isOpen={showMobileOverlay}
-        onClose={() => setShowMobileOverlay(false)}
-        subaccountId={subaccountId}
-        landingId={landingId}
-      />
+      
     </>
   )
 }

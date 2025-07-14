@@ -26,6 +26,7 @@ import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ProModal } from '@/components/shared/ProModal'
 import { WALTER_CHAT_MESSAGE_KEY } from '../chatbox/constants'
+import { performCompleteLogout } from '@/lib/auth-utils'
 
 const HeaderAuthControls = ({
   user,
@@ -50,14 +51,7 @@ const HeaderAuthControls = ({
     typeof window !== 'undefined' ? window.location.pathname : ''
 
   const handleSignOut = async () => {
-    setIsLoggingOut(true)
-    localStorage.removeItem('landingPage')
-    localStorage.removeItem('waltz-chat-messages')
-    localStorage.removeItem('user')
-    localStorage.removeItem(WALTER_CHAT_MESSAGE_KEY)
-    await signOut()
-    setIsLoggingOut(false)
-    router.push('/agency/signin')
+    performCompleteLogout(router, setIsLoggingOut)
   }
 
   const navigateToProfile = () => {

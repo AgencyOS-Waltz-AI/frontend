@@ -36,6 +36,7 @@ interface UIBuilderState {
   generatedPages: Record<string, string> // Map of page_name -> HTML content
   selectedHero: string | null
   selectedRepo: { id: string; name: string } | null
+  
   // Edit mode support
   isEditMode: boolean
   isEditModeEnabled?: boolean
@@ -606,7 +607,7 @@ export const defaultChatFlow: ChatFlowHandler = {
             prompts: updatedSectionPrompts,
             selected_hero: newState.selectedHero || '',
             page_name: newState.currentPage,
-            website_type: newState.websiteType ?? undefined
+            website_type: newState.websiteType ?? undefined,
           })
         }
 
@@ -850,7 +851,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       user_prompt: newState.originalPrompt || newState.userPrompt,
       selected_hero: variant.html,
       page_name: 'home',
-      website_type: state.websiteType
+      website_type: state.websiteType,
+      brandkit_id: newState.selectedRepo?.id ?? ''
     })
     setIsGeneratingSectionPrompts?.(false)
     // Only save available pages if it's a multi-page website
@@ -894,6 +896,8 @@ export const defaultChatFlow: ChatFlowHandler = {
         }
       }
     )
+
+    console.log({homeContent: JSON.stringify(homeContent)})
 
     // Save the generated home page
     newState.generatedPages['home'] = homeContent

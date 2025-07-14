@@ -32,28 +32,29 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
   const [emailCompaigns, setEmailCompaigns] = useState<any>([])
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [allActivities, setAllActivities] = useState<any>([])
-  const [selectedTimeframe, setSelectedTimeframe] = useState('This week')
-  const timeframes = ['This week', 'This month']
+  const [selectedTimeframe, setSelectedTimeframe] = useState('Last 7 Days')
+  const timeframes = ['Last 7 Days', 'Last 30 Days']
 
   // Function to filter activities based on timeframe
   const filterActivitiesByTimeframe = (
     activities: any[],
     timeframe: string
   ) => {
-    const now = new Date()
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()))
-    startOfWeek.setHours(0, 0, 0, 0)
+    const last7Days = new Date()
+    last7Days.setDate(last7Days.getDate() - 6)
+    last7Days.setHours(0, 0, 0, 0)
 
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
-    startOfMonth.setHours(0, 0, 0, 0)
+    const last30Days = new Date()
+    last30Days.setDate(last30Days.getDate() - 29)
+    last30Days.setHours(0, 0, 0, 0)
 
     const filtered = activities.filter((activity: any) => {
       const activityDate = new Date(activity.createdAt)
 
-      if (timeframe === 'This week') {
-        return activityDate >= startOfWeek
-      } else if (timeframe === 'This month') {
-        return activityDate >= startOfMonth
+      if (timeframe === 'Last 7 Days') {
+        return activityDate >= last7Days
+      } else if (timeframe === 'Last 30 Days') {
+        return activityDate >= last30Days
       }
 
       return true // Show all if no specific timeframe

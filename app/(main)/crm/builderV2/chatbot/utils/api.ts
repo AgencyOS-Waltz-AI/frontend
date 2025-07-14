@@ -1,6 +1,7 @@
 import clientApi from '@/utils/clientAxios'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 import { Question } from '../types'
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 
 interface GenerateHeroVariantsPayload {
   prompt: string
@@ -9,6 +10,7 @@ interface GenerateHeroVariantsPayload {
 interface AnalyzeQuestionsPayload {
   user_prompt: string
   questions: Question[]
+  brandkit_id?: string
 }
 
 interface GenerateSectionPromptsPayload {
@@ -121,6 +123,8 @@ export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
   return response.json()
 }
 
+
+
 export const sectionPrompts = async (
   payload: GenerateSectionPromptsPayload
 ) => {
@@ -202,23 +206,36 @@ export const generateContentForTemplate = async (
   return response.text()
 }
 
-export const analyzeQuestionsForTemplate = async (
-  payload: AnalyzeQuestionsPayload
-) => {
-  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
-  const response = await fetch(`${baseUrl}/email-template/analyze`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  })
+// export const analyzeQuestionsForTemplate = async (
+//   payload: AnalyzeQuestionsPayload
+// ) => {
+//   const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+//   const response = await fetch(`${baseUrl}/email-template/analyze`, {
+//     method: 'POST',
+//     headers: {
+//       'Content-Type': 'application/json'
+//     },
+//     body: JSON.stringify(payload)
+//   })
 
-  if (!response.ok) {
-    throw new Error('Failed to analyze questions')
+//   if (!response.ok) {
+//     throw new Error('Failed to analyze questions')
+//   }
+
+//   return response.json()
+// }
+
+export const analyzeQuestionsForTemplate = async (payload: AnalyzeQuestionsPayload) => {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post(
+      '/email-template/analyze',
+      JSON.stringify(payload)
+    )
+    return response.data
+  } catch (err) {
+    console.error('error calling analyze api:', err)
   }
-
-  return response.json()
 }
 
 export const editTemplateSection = async (

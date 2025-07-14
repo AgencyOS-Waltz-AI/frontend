@@ -1,5 +1,6 @@
 import { ChatFlowHandler, Question } from '../types'
 import { generateContentForTemplate, analyzeQuestionsForTemplate } from './api'
+import { BrandRepositoryResponse, fetchBrandRepositories } from "@/lib/brand-repo-services"
 
 interface UIBuilderState {
   userPrompt: string
@@ -9,6 +10,16 @@ interface UIBuilderState {
   conversationComplete: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   analyzedData: any
+  isFirstMessage: boolean
+  selectedRepo: { id: string; name: string } | null
+}
+
+export const extractMaxThreeColors = (repo: BrandRepositoryResponse) => {
+  const primary = (repo.styleAssets?.colors?.primary as string[]) ?? []
+  const secondary = (repo.styleAssets?.colors?.secondary as string[]) ?? []
+
+  const combined = [...primary, ...secondary]
+  return combined
 }
 
 export const defaultChatFlow: ChatFlowHandler = {
@@ -33,7 +44,9 @@ export const defaultChatFlow: ChatFlowHandler = {
       currentQuestion: initialData?.question || null,
       currentChoices: initialData?.choices || null,
       conversationComplete: !initialData?.question || false,
-      analyzedData: initialData || {}
+      analyzedData: initialData || {},
+      isFirstMessage: true,
+      selectedRepo: null,
     } as UIBuilderState
   },
 
@@ -47,13 +60,14 @@ export const defaultChatFlow: ChatFlowHandler = {
     // Call analyzeQuestionsForTemplate API to kick off the flow
     const analyzedData = await analyzeQuestionsForTemplate({
       user_prompt: state.userPrompt,
-      questions: []
+      questions: [],
+      brandkit_id: state.selectedRepo?.id ?? ''
     })
 
     return analyzedData
   },
 
-  handleUserInput: async (input, state, sendMessage) => {
+  handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
     const newState = { ...state }
 
     try {
@@ -68,7 +82,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       // Get next step from API
       const analyzedData = await analyzeQuestionsForTemplate({
         user_prompt: newState.userPrompt,
-        questions: newState.questionsHistory
+        questions: newState.questionsHistory,
+        brandkit_id: newState.selectedRepo?.id ?? ''
       })
 
       newState.analyzedData = analyzedData
@@ -111,6 +126,29 @@ export const defaultChatFlow: ChatFlowHandler = {
       return { newState }
     }
   },
+
+  handleRepoSelection: async (repo, state: UIBuilderState, sendMessage) => {
+    const newState = { ...state }
+    if (repo) {
+      newState.selectedRepo = repo
+      await sendMessage(`You've selected repo: ${repo.name}`)
+    } else {
+      await sendMessage(
+        `No repository selected. Proceeding without brand context.`
+      )
+    }
+
+    await sendMessage(
+      'Great! Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.'
+    )
+
+    return {
+      closeChat: false,
+      newState
+    }
+  },
+
+  
   generateTemplate: async (state: UIBuilderState) => {
     const template = await generateContentForTemplate({
       prompt: state.analyzedData.user_prompt

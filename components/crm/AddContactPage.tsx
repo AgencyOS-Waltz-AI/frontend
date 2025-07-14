@@ -43,7 +43,7 @@ interface AddContactPageProps {
   onCancel: () => void
   initialData?: AddContactFormData
   isEdit?: boolean
-  customFields?: CustomField[]
+  // customFields?: CustomField[]
 }
 
 export function AddContactPage({
@@ -51,7 +51,7 @@ export function AddContactPage({
   onCancel,
   initialData,
   isEdit,
-  customFields
+  // customFields
 }: AddContactPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const [agencyUserId, setAgencyUserId] = useState<string>('')
@@ -60,9 +60,20 @@ export function AddContactPage({
     ICustomField[]
   >([])
   const [addCustomFieldModal, setAddCustomFieldModal] = useState<boolean>(false)
+  const [addedCustomFieldsId, setAddedCustomFieldsId] = useState<string[]>([])
   const { refetchCustomFields } = useCustomFields()
 
   const customFieldsFromEdit = initialData?.customFields
+  
+  
+  // Also check custom_fields in case it's stored there instead of customFields
+  useEffect(() => {
+    if (crmState.custom_fields && crmState.custom_fields.length > 0 && addedCustomFieldsId.length === 0) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const fieldIds = crmState.custom_fields.map((field: any) => field.id || '').filter(id => id);
+      setAddedCustomFieldsId(fieldIds);
+    }
+  }, [crmState.custom_fields, addedCustomFieldsId.length])
 
   const {
     register,
@@ -275,20 +286,13 @@ export function AddContactPage({
 
           <div>
             <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
-              Company Name <span className='text-red-500'>*</span>
+              Company Name 
             </label>
             <input
-              {...register('companyName', {
-                required: 'Company name is required'
-              })}
+              {...register('companyName')}
               className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
               placeholder='Acme Corporation'
             />
-            {errors.companyName && (
-              <span className='mt-1 text-sm text-red-500'>
-                {errors.companyName.message}
-              </span>
-            )}
           </div>
 
           {/* Address section */}
@@ -388,20 +392,23 @@ export function AddContactPage({
               setSelectedCustomFields={setSelectedCustomFields}
               register={register}
               errors={errors}
+              isEdit={isEdit}
             />
           )}
 
         {/* 2nd table when isEdit is true  */}
-        {!!isEdit &&
-          customFields &&
-          customFields.filter(
+        {isEdit &&
+          crmState.custom_fields &&
+          crmState.custom_fields.filter(
             (field: CustomField) => field.createdMethod === 'Custom'
           ).length > 0 && (
             <CustomFieldsList
               selectedCustomFields={selectedCustomFields}
               setSelectedCustomFields={setSelectedCustomFields}
+              addedCustomFieldsId={addedCustomFieldsId}
               register={register}
               errors={errors}
+              isEdit={isEdit}
             />
           )}
 
@@ -418,12 +425,10 @@ export function AddContactPage({
             crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: false })
           }
           onCreated={async () => {
-            // console.log('Starting refetch...')
             try {
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               const response: any = await refetchCustomFields() // eslint-disable-next-line @typescript-eslint/no-explicit-any
 
-              // console.log('response custom fields', response)
               // Update CRM context with the new field
               if (response?.data) {
                 const newField = {
@@ -470,6 +475,8 @@ export function AddContactPage({
           setSelectedCustomFields={setSelectedCustomFields}
           setAddCustomFieldModal={setAddCustomFieldModal}
           isEdit={isEdit ?? false}
+          setAddedCustomFieldsId={setAddedCustomFieldsId}
+          addedCustomFieldsId={addedCustomFieldsId}
         />
       )}
     </div>

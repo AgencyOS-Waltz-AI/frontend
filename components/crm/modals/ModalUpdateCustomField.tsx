@@ -40,9 +40,9 @@ export default function ModalUpdateCustomField({
     formState: { isSubmitting }
   } = useForm<UpdateCustomFieldForm>({
     defaultValues: {
-      name: initialValue.name,
-      description: initialValue.description,
-      type: initialValue.type,
+      name: initialValue?.name || '',
+      description: initialValue?.description || '',
+      type: initialValue?.type || '',
       createdMethod: 'Custom',
       isActive: true
     }
@@ -53,7 +53,7 @@ export default function ModalUpdateCustomField({
   const { crmDispatch } = useCRM()
   // Add state for managing options
   const [options, setOptions] = useState<string[]>(
-    initialValue.validation?.options || []
+    initialValue?.validation?.options || []
   )
   const [optionInput, setOptionInput] = useState('')
   const [optionError, setOptionError] = useState('')

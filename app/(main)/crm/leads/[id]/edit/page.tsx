@@ -34,7 +34,7 @@ export default function EditContactPage() {
         const response = await getSingleLead(id)
         if (response) {
           const leadData = response
-    
+          
           crmDispatch({
             type: 'SET_CUSTOM_FIELDS',
             payload: { custom_fields: leadData.tagAndLeads[0].formData.customFields }
@@ -233,8 +233,8 @@ export default function EditContactPage() {
       onCancel={() => router.push(`/crm/leads/${id}`)}
       initialData={formData}
       isEdit={true}
-      customFields={leadData.tagAndLeads[0].formData.customFields}
-
-    />
+      // customFields={leadData.tagAndLeads[0].formData.customFields}
+      
+      />
   )
 }
