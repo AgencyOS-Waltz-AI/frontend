@@ -1621,7 +1621,7 @@ export default function GrapesEditor({
         canvas: {
           styles: [
             'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css',
-            'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css'
+            'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css',
           ],
           scripts: [
             'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js'

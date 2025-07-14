@@ -18,6 +18,7 @@ import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import { WALTER_CHAT_MESSAGE_KEY } from '@/components/shared/chatbox/constants'
 import { ProModal } from '@/components/shared/ProModal'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { performCompleteLogout } from '@/lib/auth-utils'
 
 export default function MobileSidebar({
     isSidebarOpen,
@@ -101,12 +102,7 @@ export default function MobileSidebar({
     )
 
     const handleSignOut = async () => {
-        setIsLoggingOut(true)
-        localStorage.removeItem('landingPage')
-        localStorage.removeItem(WALTER_CHAT_MESSAGE_KEY)
-        await signOut()
-        setIsLoggingOut(false)
-        router.push('/agency/signin')
+        performCompleteLogout(router, setIsLoggingOut)
     }
 
     const isExactPathActive = useCallback(

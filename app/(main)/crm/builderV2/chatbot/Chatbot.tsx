@@ -16,6 +16,7 @@ import GrapesJSBlocksPanel from '@/app/builderV2/_components/panels/GrapesJSBloc
 import GrapesJSLayersPanel from '@/app/builderV2/_components/panels/GrapesJSLayersPanel'
 import GrapesJSStylePanel from '@/app/builderV2/_components/panels/GrapesJSStylePanel'
 import GrapesJSTraitPanel from '@/app/builderV2/_components/panels/GrapesJSTraitPanel'
+import { BrandRepositoryResponse, fetchBrandRepositories } from '@/lib/brand-repo-services'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
@@ -49,15 +50,19 @@ const Chatbot: React.FC<ChatbotProps> = ({
   )
   const [isOverlayExpanded, setIsOverlayExpanded] = useState(false)
 
+
   const chatbotData = {
     ...generatedResponse,
     ...initialData
   }
 
+ 
+
   // Enhanced content handler for multi-page support
   const handleSetContent = (content: string) => {
     setContent(content)
   }
+
 
   const {
     isTyping,
@@ -67,7 +72,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
     // handleVariantSelect,
     selectedVariantId,
     isGeneratingContent,
-    isEditing
+    isEditing,
+    handleRepoSelect,
+    handleRepoIgnore,
+    selectedRepoId,
+    handleChoiceSelect
   } = useChatbot(chatbotData, setContent, flowHandler)
 
   const scrollToBottom = () => {
@@ -222,12 +231,26 @@ const Chatbot: React.FC<ChatbotProps> = ({
             )}
             
             {messages.map((message, index) => (
-              <ChatMessage
-                key={index}
-                message={message}
-                selectedVariantId={selectedVariantId}
-                isDefaultFlow={isDefaultFlow}
-              />
+              // <ChatMessage
+              //   key={index}
+              //   message={message}
+              //   selectedVariantId={selectedVariantId}
+              //   isDefaultFlow={isDefaultFlow}
+              //   repos={message.repos}
+              // />
+
+              <ChatMessage 
+              key={index} 
+              message={message}
+              heroVariants={message.showVariants ? heroVariants : null}
+              selectedVariantId={selectedVariantId}
+              onChoiceSelect={handleChoiceSelect}
+              isDefaultFlow={isDefaultFlow}
+              repos={message.repos}
+              onRepoSelect={handleRepoSelect}
+              onRepoIgnore={handleRepoIgnore}
+              selectedRepoId={selectedRepoId}
+            />
             ))}
             {isTyping && <TypingIndicator />}
 

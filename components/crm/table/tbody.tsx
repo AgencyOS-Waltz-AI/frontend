@@ -243,7 +243,7 @@ export const Tbody = <T extends BaseRecord>({
 
   const { getHeaderGroups, getRowModel } = useTable<T>({
     columns: visibleColumns,
-    data: filteredData.length > 0 ? filteredData : paginatedData, // Use filtered data if available
+    data: (filteredData.length >= 0 && customFieldsFilters.length !== 0) ? filteredData : paginatedData, // Use filtered data if available
     state: { sorting },
     onSortingChange: updater => {
       if (typeof updater === 'function') {
@@ -662,7 +662,7 @@ export const Tbody = <T extends BaseRecord>({
     }
   }, [apiPopoverData, currentFilterHeader.id, openPopovers])
 
-  if (loading) {
+  if ( tableType === 'customFields' ? crmState.isTableLoading : loading) {
     return (
       <div className='p-4'>
         <div className='overflow-x-auto'>

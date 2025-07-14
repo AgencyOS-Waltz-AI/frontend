@@ -56,24 +56,50 @@ export class customFormPlugin {
     })
   }
 
-  private registerBlockTemplate() {
-    const blockManager = this.editor.BlockManager
+  // private registerBlockTemplate() {
+  //   const blockManager = this.editor.BlockManager
 
-    blockManager.add('custom-form', {
-      label: `
-        <div class="template-block" style="text-align: center; padding: 10px;">
-          <i class="fa fa-wpforms" style="font-size: 70px; margin-bottom: 30px;"></i>
-          <div class="template-label">Multi Form</div>
-        </div>
-      `,
-      category: 'Forms',
-      content: {
-        ...createDefaultForm()
-      }
-      // attributes: {
-      //   class: 'fa fa-wpforms fa-4x'
-      // }
-    })
+  //   blockManager.add('custom-form', {
+  //     label: `
+  //       <div class="template-block" style="text-align: center; padding: 10px;">
+  //         <i class="fa fa-wpforms" style="font-size: 70px; margin-bottom: 30px;"></i>
+  //         <div class="template-label">Multi Form</div>
+  //       </div>
+  //     `,
+  //     category: 'Forms',
+  //     content: {
+  //       ...createDefaultForm()
+  //     }
+  //     // attributes: {
+  //     //   class: 'fa fa-wpforms fa-4x'
+  //     // }
+  //   })
+  // }
+   private registerBlockTemplate() {
+    const blockManager = this.editor.BlockManager
+    
+    // Check if we're in the CRM email campaign builder
+    const isEmailCampaignBuilder = typeof window !== 'undefined' && 
+      window.location.pathname.includes('/crm/builder')
+    
+    // Only register the multi-form block if we're NOT in the email campaign builder
+    if (!isEmailCampaignBuilder) {
+      blockManager.add('custom-form', {
+        label: `
+          <div class="template-block" style="text-align: center; padding: 10px; pointer-events: none;">
+            <i class="fa fa-wpforms" style="font-size: 70px; margin-bottom: 30px;"></i>
+            <div class="template-label">Multi Form</div>
+          </div>
+        `,
+        category: 'Forms',
+        content: {
+          ...createDefaultForm()
+        }
+        // attributes: {
+        //   class: 'fa fa-wpforms fa-4x'
+        // }
+      })
+    }
   }
 
   private addStyles() {
